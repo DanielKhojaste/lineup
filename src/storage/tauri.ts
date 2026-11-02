@@ -21,6 +21,8 @@ import {
 	encodeSessionFile,
 	SESSION_EXTENSION,
 } from "../model/session";
+import { EMPTY_CALENDAR, parseCalendar } from "../model/calendar";
+import { decodePlanFile, encodePlanFile, PLAN_EXTENSION } from "../model/plan";
 import { EMPTY_INDEX, LibraryIndex, LibraryStore } from "./types";
 
 /**
@@ -30,10 +32,12 @@ import { EMPTY_INDEX, LibraryIndex, LibraryStore } from "./types";
  */
 const ROOT = "Lineup";
 const INDEX_FILE = `${ROOT}/library.json`;
+const CALENDAR_FILE = `${ROOT}/calendar.json`;
 
 /** Each kind of document has its own folder and file extension. */
 const BOARDS = { dir: `${ROOT}/boards`, extension: FILE_EXTENSION };
 const SESSIONS = { dir: `${ROOT}/sessions`, extension: SESSION_EXTENSION };
+const PLANS = { dir: `${ROOT}/plans`, extension: PLAN_EXTENSION };
 type Collection = typeof BOARDS;
 
 const pathOf = (c: Collection, id: string) => `${c.dir}/${id}.${c.extension}`;
@@ -60,7 +64,7 @@ export async function createTauriStore(): Promise<LibraryStore> {
 	const options = { baseDir };
 
 	const ensureFolders = async () => {
-		for (const c of [BOARDS, SESSIONS])
+		for (const c of [BOARDS, SESSIONS, PLANS])
 			if (!(await exists(c.dir, options)))
 				await mkdir(c.dir, { ...options, recursive: true });
 	};
@@ -112,7 +116,8 @@ export async function createTauriStore(): Promise<LibraryStore> {
 				decodeSessionFile,
 				problems,
 			);
-			return { boards, sessions, problems };
+			const plans = await loadCollection(PLANS, decodePlanFile, problems);
+			return { boards, sessions, plans, problems };
 		},
 
 		async save(board) {
@@ -128,6 +133,23 @@ export async function createTauriStore(): Promise<LibraryStore> {
 		},
 
 		removeSession: (id) => removeFile(pathOf(SESSIONS, id)),
+
+		async savePlan(plan) {
+			await ensureFolders();
+			await writeSafely(pathOf(PLANS, plan.id), encodePlanFile(plan));
+		},
+
+		removePlan: (id) => removeFile(pathOf(PLANS, id)),
+
+		async loadCalendar() {
+			if (!(await exists(CALENDAR_FILE, options))) return EMPTY_CALENDAR;
+			return parseCalendar(await readTextFile(CALENDAR_FILE, options));
+		},
+
+		async saveCalendar(calendar) {
+			await ensureFolders();
+			await writeSafely(CALENDAR_FILE, JSON.stringify(calendar, null, "\t"));
+		},
 
 		async loadIndex() {
 			try {

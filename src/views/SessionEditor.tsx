@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import Loader from "../components/Loader";
 import DrillPicker from "../components/session/DrillPicker";
@@ -24,6 +24,8 @@ function SessionLayout() {
 		useSessionEditor();
 	const library = useLibrary();
 	const navigate = useNavigate();
+	// Opened from a plan or the calendar: the back button goes back there.
+	const from = (useLocation().state as { from?: string } | null)?.from;
 	const { status, flush } = useAutosave(state.session, library.saveSession);
 	const { session } = state;
 	const editing = !!state.gestureBase && state.gestureBase !== session;
@@ -67,9 +69,21 @@ function SessionLayout() {
 	return (
 		<div className="session-editor">
 			<header className="topbar">
-				<button type="button" className="back-button" onClick={() => navigate("/", { state: { view: "sessions" } })}>
+				<button
+					type="button"
+					className="back-button"
+					onClick={() =>
+						from
+							? navigate(from)
+							: navigate("/", { state: { view: "sessions" } })
+					}
+				>
 					<Icon name="chevronLeft" size={16} />
-					Library
+					{from?.startsWith("/plan")
+						? "Plan"
+						: from?.startsWith("/calendar")
+						  ? "Calendar"
+						  : "Library"}
 				</button>
 				<span className="topbar__divider" aria-hidden="true" />
 				<span className="badge">Session</span>
