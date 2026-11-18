@@ -6,5 +6,7 @@ src-tauri/Cargo.lock text eol=lf
 # Board files are compressed binary; never convert their line endings.
 *.lineup binary
 
-# npm writes the lockfile with LF endings; keep it that way on Windows too.
+# npm writes the lockfile with package.json's line endings: both LF, so an
+# install on Windows doesn't turn the lockfile into CRLF (and show it as changed).
+package.json text eol=lf
 package-lock.json text eol=lf
