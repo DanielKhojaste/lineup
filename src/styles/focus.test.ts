@@ -3,9 +3,9 @@ import { themeTokens } from "../theme/themes";
 import stylesheet from "./app.css?raw";
 
 /**
- * Focus is always the secondary colour (updates-404): every style for a
+ * Focus is always the secondary color (updates-404): every style for a
  * focused thing that draws a line (an outline, a border, a ring) uses
- * var(--focus), and --focus is made from the theme's secondary colour.
+ * var(--focus), and --focus is made from the theme's secondary color.
  */
 describe("focus", () => {
 	const css = stylesheet.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -14,7 +14,7 @@ describe("focus", () => {
 		body,
 	}));
 
-	it("draws every focus line in the focus colour", () => {
+	it("draws every focus line in the focus color", () => {
 		const wrong = rules
 			.filter(({ sel }) =>
 				sel.split(",").some((s: string) => /:focus(-visible|-within)?\b|\.is-focused\b/.test(s) && !/:hover/.test(s)),
@@ -25,7 +25,7 @@ describe("focus", () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it("makes the focus colour from the secondary colour", () => {
+	it("makes the focus color from the secondary color", () => {
 		const t = themeTokens({ preset: "custom", mode: "dark", accent: "#ECECEC", secondary: "#B3261E" });
 		expect(t.focus).not.toBe(t.accent);
 		expect(t.focus).toBe(t["secondary-text"]);

@@ -3,7 +3,7 @@ import { contrast, isHexColor, mix, normalizeHex, readableOn } from "./color";
 export type ThemeMode = "dark" | "light";
 
 export interface ThemeSettings {
-	/** A preset id, or "custom" once the user has changed a colour. */
+	/** A preset id, or "custom" once the user has changed a color. */
 	preset: string;
 	mode: ThemeMode;
 	accent: string;
@@ -15,7 +15,7 @@ export type ChipStyle = "filled" | "outline";
 
 export interface ThemePreset extends ThemeSettings {
 	name: string;
-	/** Colours set by hand in the theme's file, replacing the ones made from it. */
+	/** Colors set by hand in the theme's file, replacing the ones made from it. */
 	tokens?: Record<string, string>;
 	/** The same theme in the other mode (e.g. Amber Night and Amber Day). */
 	pair?: string;
@@ -87,7 +87,7 @@ export function themeFromFile(raw: ThemeFile, id: string): ThemePreset | null {
 	const tokens: Record<string, string> = {};
 	if (raw.tokens && typeof raw.tokens === "object")
 		for (const [key, value] of Object.entries(raw.tokens))
-			// Only plain colours: a theme file can't slip anything else into the CSS.
+			// Only plain colors: a theme file can't slip anything else into the CSS.
 			if (typeof value === "string" && /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent)$/i.test(value.trim()))
 				tokens[key] = value.trim();
 	return {
@@ -214,7 +214,7 @@ export function shownSecondary(
 /**
  * Turn theme settings into CSS custom properties (without the leading `--`).
  * `extras` are a theme file's own settings: hand-set `tokens` replace the
- * colours made here, and `chips` picks how tags and topics look.
+ * colors made here, and `chips` picks how tags and topics look.
  */
 export function themeTokens(
 	settings: ThemeSettings,
@@ -223,7 +223,7 @@ export function themeTokens(
 		: findPreset(settings.preset),
 ): Record<string, string> {
 	// A theme file's own backgrounds and text (Dune's sand, say) come first, so
-	// every colour made below is made from them.
+	// every color made below is made from them.
 	const base = { ...BASE[settings.mode] };
 	for (const key of Object.keys(base))
 		if (extras?.tokens?.[key] && isHexColor(extras.tokens[key]))
@@ -233,9 +233,9 @@ export function themeTokens(
 	const secondary = shownSecondary(settings.secondary, settings.mode, surface);
 	const dark = settings.mode === "dark";
 
-	// Text drawn in a theme colour (links, tabs, "Warm-up 1") must be easy to
-	// read on panels: when the colour itself isn't (amber on white, a deep green
-	// on dark), it's mixed towards the text colour until it is.
+	// Text drawn in a theme color (links, tabs, "Warm-up 1") must be easy to
+	// read on panels: when the color itself isn't (amber on white, a deep green
+	// on dark), it's mixed towards the text color until it is.
 	const towardsText = (color: string, on = surface) => {
 		for (let amount = 0; amount <= 1; amount += 0.1) {
 			const mixed = amount === 0 ? color : mix(color, base.text, amount);
@@ -269,7 +269,7 @@ export function themeTokens(
 				: towardsText(secondary, chipBg),
 		"chip-border": outline ? secondary : "transparent",
 		// Keyboard focus, and the outline of the box being typed in, is always the
-		// secondary colour (readable on the panels), so it's seen in every theme.
+		// secondary color (readable on the panels), so it's seen in every theme.
 		focus: towardsText(secondary),
 		...extras?.tokens,
 	};

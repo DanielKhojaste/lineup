@@ -6,7 +6,7 @@ import {
 import { BOARD_HEIGHT, BOARD_WIDTH } from "../../model/pitch";
 import { LineDrawing, PenDrawing, Point, TextDrawing } from "../../model/types";
 
-/** A point in board units (10 per metre). */
+/** A point in board units (10 per meter). */
 export interface Vec {
 	x: number;
 	y: number;
@@ -271,10 +271,10 @@ export function textBox(d: TextDrawing) {
 	const width = longest * size * 0.56 + size * 0.6;
 	const lineHeight = size * 1.25;
 	const height = lines.length * lineHeight + size * 0.3;
-	const centre = toUnits([d.x, d.y]);
+	const center = toUnits([d.x, d.y]);
 	return {
-		x: centre.x - width / 2,
-		y: centre.y - lineHeight / 2 - size * 0.15,
+		x: center.x - width / 2,
+		y: center.y - lineHeight / 2 - size * 0.15,
 		width,
 		height,
 		size,

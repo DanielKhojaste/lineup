@@ -15,7 +15,7 @@ const LONG =
 	"Playing out from the back under a high press with the full-backs inverted into midfield";
 const LONG_WORD = "Supercalifragilisticexpialidocious-pressing-triggers-and-cover-shadows";
 const LONG_TEAM = "U14 Girls Academy Development Squad (Tuesday and Thursday group)";
-const LONG_FOLDER = "Autumn block: transition, counter-pressing and rest defence";
+const LONG_FOLDER = "Autumn block: transition, counter-pressing and rest defense";
 
 /** Today, as the calendar stores dates ("2026-11-16"), plus some days. */
 function day(offset: number) {

@@ -214,7 +214,7 @@ export function parseThemeFile(text: string): Omit<ThemePreset, "preset"> {
 	const theme = themeFromFile(raw as ThemeFile, "imported");
 	if (!theme)
 		throw new Error(
-			"This theme file is missing its name or colours, or they aren't written like #13D6B9.",
+			"This theme file is missing its name or colors, or they aren't written like #13D6B9.",
 		);
 	const { preset: _id, ...rest } = theme;
 	return rest;

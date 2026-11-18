@@ -1,5 +1,5 @@
-/** The colours a moving background is drawn in, from the theme it belongs to. */
-export interface EffectColours {
+/** The colors a moving background is drawn in, from the theme it belongs to. */
+export interface EffectColors {
 	accent: string;
 	secondary: string;
 	bg: string;
@@ -18,7 +18,7 @@ export interface SpiceSettings {
 export interface EffectEnv {
 	width: number;
 	height: number;
-	colours: EffectColours;
+	colors: EffectColors;
 	/** Read live: the sliders change it while the effect runs. */
 	spice: SpiceSettings;
 }

@@ -52,7 +52,7 @@ export function PickerFolders({
 	onChange,
 	colors = {},
 }: {
-	/** Folders' own colours, by name. */
+	/** Folders' own colors, by name. */
 	colors?: Record<string, string>;
 	/** The library's folders, in its order. */
 	order: string[];

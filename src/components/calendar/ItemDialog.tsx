@@ -334,9 +334,9 @@ export default function ItemDialog({
 					</label>
 				</div>
 				<div className="field">
-					<span className="field__label">Colour</span>
+					<span className="field__label">Color</span>
 					<ColorSwatches
-						label="Colour"
+						label="Color"
 						value={draft.color}
 						defaultColor={preferences.calendarColors[kind] || KIND_COLORS[kind]}
 						defaultLabel={`The usual for ${kind === "session" ? "practices" : kind === "match" ? "matches" : "events"}`}
@@ -356,7 +356,7 @@ export default function ItemDialog({
 									className={`segmented__item${draft.status === st ? " is-active" : ""}`}
 									onClick={() => set({ status: st })}
 								>
-									{st === "planned" ? "Planned" : st === "done" ? "Done" : "Cancelled"}
+									{st === "planned" ? "Planned" : st === "done" ? "Done" : "Canceled"}
 								</button>
 							))}
 						</div>

@@ -13,7 +13,7 @@ describe("writes to one file", () => {
 			written.push(`${path}=${data}`);
 			running--;
 		});
-		// Like dragging through a colour picker: many saves at once.
+		// Like dragging through a color picker: many saves at once.
 		await Promise.all([write("a", "1"), write("a", "2"), write("a", "3"), write("b", "x"), write("a", "4")]);
 		expect(most).toBeLessThanOrEqual(2); // a and b may overlap; a never with itself
 		// All five arrived together: only the newest is written.

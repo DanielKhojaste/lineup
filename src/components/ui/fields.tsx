@@ -149,7 +149,7 @@ interface ColorFieldProps {
 	onValue: (value: string) => void;
 }
 
-/** Native colour picker; the change is recorded when the picker closes. */
+/** Native color picker; the change is recorded when the picker closes. */
 export function ColorField({ label, value, onValue }: ColorFieldProps) {
 	const id = useId();
 	const gesture = useGestureHandlers();
@@ -172,12 +172,12 @@ export function ColorField({ label, value, onValue }: ColorFieldProps) {
 
 interface StripeFieldProps {
 	value: string | undefined;
-	/** Suggested stripe colour when stripes are first added. */
+	/** Suggested stripe color when stripes are first added. */
 	suggestion: string;
 	onValue: (value: string | undefined) => void;
 }
 
-/** Optional second kit colour: a "+" until stripes are added, then a picker with a remove button. */
+/** Optional second kit color: a "+" until stripes are added, then a picker with a remove button. */
 export function StripeField({ value, suggestion, onValue }: StripeFieldProps) {
 	const id = useId();
 	const gesture = useGestureHandlers();

@@ -16,7 +16,7 @@ import { ThemePreset } from "../theme/themes";
 import { THEME_EXTENSION, themeFileText } from "../theme/userThemes";
 import { isTauri } from "./index";
 
-/** Save a file somewhere the user picks (desktop) or download it (browser). Returns false if cancelled. */
+/** Save a file somewhere the user picks (desktop) or download it (browser). Returns false if canceled. */
 /** Where save and open windows start: Documents, then wherever that kind of file went last. */
 type FolderKind = "exports" | "themes";
 const FOLDER_KEY = (kind: FolderKind) => `lineup.lastFolder.${kind}`;

@@ -35,7 +35,7 @@ export function focusView(board: Board, aspect = 3 / 2): View {
 		} else if (d.kind === "pen") {
 			for (const p of d.points) add(p[0], p[1]);
 		} else {
-			// Text: about 7 units a letter across, centred.
+			// Text: about 7 units a letter across, centered.
 			const half = Math.min(d.text.length, 40) * 3.5;
 			xs.push(d.x * BOARD_WIDTH - half, d.x * BOARD_WIDTH + half);
 			ys.push(d.y * BOARD_HEIGHT - 16, d.y * BOARD_HEIGHT + 16);

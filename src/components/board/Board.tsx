@@ -116,7 +116,7 @@ function snapAngle(from: Point, to: Point, bounds: Bounds): Point {
 	);
 }
 
-/** A zone from an anchor corner to the pointer; Shift makes it square (in metres). */
+/** A zone from an anchor corner to the pointer; Shift makes it square (in meters). */
 function zoneRect(anchor: Point, to: Point, square: boolean, bounds: Bounds) {
 	let [x2, y2] = to;
 	if (square) {
@@ -463,7 +463,7 @@ export default function Board() {
 		}
 
 		if (isLineTool(tool)) {
-			// Starting on a marker anchors the line to its centre.
+			// Starting on a marker anchors the line to its center.
 			const node = hitId ? nodeById.get(hitId) : undefined;
 			const from: Point = node ? [node.x, node.y] : clampPoint(point);
 			const drawing = createLine(tool, from, from, toolStyles.line);
@@ -738,13 +738,13 @@ export default function Board() {
 		}
 	};
 
-	const finish = (e: ReactPointerEvent<SVGSVGElement>, cancelled: boolean) => {
+	const finish = (e: ReactPointerEvent<SVGSVGElement>, canceled: boolean) => {
 		const current = interaction.current;
 		if (!current || current.pointerId !== e.pointerId) return;
 		interaction.current = null;
 		if (e.currentTarget.hasPointerCapture(e.pointerId))
 			e.currentTarget.releasePointerCapture(e.pointerId);
-		const end = cancelled ? "cancelGesture" : "endGesture";
+		const end = canceled ? "cancelGesture" : "endGesture";
 
 		switch (current.kind) {
 			case "drag":
@@ -774,7 +774,7 @@ export default function Board() {
 				return;
 			}
 			case "pen":
-				if (!cancelled) {
+				if (!canceled) {
 					dispatch({
 						type: "updateDrawing",
 						id: current.id,
@@ -792,7 +792,7 @@ export default function Board() {
 			case "marquee": {
 				const box = marquee;
 				setMarquee(null);
-				if (cancelled) return;
+				if (canceled) return;
 				if (!box) {
 					if (!current.additive) dispatch({ type: "clearSelection" });
 					return;

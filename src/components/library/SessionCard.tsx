@@ -17,7 +17,7 @@ import { CardCheck, CardSelection } from "./CardSelection";
 
 /**
  * A session in the library: the first drills' pictures, a strip showing how
- * the time is split between training and rest (the same colours as the plan),
+ * the time is split between training and rest (the same colors as the plan),
  * and its details.
  */
 export default function SessionCard({

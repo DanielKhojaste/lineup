@@ -1,7 +1,7 @@
 /**
  * Writes to the same file one at a time. Two at once shared the temporary
  * file, and the second rename found it gone ("cannot find the file
- * specified"), e.g. while dragging through a colour picker. A write that's
+ * specified"), e.g. while dragging through a color picker. A write that's
  * still waiting when a newer one for the same file arrives is skipped: each
  * write is the whole file, so only the newest matters.
  */

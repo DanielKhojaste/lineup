@@ -49,7 +49,7 @@ interface LibraryContextValue {
 	/** Remember teams (new names are added; ones already saved are left alone). */
 	addTeams: (teams: string[]) => Promise<void>;
 	removeTeam: (team: string) => Promise<void>;
-	/** Folders' colours, by name (none: the theme's). */
+	/** Folders' colors, by name (none: the theme's). */
 	folderColors: Record<string, string>;
 	setFolderColor: (folder: string, color: string) => Promise<void>;
 	/** The sports each team plays. */
@@ -137,7 +137,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	boardsRef.current = boards;
 
 	useEffect(() => {
-		let cancelled = false;
+		let canceled = false;
 		(async () => {
 			try {
 				const store = await getStore();
@@ -153,7 +153,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 					await store.save(draft);
 					loaded.push(draft);
 				}
-				if (cancelled) return;
+				if (canceled) return;
 				setLocation(store.location);
 				setBoards(loaded.sort(byUpdated));
 				setSessions(sessions.sort(byUpdated));
@@ -187,14 +187,14 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 				log.info(`Loaded ${loaded.length} boards and ${sessions.length} sessions from ${store.location}`);
 				for (const problem of problems) log.warn("Couldn't read:", problem);
 			} catch (e) {
-				if (cancelled) return;
+				if (canceled) return;
 				log.error("The library didn't load", e);
 				setError((e as Error).message || String(e));
 				setStatus("error");
 			}
 		})();
 		return () => {
-			cancelled = true;
+			canceled = true;
 		};
 	}, []);
 
@@ -224,7 +224,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 		await store().saveIndex(indexRef.current);
 	}, []);
 	const [folderColors, setFolderColors] = useState<Record<string, string>>({});
-	/** A folder's colour ("" takes it off); renaming moves it, deleting drops it. */
+	/** A folder's color ("" takes it off); renaming moves it, deleting drops it. */
 	const writeFolderColors = useCallback(async (next: Record<string, string>) => {
 		indexRef.current = { ...indexRef.current, folderColors: next };
 		setFolderColors(next);

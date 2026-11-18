@@ -46,7 +46,7 @@ import { useLibrary } from "../state/LibraryContext";
 const STATUS_LABEL: Record<EntryStatus, string> = {
 	planned: "Planned",
 	done: "Done",
-	cancelled: "Cancelled",
+	cancelled: "Canceled",
 };
 
 /**
@@ -215,7 +215,7 @@ function weekTitle(first: Date, last: Date): string {
 export default function Calendar() {
 	const library = useLibrary();
 	const { calendarColors } = usePreferences();
-	/** The colour an item is drawn in, as a CSS custom property (none: its kind's default in CSS). */
+	/** The color an item is drawn in, as a CSS custom property (none: its kind's default in CSS). */
 	const colorStyle = (e: CalendarEntry) => {
 		const c = entryColor(e, calendarColors);
 		return c ? ({ "--entry-kind": c } as React.CSSProperties) : undefined;
@@ -275,7 +275,7 @@ export default function Calendar() {
 	// How many items a day shows in the month view before "+N more".
 	const DAY_LIMIT = 4;
 	const [showDay, setShowDay] = useState<string | null>(null);
-	// Several sports on one calendar: each session shows its sport's colour,
+	// Several sports on one calendar: each session shows its sport's color,
 	// and the sports can be shown one at a time.
 	const sportOf = (e: CalendarEntry) => library.getSession(e.sessionId)?.header.sport;
 	const sports = SPORTS.filter((sp) => library.calendar.some((e) => sportOf(e) === sp));
@@ -386,19 +386,19 @@ export default function Calendar() {
 					{ label: "Preview session", disabled: !library.getSession(entry.sessionId), onSelect: () => openSession(entry.sessionId) },
 					{ label: "Edit session", disabled: !library.getSession(entry.sessionId), onSelect: () => editSession(entry.sessionId) },
 					"separator",
-					// A session whose date has passed has run (or was cancelled): it can't be planned any more.
+					// A session whose date has passed has run (or was canceled): it can't be planned any more.
 					...(entry.date < toISODate(new Date())
 						? (["done", "cancelled"] as const)
 						: (["planned", "done", "cancelled"] as const)
 					).map((s) => ({
-						label: s === "done" ? "Mark as done" : s === "cancelled" ? "Mark as cancelled" : "Mark as planned",
+						label: s === "done" ? "Mark as done" : s === "cancelled" ? "Mark as canceled" : "Mark as planned",
 						checked: statusOf(entry) === s,
 						onSelect: () => library.updateEntry(entry.id, { status: s }),
 					})),
 				] as ContextMenuEntry[])
 			: [
 					{
-						label: entry.kind === "match" ? "Mark as cancelled or postponed" : "Mark as cancelled",
+						label: entry.kind === "match" ? "Mark as canceled or postponed" : "Mark as canceled",
 						checked: entry.status === "cancelled",
 						onSelect: () =>
 							library.updateEntry(entry.id, { status: entry.status === "cancelled" ? "planned" : "cancelled" }),
@@ -560,11 +560,11 @@ export default function Calendar() {
 												e.kind === "session"
 													? ` calendar__entry--${statusOf(e, today)}`
 													: e.status === "cancelled"
-														? " calendar__entry--cancelled"
+														? " calendar__entry--canceled"
 														: ""
 											}`}
 											data-past={e.kind !== "session" && e.date < today ? "" : undefined}
-											// With several teams, each team's colour runs down the side.
+											// With several teams, each team's color runs down the side.
 											style={colorStyle(e)}
 											title={[
 												[
@@ -574,7 +574,7 @@ export default function Calendar() {
 													e.kind === "session"
 														? STATUS_LABEL[statusOf(e, today)]
 														: e.status === "cancelled"
-															? "Cancelled"
+															? "Canceled"
 															: e.kind === "match"
 																? e.away ? "Away" : "Home"
 																: "",

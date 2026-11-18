@@ -34,12 +34,12 @@ export default function TextEditor({
 		const matrix = svg?.getScreenCTM();
 		if (!svg || !section || !matrix) return;
 		const origin = section.getBoundingClientRect();
-		const centre = new DOMPoint(box.x + box.width / 2, box.y).matrixTransform(
+		const center = new DOMPoint(box.x + box.width / 2, box.y).matrixTransform(
 			matrix,
 		);
 		setLayout({
-			left: centre.x - origin.left,
-			top: centre.y - origin.top,
+			left: center.x - origin.left,
+			top: center.y - origin.top,
 			scale: matrix.a,
 		});
 	}, [boardRef, box.x, box.y, box.width]);

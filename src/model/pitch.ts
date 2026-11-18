@@ -1,6 +1,6 @@
 /**
  * Board geometry in SVG user units. A full soccer pitch is 105 × 68 m, drawn at
- * 10 units per metre, with a 3 m run-off area on every side so markers can sit
+ * 10 units per meter, with a 3 m run-off area on every side so markers can sit
  * just outside the lines (subs, coaches, balls waiting to be played in).
  */
 export const PITCH_LENGTH = 1050;

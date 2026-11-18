@@ -11,7 +11,7 @@ export const DEFAULT_SPICE: SpiceSettings = { size: 1, speed: 1, amount: 1 };
 /** Specks per 100 000 pixels of window, and a ceiling. */
 const DENSITY = 6;
 const MAX_SPECKS = 330;
-const COLOURS = ["226, 88, 40", "206, 66, 34", "240, 118, 50", "184, 56, 30"];
+const COLORS = ["226, 88, 40", "206, 66, 34", "240, 118, 50", "184, 56, 30"];
 
 interface Speck {
 	x: number;
@@ -21,7 +21,7 @@ interface Speck {
 	size: number;
 	alpha: number;
 	phase: number;
-	colour: number;
+	color: number;
 }
 
 function speck(width: number, height: number, anywhere: boolean): Speck {
@@ -35,12 +35,12 @@ function speck(width: number, height: number, anywhere: boolean): Speck {
 		size: near ? 7 + Math.random() * 6 : 2.5 + Math.random() * 3,
 		alpha: near ? 0.16 + Math.random() * 0.14 : 0.32 + Math.random() * 0.4,
 		phase: Math.random() * Math.PI * 2,
-		colour: Math.floor(Math.random() * COLOURS.length),
+		color: Math.floor(Math.random() * COLORS.length),
 	};
 }
 
 const spice: EffectFactory = () => {
-	const sprites = COLOURS.map((c) => glow(c));
+	const sprites = COLORS.map((c) => glow(c));
 	let specks: Speck[] = [];
 	return {
 		measure(env) {
@@ -65,7 +65,7 @@ const spice: EffectFactory = () => {
 				}
 				ctx.globalAlpha = s.alpha * (0.7 + 0.3 * Math.sin(t * 1.6 + s.phase));
 				const d = s.size * size;
-				ctx.drawImage(sprites[s.colour], s.x - d / 2, s.y - d / 2, d, d);
+				ctx.drawImage(sprites[s.color], s.x - d / 2, s.y - d / 2, d, d);
 			}
 			ctx.globalAlpha = 1;
 		},

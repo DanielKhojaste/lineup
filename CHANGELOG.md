@@ -10,16 +10,17 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
-- **Baseball**: a full field (home plate at the bottom, foul lines to the poles at 99 m, the fence 122 m out in centre field) or the **infield** up close (the diamond, the mound, the infield dirt), a baseball with its seams, and baseball topics (Hitting, Pitching, Base running, Cutoffs and relays…). Its team letters are BS, and basketball's become BK
+- **Baseball**: a full field (home plate at the bottom, foul lines to the poles at 99 m, the fence 122 m out in center field) or the **infield** up close (the diamond, the mound, the infield dirt), a baseball with its seams, and baseball topics (Hitting, Pitching, Base running, Cutoffs and relays…). Its team letters are BS, and basketball's become BK
 - **Drag and drop** board and session files (`.lineup`, `.lineup-session`) onto the library to import them, like **Import…** (a dashed outline shows while dragging). Other files are listed as not Lineup files; a file dropped anywhere else no longer opens in the window
-- **Folder colours**: a folder's menu has **Colour…** (the calendar's colours, or any colour). Its icon takes the colour in the library's sidebar and in the Attach window; renaming keeps it
+- **Folder colors**: a folder's menu has **Color…** (the calendar's colors, or any color). Its icon takes the color in the library's sidebar and in the Attach window; renaming keeps it
 - Calendar: **repeat** a new practice, match or event **every week** until a date (it says how many it'll make, like "8 practices, every Thursday until 7 Jan"). Removing one of them asks: **only this one**, **this and the following**, or **all in the series**. Editing one changes only that one
-- **Formation** is one of the parts of a session (with Warm-up, Activity, Small-sided game, Scrimmage and Cool-down), with its own colour on printed timelines
+- **Formation** is one of the parts of a session (with Warm-up, Activity, Small-sided game, Scrimmage and Cool-down), with its own color on printed timelines
 
 ### Changed
 
-- **Focus is the secondary colour** in every theme: the keyboard focus outline, and the outline of the box being typed in (text boxes, the search, topic boxes, the speed and team boxes, the custom colour), and a library card whose button has focus. A test checks every focus style
-- The custom colour picker (folders, calendar items, calendar colours) saves once it's closed, not on every move while picking
+- North American spelling everywhere: color, center, meters, gray, favorite, defense, canceled, organize… (in the app, the topic suggestions, the docs and the code). Saved files are unchanged and still open
+- **Focus is the secondary color** in every theme: the keyboard focus outline, and the outline of the box being typed in (text boxes, the search, topic boxes, the speed and team boxes, the custom color), and a library card whose button has focus. A test checks every focus style
+- The custom color picker (folders, calendar items, calendar colors) saves once it's closed, not on every move while picking
 - Session preview: Play carries on from the step showing (from step 2, it plays steps 2 to the end), and from the start when it's on the last step
 - Library: in select mode with nothing selected, the button that leaves it is an **X** (Close), not a tick
 - The session summary shows a drill's first five coaching points (and progressions), then "+3 more in Session details"
@@ -31,7 +32,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Fixed
 
-- Desktop app: saving the same file twice at once (dragging through a custom folder colour, say) failed with "couldn't rename … library.json.tmp … cannot find the file". Saves to one file now wait their turn, and only the newest is written
+- Desktop app: saving the same file twice at once (dragging through a custom folder color, say) failed with "couldn't rename … library.json.tmp … cannot find the file". Saves to one file now wait their turn, and only the newest is written
 - Windows installer and **Apps & features**: the publisher is Daniel Khojaste (it showed "lineup"), with a copyright and a description
 - Printed timelines are to scale: each part's width is its share of the minutes (long names made some wider), so the minutes under it line up with its edges
 - Printed and exported summaries: no gap between a drill's bullet points (a point that wrapped in the app but fitted on one line in the picture kept two lines' height)
@@ -52,13 +53,13 @@ This project adheres to semantic versioning (0.x during early development).
 - Calendar items are a **Practice**, a **Match** or an **Event**, made in one window with the kind above the name on each card; any of them can have a session or a board attached (a practice's plan, a match's formation), and a practice can have its own name
 - **Teams**: pick a saved team from the list under any Team box (sessions, plans, the calendar), or type a new one, which is saved for next time. **Settings › Teams** lists them to add or remove. Your library's existing teams are there from the start
 - Calendar: an optional **Location** for every item, shown on it and in its tooltip
-- Calendar **colours**: a colour for practices, matches and events in **Settings › Calendar colours**, and any item can have its own, including any custom colour
-- Calendar: **matches** ("vs Riverside", or "@ North FC" away, with kick-off and a result) and **other events** (team photos, a parents' meeting…), from **Add a match** or a day's right-click menu. Each kind has its colour: training to come in the theme's colour, sessions that ran with a ✓, matches in purple, events in blue, with a key under the calendar
+- Calendar **colors**: a color for practices, matches and events in **Settings › Calendar colors**, and any item can have its own, including any custom color
+- Calendar: **matches** ("vs Riverside", or "@ North FC" away, with kick-off and a result) and **other events** (team photos, a parents' meeting…), from **Add a match** or a day's right-click menu. Each kind has its color: training to come in the theme's color, sessions that ran with a ✓, matches in purple, events in blue, with a key under the calendar
 - **Delete** (or Backspace) in the library deletes the selected items, or the card that has focus, after asking
 - Example **basketball** and **volleyball** sessions (two drills each) in the `examples` folder, alongside the soccer ones
 - **Session preview:** go through a session block by block, with its drills listed on the left and the picked one large on the right, its minutes, players, tags, notes and coaching points under it. Plays move by themselves, or step through them with ← and →; ↑ and ↓ move between blocks. The details can go under the drill, beside it, or be hidden to make the drill as big as the window allows (Lineup remembers which), the preview starts at the first drill, and **Back** returns to where you opened it: the session, or the library. Open it with **Preview** in the session, or from the session's menu in the library
 - **Plans:** a block of training, like a season, **week by week**: each week has its sessions in order and can have a topic, like "Pressing" (notes too, when you want them). Make them under **Plans** in the library: add sessions from the panel on the right (or make a new one for the week), drag them between weeks (a line shows where they'll land), and duplicate a plan for next season. A plan has no dates, so it can be reused; **Add to calendar** puts each week's sessions on that week's training days
-- **Calendar:** a month or week view (it remembers which) of every session on its date, with the time and team. **Add a plan** from the week it starts, on your training days (say Tuesdays and Thursdays), add a single session to a day, drag a session to another day, and add notes on how it went. A session counts as run once its date has passed, with a tick (or mark it as cancelled). With more than one sport, each session shows its sport's colour and the calendar can show one sport at a time. Coming up and recently run are listed beside it, a plan shows when each of its sessions last ran, and drills show when they were last used when you add them to a session
+- **Calendar:** a month or week view (it remembers which) of every session on its date, with the time and team. **Add a plan** from the week it starts, on your training days (say Tuesdays and Thursdays), add a single session to a day, drag a session to another day, and add notes on how it went. A session counts as run once its date has passed, with a tick (or mark it as canceled). With more than one sport, each session shows its sport's color and the calendar can show one sport at a time. Coming up and recently run are listed beside it, a plan shows when each of its sessions last ran, and drills show when they were last used when you add them to a session
 
 - **Interface size** in Settings › Appearance: 90%, 100%, 110%, 125% or 150%, for text and controls everywhere. **Ctrl+=**, **Ctrl+-** and **Ctrl+0** change it from anywhere, and Lineup remembers it
 
@@ -71,14 +72,14 @@ This project adheres to semantic versioning (0.x during early development).
 - Session preview: the key hints (Blocks, Steps, Play) show in the smallest window again. A long title shrinks first, then hints that don't fit drop out whole, never cut in half; layout tests check 960×600, 1100×720 and 1440×900
 - Library: **Boards**, **Sessions** and **Plans** each have sport chips at the top (the sport stays when moving between them). The board-type chips (Drills, Plays…) are gone; folders and sports show **All / Boards / Sessions** when they have both
 - "Drills" is now "boards" wherever it meant boards in general: session cards ("3 boards"), search boxes, the session's library panel, messages
-- Calendar items get a thin outline in their own colour on hover (Ring), and a stronger tint of their colour down the left edge
-- **Printed and exported sessions** (the summary): the facts in one line, a timeline of the whole session coloured by part, each drill's diagram zoomed to the area it uses with its focus points as tick boxes, the other blocks as clear rows in full ink, and room for notes. **Print with ink saver** and **PDF document, ink saver** draw the pitches white with soft lines, for printing at home
+- Calendar items get a thin outline in their own color on hover (Ring), and a stronger tint of their color down the left edge
+- **Printed and exported sessions** (the summary): the facts in one line, a timeline of the whole session colored by part, each drill's diagram zoomed to the area it uses with its focus points as tick boxes, the other blocks as clear rows in full ink, and room for notes. **Print with ink saver** and **PDF document, ink saver** draw the pitches white with soft lines, for printing at home
 - Windows focus what they're meant to: e.g. Save when opening a practice, not the first field
 - Plans: removing a week asks first (Ctrl+Z still brings it back)
 - Plans: topic bubbles only fill the rest of the box's line (never a second row); "8 topics maximum"
 - Session preview: **Edit session** is always at the top right; the team, length and players moved above the blocks; the key hints have room between them
 - Calendar: the season timeline is put away for now (kept on the `archive/season-timeline` branch; saved seasons stay in the calendar file)
-- Calendar: planned practices no longer have a dot; opening a practice no longer selects the day in its date; the month or week sits centred between the arrows; long team names end in "…" in the Team filter and on items
+- Calendar: planned practices no longer have a dot; opening a practice no longer selects the day in its date; the month or week sits centered between the arrows; long team names end in "…" in the Team filter and on items
 - Links like **+ Add notes** get a soft tint on hover instead of an underline
 - Settings: keyboard shortcuts are always in two columns, whatever the window or interface size
 - Calendar: in the week view, clicking a session opens its preview (Back returns to the calendar); right-click to edit the date, team or status. **Preview session** and **Edit session** are in every session's menu
@@ -119,7 +120,7 @@ This project adheres to semantic versioning (0.x during early development).
 - The minutes under the session timeline no longer overlap at the end ("70" beside "71 min")
 - Exports and prints with the ink saver are named "Session (ink saver)"; Session details "Session (details)"
 - Team names lose stray spaces ("BU10 Black   " is "BU10 Black"), and a name you type that's already saved, in any capitals, picks the saved team
-- Desktop app: preferences (player and equipment sizes, colours…) are also kept in the app's own data folder (`Lineup/settings.json`), so they're the same in every build, dev and installed. The file has a version and when it changed, ready to sync with an account later
+- Desktop app: preferences (player and equipment sizes, colors…) are also kept in the app's own data folder (`Lineup/settings.json`), so they're the same in every build, dev and installed. The file has a version and when it changed, ready to sync with an account later
 - Theme effects (spice, desert night) never draw over any picture of a board, including the session preview's
 - Printed and exported sessions: cones no longer sit on black discs and players no longer have thick dark rings (the board's hidden hover ring showed up where the app's styles don't reach)
 - A session with many topics in a plan no longer makes the page scroll sideways
@@ -137,20 +138,20 @@ This project adheres to semantic versioning (0.x during early development).
 - Click a block's name in the plan ("Activity 1") to pick its part of the session from a short menu, instead of a dropdown on every block
 - Other blocks in a session (a game, a team talk) can be a part of the session too, like **Scrimmage**, and are numbered with the rest
 - Hide the session editor's **Add from library** panel to give the plan more room; Lineup remembers it
-- **Change sport / field** from a button in the board's Field settings, or from the board's right-click menu. It opens the same pictures as New board, with the board's sport and field now in grey and your pick in the accent colour. Tick **Start with a blank board** to clear the board as well; there's no confirmation, because Ctrl+Z brings everything back
+- **Change sport / field** from a button in the board's Field settings, or from the board's right-click menu. It opens the same pictures as New board, with the board's sport and field now in gray and your pick in the accent color. Tick **Start with a blank board** to clear the board as well; there's no confirmation, because Ctrl+Z brings everything back
 - **Size of a single marker:** select players or equipment and pick S, M, L or XL under Size. It goes on top of the board's player and equipment sizes, and goals keep their real size
 - Shirt numbers **0 and 00** (basketball and hockey use them)
 - **All** in the library: boards and sessions together in one grid, in the order picked in Sort, first in the sidebar and where the library opens. Folders and sports mix them the same way. The library opens on the view and sort you picked last, even after a restart
 - **Select several** boards and sessions with the **Select** button (or Ctrl+click a card), then add them to a folder (or a new one), export them to a folder you pick, or delete them. One box selects all or none, with a dash when some are selected; the tick closes select mode
 - **A board or session can be in several folders:** tick them in its **Folders ›** menu (with **New folder…**), or in the board's Notes. Removing it from a folder or deleting a folder keeps it in its others, and files from earlier versions keep their one folder
 - **Ice hockey:** a full or half NHL rink (200 × 85 ft) with rounded boards on plain ice (no dark corners) and no empty room around it, the red and blue lines, faceoff circles and dots, goal creases and the trapezoids behind the goals. The ball is a puck (and is called one), the goals are ice hockey size, and sessions suggest ice hockey topics (power play, breakouts, forechecking…)
-- A colour picker after the swatches everywhere you pick a colour, equipment included. It opens on the colour in use (a blue player's picker starts on that blue)
-- **Theme preview:** Settings › Appearance › Preview themes shows every component that uses a theme's primary and secondary colours (buttons, the tool rail, tabs, fields, the library, tags, the session plan, the step bar, selections on the board) and every colour the theme makes, for any theme, with dark and light side by side. Try a theme there before using it
-- **Theme files:** each theme is a file in `src/theme/presets/` that can be edited, with optional hand-set colours; a README there explains them
-- **Your own themes:** save custom colours as a theme with a name, **import** and **export** themes as `.lineup-theme` files (plain text you can share or edit), **rename** them and delete the ones you don't want, in Settings or in the Theme preview. They're listed under "Your themes" and kept as files in `Documents\Lineup\themes\`, next to your boards (themes saved before this are moved there). Deleting the theme in use goes back to the Lineup theme you used last
+- A color picker after the swatches everywhere you pick a color, equipment included. It opens on the color in use (a blue player's picker starts on that blue)
+- **Theme preview:** Settings › Appearance › Preview themes shows every component that uses a theme's primary and secondary colors (buttons, the tool rail, tabs, fields, the library, tags, the session plan, the step bar, selections on the board) and every color the theme makes, for any theme, with dark and light side by side. Try a theme there before using it
+- **Theme files:** each theme is a file in `src/theme/presets/` that can be edited, with optional hand-set colors; a README there explains them
+- **Your own themes:** save custom colors as a theme with a name, **import** and **export** themes as `.lineup-theme` files (plain text you can share or edit), **rename** them and delete the ones you don't want, in Settings or in the Theme preview. They're listed under "Your themes" and kept as files in `Documents\Lineup\themes\`, next to your boards (themes saved before this are moved there). Deleting the theme in use goes back to the Lineup theme you used last
 - Save and open windows for exports start in Documents, then wherever you saved that kind of file last (themes remember their own folder)
 - New dark themes inspired by Denis Villeneuve's Dune films, each with its own backgrounds to set the mood: **Dune** (a strong spice orange and the vivid Fremen blue on warm, cinnamon-tinged Arrakis panels, with **drifting spice**: glowing red-orange flakes like the spice in the films' air, carried across the panels by the wind, never over the board; its size, speed and amount can be changed in Settings › Appearance or on the Theme preview page), **Dune Sand** (desert gold and spice), **Fremen** (the blue of the eyes of Ibad and sand gold, on the blue-black of a desert night, with see-through topics and a **desert night** of twinkling, sparkling stars and comets) and **Giedi Prime** (the Harkonnen world in black and white, with the red of the arena). The spice and the desert night can be turned off in Settings › Appearance or on the Theme preview page, and Lineup remembers it. They never cover the board, and they're off when the computer asks for reduced motion.
-- Theme files can set their own backgrounds and text colours, and every other colour is made from them
+- Theme files can set their own backgrounds and text colors, and every other color is made from them
 - The Theme preview's **Show both dark and light themes** shows a theme's dark and light versions side by side, with the one you picked on the left. It only shows for themes that come in both
 - Keyboard shortcuts in Settings are drawn as keyboard keys, one shortcut per row, in groups (Tools, Selecting and moving, Editing, Animation), in two columns under a **Keyboard shortcuts** dropdown
 
@@ -161,25 +162,25 @@ This project adheres to semantic versioning (0.x during early development).
 - Library file names work on every system: names Windows keeps for itself (CON, NUL, COM1…) get a _ added, dots and spaces at the end are dropped, and an untitled session's file is "Untitled session" rather than "Untitled board"
 - The time in file names uses hyphens ("Untitled session (2026-11-03 11-16)"); files named with dots are renamed when the library opens
 - Touchline's secondary is a blue instead of orange. Violet, Violet light and Touchline dark are kept in `src/theme/extra-themes/`, out of the list, with Lagoon
-- Text in a theme's colours (links, tabs, "Warm-up 1") is mixed towards the text colour until it's easy to read, in every theme
-- Amber Night's tags and topics are see-through purple with a bright purple border (a theme file can set its own chip colours, or pick filled or outline chips)
-- Tags and topics have their text centred, with even space on both sides
+- Text in a theme's colors (links, tabs, "Warm-up 1") is mixed towards the text color until it's easy to read, in every theme
+- Amber Night's tags and topics are see-through purple with a bright purple border (a theme file can set its own chip colors, or pick filled or outline chips)
+- Tags and topics have their text centered, with even space on both sides
 - The theme list in Settings is a dropdown with a swatch for each theme: a circle split into its primary and secondary, in a thin ring of its background. The Theme preview uses the same swatches
 - Settings: the default sport and default size are on one row, and the theme buttons say what they do (Preview all themes, Import…, Export…)
-- In dark themes, a secondary colour too dark to see (like Amber Night's purple) is shown lighter, so tags and topics read on dark panels
+- In dark themes, a secondary color too dark to see (like Amber Night's purple) is shown lighter, so tags and topics read on dark panels
 - **Smaller players:** XL is drawn as the old L and L as the old M, with M and S a little bigger than the old S, so players look realistic next to the field. The sizes are set in `src/config/sizes.ts`
 - **New boards start with the sizes you used last** (player and equipment sizes), also set in Settings › New boards
 - A session's time can be set to **Auto** (it was "From the plan"), and the message about a plan that's longer than the session's time has the Auto tick in it
 - The message after importing a session says drills already in your library "weren't added again"
 - The Boards icon's squares no longer run into a thick cross in the middle
-- **Selection box:** lines, zones and text are picked when half or more of them is in the box, and players and equipment when the box touches any part of them (before, the box had to go around the whole drawing, and a marker's centre had to be in it)
+- **Selection box:** lines, zones and text are picked when half or more of them is in the box, and players and equipment when the box touches any part of them (before, the box had to go around the whole drawing, and a marker's center had to be in it)
 - Every text field has a sensible limit (titles 100 characters, search 80, names 40…), and long text shown elsewhere ends with an ellipsis, so a very long search no longer makes the library scroll sideways
 - A new session isn't saved until something is in it, so opening one and going straight back no longer leaves an empty "Untitled session"
 - The tool rail's ball is the board's sport's ball (a basketball, a volleyball, a hockey ball)
 - The basketball hoop is a softer burnt orange, so it no longer glares on the maple
 - "Use team kit" only shows when a player's kit is different from the team's
 - Keyboard shortcuts for the board (like Delete and Ctrl+Z) no longer reach it while a window is open
-- The plan's colours follow the part of the session: warm-ups, activities, games and scrimmages in yellow, and water breaks and cool-downs in grey. The strip on session cards in the library uses the same colours
+- The plan's colors follow the part of the session: warm-ups, activities, games and scrimmages in yellow, and water breaks and cool-downs in gray. The strip on session cards in the library uses the same colors
 
 ---
 
@@ -190,7 +191,7 @@ This project adheres to semantic versioning (0.x during early development).
 - **Sessions:** a new kind of document in the library. A session puts drills from your library in order with water breaks and other blocks (a team talk, a game), each with its own length in minutes, and shows when each one starts (0–12 min, 12–14 min…)
 - Session details, enough for another coach to run it: a title (the only thing required), age group or team, sport, time (hours and minutes), a description and **topics**: tags like Passing or Pressing, suggested for the session's sport, plus your own. Equipment and area are under "More details". The plan's total shows against the session's time, with how much is left or over
 - Add drills from the library panel beside the plan (the session's sport only; search or filter by type); each drill shows its picture and notes, and opens on a click (the back button returns to the session). Reorder blocks by dragging their handle or with the arrow keys, and right-click a block for more
-- **Session sheet:** the title, a summary (age group or team, sport, time, area, topics, equipment) and the description, then a section per activity with its part of the session and minutes, what happens (players, area, equipment, organisation, variations and progressions, the block's notes), the set-up diagram and the focus points. Activities aren't split across pages
+- **Session sheet:** the title, a summary (age group or team, sport, time, area, topics, equipment) and the description, then a section per activity with its part of the session and minutes, what happens (players, area, equipment, organization, variations and progressions, the block's notes), the set-up diagram and the focus points. Activities aren't split across pages
 - **Export a session as a PDF or an image (PNG)** from the session editor or its card in the library, and print it (Ctrl+P)
 - **Parts of a session:** each drill can say what part of a session it is (Warm-up, Activity, Small-sided game (SSG), Scrimmage, Cool-down, or Custom…; "—" when not set), in its Notes; a session can set its own for each drill. They're numbered in order (Warm-up 1, Warm-up 2, Activity 1…), drills with none count as Activities, and water breaks are numbered too
 - **A session's sport:** every session is for one sport, and only that sport's drills can go in it. A new session starts on the sport you're looking at or your default sport; without a default, it asks first, with the same pictures as New board. In the session, the sport is a chip that opens the same picker, and drills left from another sport are pointed out
@@ -238,7 +239,7 @@ This project adheres to semantic versioning (0.x during early development).
 ### Changed
 
 - `.lineup` files are now saved compressed, so they no longer open as readable text (they're also about a third of the size); files from earlier versions still open and are converted the next time they're saved
-- The window opens at the size and position it was closed at, and maximised or full screen if it was
+- The window opens at the size and position it was closed at, and maximized or full screen if it was
 - The goal tool is hidden for basketball and volleyball, which don't have goals
 - The README covers the new sports and the new plan: sessions, season plans and a calendar next, then sharing, then accounts and a premium cloud subscription
 - Text fields have Lineup's own Cut, Copy, Paste and Select all menu instead of the browser's, so "Inspect" and other browser items never show (Tauri clipboard plugin)
@@ -257,7 +258,7 @@ This project adheres to semantic versioning (0.x during early development).
 - The README roadmap follows the new plan: any team sport next, then sessions, then present mode and export, then the planner
 - Clicking a team's name in the sidebar when all its players are selected now deselects them
 - The step section's buttons are now "Straighten run" and "Remove run" (it was "Stay put this step"), with clearer descriptions
-- The Barça example board and screenshots show the kit as garnet with blue stripes, with the keepers in their 2023/24 goalkeeper colours (Cata Coll in green, Misa in black)
+- The Barça example board and screenshots show the kit as garnet with blue stripes, with the keepers in their 2023/24 goalkeeper colors (Cata Coll in green, Misa in black)
 
 ### Fixed
 
@@ -277,7 +278,7 @@ This project adheres to semantic versioning (0.x during early development).
 - Inspector section for the step: see whether the selected markers move, and make a run straight again or keep a marker where it is for that step
 - Library cards show how many steps an animated board has
 - Example boards in `examples/`: Barça 5–0 Real Madrid (Liga F, 19 November 2023) with both starting XIs, a rondo drill and an animated third-man run
-- Striped kits: give a team (in board settings) or a single player (in the inspector) a second colour for vertical stripes, like Barcelona's
+- Striped kits: give a team (in board settings) or a single player (in the inspector) a second color for vertical stripes, like Barcelona's
 - Goals and mannequins can face any angle: drag the round handle in front of them (Shift snaps to 15°), type an angle, or use the turn buttons
 
 ### Changed
@@ -287,7 +288,7 @@ This project adheres to semantic versioning (0.x during early development).
 - The sidebar lists players separately from other objects, grouped by team in sections you can fold away; click a team's name to select all its players (Shift-click adds them to the selection)
 - Players in the sidebar show their kit, number, name and position, sorted by shirt number with keepers first
 - Shift+R turns a goal or mannequin 15° clockwise and Alt+Shift+R 15° anticlockwise (it used to turn 90°); the inspector buttons turn by 15° too
-- "Use team colour" is now "Use team kit", and resets a player's stripes as well as their colour
+- "Use team color" is now "Use team kit", and resets a player's stripes as well as their color
 
 ---
 
@@ -328,22 +329,22 @@ This project adheres to semantic versioning (0.x during early development).
 - Arrows started on a player are anchored to that player
 - Text is typed straight onto the board; double-click a text to edit it
 - Equipment: goals (full size or mini, facing into the pitch), mannequins and poles, with rotation (Shift+R)
-- Inspector controls for drawings: colour (with a custom picker), arrow type, arrowheads, width, zone shape and border, highlighter, text size and background
+- Inspector controls for drawings: color (with a custom picker), arrow type, arrowheads, width, zone shape and border, highlighter, text size and background
 - Tool options: while a draw tool is active, the inspector sets the style of the next drawing, and restyling a drawing updates it too
 - A delete button (bin icon) appears under whatever is selected
-- Any player can be recoloured from the inspector (home, away and neutral colours, or a custom one), and switched back to its team colour
+- Any player can be recolored from the inspector (home, away and neutral colors, or a custom one), and switched back to its team color
 - Keyboard shortcuts for every new tool
 
 ### Changed
 
-- Settings: the theme is picked from a dropdown, and custom colours are tucked into a collapsible "Customise colours" section
+- Settings: the theme is picked from a dropdown, and custom colors are tucked into a collapsible "Customize colors" section
 - Select all, duplicate, reorder, nudge and delete now work on drawings as well as markers, and the object list includes drawings
 - Selected tabs and options no longer switch to a bold font
 - Shirt numbers start at 1 for every team (they used to start at 2, leaving 1 for the keeper tool)
 
 ### Removed
 
-- The goalkeeper tool (and its `K` shortcut) and the goalkeeper kit colours: tick "Goalkeeper" on any player instead; it keeps its team's colour unless you recolour it
+- The goalkeeper tool (and its `K` shortcut) and the goalkeeper kit colors: tick "Goalkeeper" on any player instead; it keeps its team's color unless you recolor it
 
 ---
 
@@ -354,10 +355,10 @@ This project adheres to semantic versioning (0.x during early development).
 - New editor layout: tool rail, SVG pitch, and a side panel with Inspector and Notes tabs
 - Place home, away and neutral players, goalkeepers, cones and a ball by clicking the pitch or dragging from the tool rail
 - Select markers with a click, Shift-click or a drag box; move, nudge with the arrow keys, duplicate, reorder and delete them
-- Inspector for shirt numbers, positions, names, teams and goalkeepers, plus team names and kit colours
+- Inspector for shirt numbers, positions, names, teams and goalkeepers, plus team names and kit colors
 - Drill notes: category, age group, duration, players, area, equipment, description, coaching points and tags
 - Undo and redo for every change; a drag or a text edit counts as one step
-- Themes: five presets, dark and light modes, and custom primary and secondary colours
+- Themes: five presets, dark and light modes, and custom primary and secondary colors
 - Keyboard shortcuts, listed in Settings
 - The board in progress is kept as a local draft until saving to files arrives
 - Unit tests (Vitest) for the board model, undo/redo and themes, run in CI
@@ -365,7 +366,7 @@ This project adheres to semantic versioning (0.x during early development).
 ### Changed
 
 - Boards are now plain, serialisable data with UUIDs, ready to be saved as files
-- Markers are positioned by their centre, so they no longer drift when the window is resized
+- Markers are positioned by their center, so they no longer drift when the window is resized
 - Fonts are bundled with the app instead of loaded from Google Fonts, so it works offline
 - The window opens at 1280 × 800
 

@@ -12,7 +12,7 @@ A tactics board and session planner for coaches of any team sport: draw drills, 
 
 Lineup is a local-first desktop app for coaches of any team sport. It brings these together:
 
-- **Library**: every drill, line-up and play you've saved, organised by sport and in folders
+- **Library**: every drill, line-up and play you've saved, organized by sport and in folders
 - **Editor**: players, equipment, arrows, zones and text on the field or court, with notes for the drill and step-by-step animation
 - **Sessions**: build a training session from your drills, with breaks and timings, and export or print the session sheet
 - **Plans** _(coming)_: season plans made of sessions grouped by topic (like "attacking transition"), not tied to dates, so you can reuse and share them
@@ -34,7 +34,7 @@ Everything is stored as files on your computer, and the app works without an acc
 ### Line-ups and players
 
 - Home, away and neutral players with shirt numbers, positions and names
-- Team kits in one colour or in stripes (like Barcelona's blue and garnet), and any player can have their own kit
+- Team kits in one color or in stripes (like Barcelona's blue and garnet), and any player can have their own kit
 - The sidebar groups players by team: fold a team away, or click its name to select the whole team
 - Goalkeepers, cones, a ball, goals, mannequins and poles; goals and mannequins turn to any angle
 
@@ -78,7 +78,7 @@ Everything is stored as files on your computer, and the app works without an acc
 - **Created** and **Imported** in the sidebar keep what you made apart from what came from files
 - Undo and redo for every change, and copy and paste between boards
 - Right-click anything for its actions
-- Dark and light themes, five presets, and your own primary and secondary colours
+- Dark and light themes, five presets, and your own primary and secondary colors
 - Keyboard shortcuts for everything (listed in Settings)
 
 ### Example boards

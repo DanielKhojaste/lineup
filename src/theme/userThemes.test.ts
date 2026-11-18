@@ -14,7 +14,7 @@ describe("your themes", () => {
 
 	it("explains files that aren't themes", () => {
 		expect(() => parseThemeFile("not json")).toThrow("isn't a Lineup theme file");
-		expect(() => parseThemeFile('{"name":"No colours"}')).toThrow("missing its name or colours");
+		expect(() => parseThemeFile('{"name":"No colors"}')).toThrow("missing its name or colors");
 	});
 
 	it("saves themes under names that aren't taken, and deletes them", () => {
@@ -42,9 +42,9 @@ describe("renaming your themes", () => {
 describe("your themes as files", () => {
 	it("names files after the theme, never twice the same, and keeps the id inside", async () => {
 		const { themeFileName } = await import("../storage/themeFiles");
-		expect(themeFileName("Club colours", new Set())).toBe("Club colours.lineup-theme");
-		expect(themeFileName("Club colours", new Set(["club colours.lineup-theme"]))).toBe(
-			"Club colours (2).lineup-theme",
+		expect(themeFileName("Club colors", new Set())).toBe("Club colors.lineup-theme");
+		expect(themeFileName("Club colors", new Set(["club colors.lineup-theme"]))).toBe(
+			"Club colors (2).lineup-theme",
 		);
 		expect(themeFileName("CON", new Set())).toBe("CON_.lineup-theme");
 		const text = themeFileText(

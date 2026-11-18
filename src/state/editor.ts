@@ -55,7 +55,7 @@ export type Tool = "select" | PlaceTool | DrawTool | "route";
 
 export const HISTORY_LIMIT = 200;
 
-/** How far (in normalised board units) a duplicate is offset from its original. */
+/** How far (in normalized board units) a duplicate is offset from its original. */
 export const DUPLICATE_OFFSET = { x: 0.02, y: 0.03 };
 
 export interface EditorState {
@@ -87,7 +87,7 @@ export interface NodePatch {
 	label?: string;
 	name?: string;
 	color?: string;
-	/** Stripe colour of a player's own kit (undefined for a solid kit). */
+	/** Stripe color of a player's own kit (undefined for a solid kit). */
 	stripes?: string;
 	size?: "full" | "mini";
 	rotation?: number;
@@ -131,7 +131,7 @@ export type EditorAction =
 	| { type: "updateDrawings"; ids: string[]; patch: DrawingPatch }
 	| { type: "deleteItems"; ids: string[] }
 	| { type: "duplicateItems"; ids: string[] }
-	/** Add copied items (from the clipboard), next to where they were or centred on `at`. */
+	/** Add copied items (from the clipboard), next to where they were or centered on `at`. */
 	| { type: "pasteItems"; nodes: BoardNode[]; drawings: Drawing[]; at?: Point }
 	| { type: "reorderItems"; ids: string[]; to: "front" | "back" }
 	/** Remove every marker, drawing and animation step. */
@@ -192,7 +192,7 @@ function applyNodePatch(node: BoardNode, patch: NodePatch): BoardNode {
 			if (has(patch, key)) set({ [key]: patch[key] } as Partial<PlayerNode>);
 		}
 	}
-	// Players may drop their own kit (back to the team's); equipment always has a colour.
+	// Players may drop their own kit (back to the team's); equipment always has a color.
 	if (node.kind === "player") {
 		if (has(patch, "color")) set({ color: patch.color });
 		if (has(patch, "stripes")) set({ stripes: patch.stripes });
@@ -419,7 +419,7 @@ function reorder<T extends { id: string }>(
 
 /**
  * Add copies of the given markers and drawings (with new ids) and select them.
- * They land next to the originals, or centred on `at` when it's given, and
+ * They land next to the originals, or centered on `at` when it's given, and
  * always on the field. Copied players get shirt numbers that are still free.
  */
 function insertCopies(
@@ -433,7 +433,7 @@ function insertCopies(
 	const drawingCopies = drawings.map((d): Drawing => ({ ...d, id: newId() }));
 	if (nodeCopies.length === 0 && drawingCopies.length === 0) return state;
 
-	// Place the group next to the originals (or centred on `at`), moved as a
+	// Place the group next to the originals (or centered on `at`), moved as a
 	// whole to stay on this field; anything still off it (copied from a bigger
 	// field) is brought onto the edge.
 	const points = [...nodeCopies, ...drawingCopies].flatMap(itemPoints);

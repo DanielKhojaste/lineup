@@ -54,7 +54,7 @@ export const DEFAULT_TOOL_STYLES: ToolStyles = {
 	text: { color: "#FFFFFF", size: "medium", background: true },
 };
 
-/** Stroke widths in board units (10 per metre). */
+/** Stroke widths in board units (10 per meter). */
 export const STROKE_WIDTHS: Record<StrokeWidth, number> = {
 	thin: 2,
 	medium: 3.5,

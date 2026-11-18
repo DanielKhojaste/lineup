@@ -109,7 +109,7 @@ function PenShape({ d }: { d: PenDrawing }) {
 
 function TextShape({ d, hidden }: { d: TextDrawing; hidden: boolean }) {
 	const box = textBox(d);
-	const centre = toUnits([d.x, d.y]);
+	const center = toUnits([d.x, d.y]);
 	const light = luminance(d.color) > 0.4;
 	return (
 		<g opacity={hidden ? 0 : 1}>
@@ -130,15 +130,15 @@ function TextShape({ d, hidden }: { d: TextDrawing; hidden: boolean }) {
 			/>
 			<text
 				className="drawing__text"
-				x={centre.x}
-				y={centre.y}
+				x={center.x}
+				y={center.y}
 				fontSize={box.size}
 				fill={d.color}
 				textAnchor="middle"
 				dominantBaseline="central"
 			>
 				{textLines(d).map((line, i) => (
-					<tspan key={i} x={centre.x} dy={i === 0 ? 0 : box.lineHeight}>
+					<tspan key={i} x={center.x} dy={i === 0 ? 0 : box.lineHeight}>
 						{line || " "}
 					</tspan>
 				))}

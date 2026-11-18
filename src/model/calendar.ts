@@ -29,7 +29,7 @@ export interface CalendarEntry {
 	boardId: string;
 	/** Where it happens: a pitch, a hall, the other team's ground; optional. */
 	location: string;
-	/** This item's own colour ("#A66FE0"); empty for its kind's colour. */
+	/** This item's own color ("#A66FE0"); empty for its kind's color. */
 	color: string;
 	/** Team or age group, so several teams can share a calendar. */
 	team: string;
@@ -42,7 +42,7 @@ export interface CalendarEntry {
 	log: string;
 }
 
-/** The colours a season's phases can have; the app turns each into a tint that suits the theme. */
+/** The colors a season's phases can have; the app turns each into a tint that suits the theme. */
 export const PHASE_COLORS = ["grey", "green", "blue", "purple", "amber", "red"] as const;
 export type PhaseColor = (typeof PHASE_COLORS)[number];
 
@@ -238,7 +238,7 @@ export function layOutWeeks(
 /** When each session was last run (the latest entry marked done), by session id. */
 /**
  * A session's status as shown: one still planned whose date has passed counts
- * as done (it ran), without anyone marking it. Cancelled ones stay cancelled.
+ * as done (it ran), without anyone marking it. Canceled ones stay canceled.
  */
 export function statusOf(entry: CalendarEntry, today = toISODate(new Date())): EntryStatus {
 	return entry.status === "planned" && entry.date < today ? "done" : entry.status;
@@ -362,7 +362,7 @@ export function lastRunByBoard(
 	return last;
 }
 
-/** The next planned session from today on (not cancelled, not done), or undefined. */
+/** The next planned session from today on (not canceled, not done), or undefined. */
 export function nextSession(entries: CalendarEntry[], today = new Date()): CalendarEntry | undefined {
 	const from = toISODate(today);
 	return sortEntries(entries.filter((e) => e.date >= from && e.status === "planned"))[0];
@@ -434,9 +434,9 @@ export function sampleSeason(today = new Date()): Season {
 	};
 }
 
-// --------------------------------------------------------------- Colours ----
+// --------------------------------------------------------------- Colors ----
 
-/** Colours to pick from for calendar items. */
+/** Colors to pick from for calendar items. */
 export const CALENDAR_COLORS = [
 	"#E2A93B",
 	"#5FB15F",
@@ -448,10 +448,10 @@ export const CALENDAR_COLORS = [
 	"#8B949E",
 ] as const;
 
-/** Each kind's colour before the coach picks one ("" for practices: the theme's colour). */
+/** Each kind's color before the coach picks one ("" for practices: the theme's color). */
 export const KIND_COLORS: Record<EntryKind, string> = { session: "", match: "#A66FE0", event: "#4F8FD6" };
 
-/** An item's colour: its own, else its kind's (the coach's choice, else the app's); "" is the theme's colour. */
+/** An item's color: its own, else its kind's (the coach's choice, else the app's); "" is the theme's color. */
 export function entryColor(entry: CalendarEntry, defaults: Partial<Record<EntryKind, string>>): string {
 	return entry.color || defaults[entry.kind] || KIND_COLORS[entry.kind];
 }

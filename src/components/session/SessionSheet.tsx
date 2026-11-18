@@ -14,7 +14,7 @@ import { SPORT_INFO } from "../../model/sports";
 import { Board } from "../../model/types";
 import BoardPreview from "../board/BoardPreview";
 
-/** A part of the session's colour on the sheet, from its name ("Warm-up 1", "Main", "Scrimmage"…). */
+/** A part of the session's color on the sheet, from its name ("Warm-up 1", "Main", "Scrimmage"…). */
 function stageTone(stage: string, block: SessionBlock): string {
 	if (block.kind === "break") return "break";
 	const s = stage.toLowerCase();
@@ -37,7 +37,7 @@ const stageName = (stage: string) => stage.replace(/\s+\d+$/, "");
 
 /**
  * The session sheet (the summary): a header with the facts, a timeline of
- * the whole session coloured by part, then each drill with its diagram zoomed
+ * the whole session colored by part, then each drill with its diagram zoomed
  * to the area it uses, what happens and its focus points as tick boxes, the
  * other blocks as short rows, and room for notes. Printed, saved as PDF and
  * exported as an image from the same layout. The ink saver draws the pitches
@@ -178,7 +178,7 @@ interface PartsProps {
 	stages: string[];
 }
 
-/** The stage's coloured tag ("Warm-up", "Break"…). */
+/** The stage's colored tag ("Warm-up", "Break"…). */
 function StageTag({ block, stage }: { block: SessionBlock; stage: string }) {
 	return (
 		<span className={`sheet__stage sheet__stage--${stageTone(stage, block)}`}>

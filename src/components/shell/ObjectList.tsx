@@ -12,7 +12,7 @@ import { describeDrawing } from "./DrawingFields";
 
 const TEAMS: TeamId[] = ["home", "away", "neutral"];
 
-/** A CSS background that previews a kit: one colour, or its stripes. */
+/** A CSS background that previews a kit: one color, or its stripes. */
 export function kitBackground(kit: Kit): string {
 	if (!kit.stripes) return kit.color;
 	const { color: c, stripes: s } = kit;

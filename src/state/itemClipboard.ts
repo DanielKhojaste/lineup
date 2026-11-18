@@ -72,7 +72,7 @@ export function cutSelection(
 		dispatch({ type: "deleteItems", ids: state.selection });
 }
 
-/** Paste what was copied (Ctrl+V), next to where it was or centred on `at`. */
+/** Paste what was copied (Ctrl+V), next to where it was or centered on `at`. */
 export function paste(dispatch: (a: EditorAction) => void, at?: Point) {
 	const items = takeCopiedItems();
 	if (items) dispatch({ type: "pasteItems", ...items, at });

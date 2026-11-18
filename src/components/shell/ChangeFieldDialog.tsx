@@ -16,7 +16,7 @@ export function fieldName(pitch: PitchSettings): string {
 
 /**
  * Change the board's sport or field with the same pictures as New board. The
- * board's own sport and field are in grey; the pick is in the accent colour.
+ * board's own sport and field are in gray; the pick is in the accent color.
  * "Start with a blank board" clears it too. There's no confirmation: Ctrl+Z
  * brings everything back.
  */

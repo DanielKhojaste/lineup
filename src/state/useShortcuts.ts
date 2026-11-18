@@ -27,7 +27,7 @@ const TOOL_KEYS: Record<string, Tool> = {
 	w: "route",
 };
 
-/** Nudge distance in normalised board units (roughly half a metre). */
+/** Nudge distance in normalized board units (roughly half a meter). */
 const NUDGE = 0.005;
 
 /**

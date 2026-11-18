@@ -40,9 +40,9 @@ describe("line geometry", () => {
 		const ys = [...dribble.path.matchAll(/[ML][\d.]+ ([\d.]+)/g)].map((m) =>
 			Number(m[1]),
 		);
-		const centre = toUnits([0, 0.5]).y;
-		expect(Math.max(...ys) - centre).toBeGreaterThan(3);
-		expect(centre - Math.min(...ys)).toBeGreaterThan(3);
+		const center = toUnits([0, 0.5]).y;
+		expect(Math.max(...ys) - center).toBeGreaterThan(3);
+		expect(center - Math.min(...ys)).toBeGreaterThan(3);
 	});
 
 	it("stops the stroke short of the arrowhead tip", () => {

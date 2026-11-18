@@ -1,4 +1,4 @@
-/** Small colour helpers for picking readable text colours (WCAG 2 contrast). */
+/** Small color helpers for picking readable text colors (WCAG 2 contrast). */
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -46,7 +46,7 @@ export function readableOn(
 		: dark;
 }
 
-/** Mix two colours; `amount` is the share of `b` (0–1). */
+/** Mix two colors; `amount` is the share of `b` (0–1). */
 export function mix(a: string, b: string, amount: number): string {
 	const ca = channels(a);
 	const cb = channels(b);

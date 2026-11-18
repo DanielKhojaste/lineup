@@ -50,9 +50,9 @@ interface SwatchesProps {
 	value: string | null;
 	colors: readonly string[];
 	onChange: (color: string) => void;
-	/** Show a colour picker after the swatches for any other colour (on unless turned off). */
+	/** Show a color picker after the swatches for any other color (on unless turned off). */
 	custom?: boolean;
-	/** What the picker opens on when the selection has mixed colours. */
+	/** What the picker opens on when the selection has mixed colors. */
 	current?: string;
 }
 
@@ -101,12 +101,12 @@ export function Swatches({
 				{custom && (
 					<label
 						className={`swatch swatch--custom${isCustom ? " is-active" : ""}`}
-						title="Other colour"
+						title="Other color"
 					>
-						<span className="visually-hidden">Other colour</span>
+						<span className="visually-hidden">Other color</span>
 						<input
 							type="color"
-							// The picker opens on the colour in use (e.g. the team's blue), not white.
+							// The picker opens on the color in use (e.g. the team's blue), not white.
 							value={toHex6(value ?? current ?? "#ffffff")}
 							onChange={(e) => onChange(e.target.value.toUpperCase())}
 						/>

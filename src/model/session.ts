@@ -336,8 +336,8 @@ export function minutesFromText(text: string): number | null {
  */
 /**
  * Whether a block is a rest from training: a break, a cool-down, or a block
- * without a part of the session. These are drawn in a neutral colour, and
- * training parts in the accent colour.
+ * without a part of the session. These are drawn in a neutral color, and
+ * training parts in the accent color.
  */
 export function isRestBlock(
 	block: SessionBlock,

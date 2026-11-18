@@ -6,7 +6,7 @@ import { BOARD_HEIGHT, BOARD_WIDTH } from "./pitch";
 import { fieldBounds, fieldLayout, goalSize, SPORTS } from "./sports";
 
 describe("sports", () => {
-	it("draws a full soccer pitch exactly as before (10 units per metre)", () => {
+	it("draws a full soccer pitch exactly as before (10 units per meter)", () => {
 		const layout = fieldLayout({ sport: "soccer", variant: "full" });
 		expect(layout.scale).toBeCloseTo(10);
 		expect(layout.x).toBeCloseTo(0);

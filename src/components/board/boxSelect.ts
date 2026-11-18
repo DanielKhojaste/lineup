@@ -21,10 +21,10 @@ import { textBox } from "./geometry";
  *
  * Markers (players and equipment):
  * - `touch`: any part of the marker is in the box
- * - `centre`: the marker's centre is in the box
+ * - `center`: the marker's center is in the box
  */
 export type DrawingBoxMode = "half" | "touch";
-export type MarkerBoxMode = "touch" | "centre";
+export type MarkerBoxMode = "touch" | "center";
 
 export const BOX_SELECT: { drawings: DrawingBoxMode; markers: MarkerBoxMode } = {
 	drawings: "half",
@@ -152,7 +152,7 @@ export function boxPicksDrawing(
 	return inside > 0 || boxInsideText(d, box);
 }
 
-/** How far a marker reaches from its centre, in board units (roughly: a circle around it). */
+/** How far a marker reaches from its center, in board units (roughly: a circle around it). */
 function markerReach(node: BoardNode, board: Board): number {
 	const scale = markerScale(node, board.display);
 	switch (node.kind) {
@@ -180,8 +180,8 @@ export function boxPicksMarker(
 	board: Board,
 	mode: MarkerBoxMode = BOX_SELECT.markers,
 ): boolean {
-	if (mode === "centre") return inBox(box)([node.x, node.y]);
-	// The nearest point of the box to the marker's centre, measured in board units.
+	if (mode === "center") return inBox(box)([node.x, node.y]);
+	// The nearest point of the box to the marker's center, measured in board units.
 	const cx = node.x * BOARD_WIDTH;
 	const cy = node.y * BOARD_HEIGHT;
 	const nx = Math.min(Math.max(cx, box.x1 * BOARD_WIDTH), box.x2 * BOARD_WIDTH);

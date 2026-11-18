@@ -80,7 +80,7 @@ export function DrawingFields({ drawings }: { drawings: Drawing[] }) {
 	return (
 		<>
 			<Swatches
-				label="Colour"
+				label="Color"
 				value={common(drawings, (d) => d.color)}
 				colors={DRAW_COLORS}
 				custom
@@ -236,7 +236,7 @@ export function ToolOptions({ tool }: { tool: string }) {
 			</p>
 			{group && (
 				<Swatches
-					label="Colour"
+					label="Color"
 					value={styles[group].color}
 					colors={DRAW_COLORS}
 					custom

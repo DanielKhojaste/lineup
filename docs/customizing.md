@@ -28,20 +28,20 @@ sport's real goal size.
 
 - `drawings` (lines, zones, text): `"half"` (half or more inside) or `"touch"`
   (any part; a zone only by its edge)
-- `markers` (players and equipment): `"touch"` (any part) or `"centre"` (the
-  centre must be inside)
+- `markers` (players and equipment): `"touch"` (any part) or `"center"` (the
+  center must be inside)
 
 ## Themes
 
 **Folder:** `src/theme/presets/` (one JSON file per theme; its README lists
-every field and colour)
+every field and color)
 
 - Edit a file to change a theme; add a file to add one. The file name is the
   theme's id, so keep it once people use the theme.
 - `src/theme/extra-themes/` keeps themes that aren't shown (Lagoon). Move a
   file into `presets/` to show it.
-- How the other colours are made from a theme's primary and secondary:
-  `themeTokens` in `src/theme/themes.ts`. The base greys for dark and light are
+- How the other colors are made from a theme's primary and secondary:
+  `themeTokens` in `src/theme/themes.ts`. The base grays for dark and light are
   `BASE` in the same file.
 
 ## Text limits
@@ -53,10 +53,10 @@ tags, descriptions…). Text fields use these by default.
 
 ## Sports
 
-- **Fields:** `SPORT_INFO` in `src/model/sports.ts` (size in metres, the margin
+- **Fields:** `SPORT_INFO` in `src/model/sports.ts` (size in meters, the margin
   around the field, goal size, players per side). The order of `SPORTS` is the
   order everywhere in the app.
-- **Field colours and markings:** `SURFACES` and one drawing function per sport
+- **Field colors and markings:** `SURFACES` and one drawing function per sport
   in `src/components/board/Pitch.tsx`.
 - **The ball:** `BALL_ICONS` in `src/components/shell/ToolRail.tsx`
   (the tool rail) and the ball drawing in `src/components/board/Markers.tsx`.

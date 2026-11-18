@@ -43,7 +43,7 @@ function HexColorInput({
 		<div className="color-input">
 			<input
 				type="color"
-				aria-label={`${label} colour picker`}
+				aria-label={`${label} color picker`}
 				className="field__swatch"
 				value={value}
 				onChange={(e) => onChange(normalizeHex(e.target.value))}
@@ -221,9 +221,9 @@ export default function SettingsDialog({
 					/>
 
 					<details className="disclosure">
-						<summary>Customise colours</summary>
+						<summary>Customize colors</summary>
 						<div className="disclosure__body">
-							<div className="customise">
+							<div className="customize">
 								<div className="field">
 									<span className="field__label" id="mode-label">
 										Mode
@@ -261,8 +261,8 @@ export default function SettingsDialog({
 								/>
 							</div>
 							<p className="muted small">
-								Changing a colour switches the theme to Custom. Text on your
-								colours turns light or dark automatically so it stays readable.
+								Changing a color switches the theme to Custom. Text on your
+								colors turns light or dark automatically so it stays readable.
 							</p>
 							{theme.preset === "custom" && (
 								<form
@@ -274,7 +274,7 @@ export default function SettingsDialog({
 								>
 									<input
 										className="field__input"
-										placeholder="Name, e.g., Club colours"
+										placeholder="Name, e.g., Club colors"
 										aria-label="Theme name"
 										maxLength={40}
 										value={saveName}
@@ -292,9 +292,9 @@ export default function SettingsDialog({
 				<TeamsSettings />
 
 				<section className="dialog__section">
-					<h3>Calendar colours</h3>
+					<h3>Calendar colors</h3>
 					<p className="muted small">
-						Each kind of item's colour. One item can have its own colour too (in its window).
+						Each kind of item's color. One item can have its own color too (in its window).
 					</p>
 					<div className="settings__colors">
 						{(
@@ -307,10 +307,10 @@ export default function SettingsDialog({
 							<div key={kind} className="settings__color-row">
 								<span>{name}</span>
 								<ColorSwatches
-									label={`${name} colour`}
+									label={`${name} color`}
 									value={preferences.calendarColors[kind] ?? ""}
 									defaultColor={KIND_COLORS[kind]}
-									defaultLabel={kind === "session" ? "The theme's colour" : `Default (${KIND_COLORS[kind]})`}
+									defaultLabel={kind === "session" ? "The theme's color" : `Default (${KIND_COLORS[kind]})`}
 									onChange={(color) => {
 										const calendarColors = { ...preferences.calendarColors };
 										if (color) calendarColors[kind] = color;

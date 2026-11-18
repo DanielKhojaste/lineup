@@ -2,9 +2,9 @@ import { memo, ReactNode } from "react";
 import { BASEBALL_INFIELD, fieldLayout, Sport, SPORT_INFO } from "../../model/sports";
 import { PitchSettings } from "../../model/types";
 
-/** Colours of each playing surface: inside the lines, around them, and the lines. */
+/** Colors of each playing surface: inside the lines, around them, and the lines. */
 /**
- * Colours of each playing surface: inside the lines, around them, and the
+ * Colors of each playing surface: inside the lines, around them, and the
  * lines. Muted versions of real surfaces, so markers stand out on them and the
  * board sits quietly in the app: maple floors with a brick-red key, blue
  * hockey turf with a green surround, blue indoor courts, and a sand-orange
@@ -19,7 +19,7 @@ export const SURFACES: Record<
 		lineOpacity?: number;
 		stripes?: boolean;
 		key?: string;
-		/** Rounded corners of the playing area, in metres (an ice rink's). */
+		/** Rounded corners of the playing area, in meters (an ice rink's). */
 		corner?: number;
 	}
 > = {
@@ -32,7 +32,7 @@ export const SURFACES: Record<
 	hockey: { floor: "#2F5E8C", outside: "#3A6B4D", line: "#FFFFFF" },
 	// Ice with a hint of blue (so white kits still show), and ice past the
 	// rounded corners too (no dark corners); the boards are the dark line
-	// around it. The red and blue lines are drawn in their own colours.
+	// around it. The red and blue lines are drawn in their own colors.
 	icehockey: {
 		floor: "#E3ECF1",
 		outside: "#E3ECF1",
@@ -65,10 +65,10 @@ export const SURFACES: Record<
 const LINE_UNITS = 3;
 
 interface Draw {
-	/** Length and width of the playing area in metres. */
+	/** Length and width of the playing area in meters. */
 	L: number;
 	W: number;
-	/** Line width in metres. */
+	/** Line width in meters. */
 	lw: number;
 	colors: (typeof SURFACES)[Sport];
 }
@@ -328,7 +328,7 @@ const ICE_BLUE = "#2456A6";
 
 /**
  * An NHL rink (200 × 85 ft, 28 ft corners): goal lines 11 ft from the boards,
- * blue lines 75 ft from them, the red centre line, five faceoff circles and
+ * blue lines 75 ft from them, the red center line, five faceoff circles and
  * four neutral-zone dots, the goal creases and the trapezoids behind the goals.
  */
 function icehockey({ L, W, lw }: Draw) {
@@ -396,9 +396,9 @@ function icehockey({ L, W, lw }: Draw) {
 }
 
 /**
- * A baseball field, in metres, in a `L` × `W` box: home plate at the bottom
- * centre, the foul lines at 45° to the poles 99 m away, the fence curving out
- * to 122 m in centre field. The diamond's bases are 27.43 m apart (90 ft), the
+ * A baseball field, in meters, in a `L` × `W` box: home plate at the bottom
+ * center, the foul lines at 45° to the poles 99 m away, the fence curving out
+ * to 122 m in center field. The diamond's bases are 27.43 m apart (90 ft), the
  * rubber 18.44 m from home (60 ft 6 in), the infield dirt a 29 m arc around it.
  */
 export const BASEBALL = (() => {
@@ -412,7 +412,7 @@ export const BASEBALL = (() => {
 		rubber: { x: home.x, y: home.y - 18.44 },
 		poleLeft: { x: 0, y: 52 },
 		poleRight: { x: 140, y: 52 },
-		// A curve through both poles and 122 m out in centre field (y = 0).
+		// A curve through both poles and 122 m out in center field (y = 0).
 		fence: "M0 52Q70 -52 140 52",
 	};
 })();
@@ -494,7 +494,7 @@ function Pitch({ pitch, ink = false }: { pitch: PitchSettings; ink?: boolean }) 
 	// A half volleyball court is drawn with the net at the top (the half from the
 	// net to the end line); other half fields put their goal end at the top.
 	const netOnTop = half && pitch.sport === "volleyball";
-	// Metres → board units. A half field swaps its axes (a mirror rather than a
+	// Meters → board units. A half field swaps its axes (a mirror rather than a
 	// turn, which is the same for a symmetric field) so its top end is on top.
 	const toBoard = half
 		? `translate(${layout.x + ms * s} ${

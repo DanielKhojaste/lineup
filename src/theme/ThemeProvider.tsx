@@ -18,7 +18,7 @@ import {
 import { findTheme, loadUserThemeFiles, useUserThemes } from "./userThemes";
 import { usePreferences } from "../state/preferences";
 import ThemeEffectLayer from "./ThemeEffectLayer";
-import { effectColours } from "./effects";
+import { effectColors } from "./effects";
 
 const STORAGE_KEY = "lineup.theme";
 /** The Lineup theme used most recently, to go back to when a theme of yours is deleted. */
@@ -46,7 +46,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-/** The saved theme. A preset's colours come from its file, so editing the file changes it. */
+/** The saved theme. A preset's colors come from its file, so editing the file changes it. */
 function resolveTheme(saved: ThemeSettings): ThemeSettings {
 	if (saved.preset === "custom") return saved;
 	const preset = findTheme(saved.preset);
@@ -124,15 +124,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 	const preset = previewing ?? (theme.preset === "custom" ? undefined : findTheme(theme.preset));
 	const { themeEffect, spice } = usePreferences();
 	const effect = chosenEffect(preset, themeEffect);
-	const colours = useMemo(() => preset && effectColours(preset), [preset]);
+	const colors = useMemo(() => preset && effectColors(preset), [preset]);
 	return (
 		<ThemeContext.Provider value={value}>
 			{children}
-			{effect && colours && (
+			{effect && colors && (
 				<ThemeEffectLayer
 					key={effect}
 					effect={effect}
-					colours={colours}
+					colors={colors}
 					spice={spice}
 				/>
 			)}

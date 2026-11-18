@@ -21,7 +21,7 @@ function useFieldPictures() {
 /**
  * The sports down the side and a full or half field beside them, as pictures.
  * Used by New board and by "Change sport or field". `current` is the board's
- * sport and field now: shown in grey, while the pick is in the accent colour.
+ * sport and field now: shown in gray, while the pick is in the accent color.
  */
 export default function FieldChoices({
 	pitch,

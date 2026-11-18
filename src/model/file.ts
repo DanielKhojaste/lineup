@@ -239,7 +239,7 @@ function scaleOr1(value: unknown): number {
 	return isNum(value) ? Math.min(2, Math.max(0.5, value)) : 1;
 }
 
-/** Keeps a team's name and kit; anything else (like old keeper colours) is dropped. */
+/** Keeps a team's name and kit; anything else (like old keeper colors) is dropped. */
 function cleanTeam(raw: unknown, fallback: TeamStyle): TeamStyle {
 	const team = isObject(raw) ? raw : {};
 	return {

@@ -8,7 +8,7 @@ import { Icon } from "../Icon";
 import { drawingBox } from "./Drawings";
 import { goalDimensions } from "./Markers";
 
-/** Rough extent of a marker around its centre, in board units. */
+/** Rough extent of a marker around its center, in board units. */
 function nodeExtent(node: BoardNode, board: Board) {
 	const showLabels = board.display.showLabels;
 	switch (node.kind) {

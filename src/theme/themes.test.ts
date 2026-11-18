@@ -12,7 +12,7 @@ import {
 } from "./themes";
 
 
-/** A chip's background as it looks on a panel: see-through colours (rgba) are mixed over the surface. */
+/** A chip's background as it looks on a panel: see-through colors (rgba) are mixed over the surface. */
 function chipBg(t: Record<string, string>): string {
 	const m = t["chip-bg"].match(/^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)$/);
 	if (!m) return t["chip-bg"];
@@ -25,8 +25,8 @@ function chipBg(t: Record<string, string>): string {
 	return `#${over(r, 0)}${over(g, 2)}${over(b, 4)}`;
 }
 
-describe("colour helpers", () => {
-	it("normalises hex colours", () => {
+describe("color helpers", () => {
+	it("normalizes hex colors", () => {
 		expect(normalizeHex("fdb")).toBe("#FFDDBB");
 		expect(normalizeHex("#7814ff")).toBe("#7814FF");
 	});
@@ -37,7 +37,7 @@ describe("colour helpers", () => {
 		expect(readableOn("#7814FF")).toBe("#FFFFFF");
 	});
 
-	it("mixes colours", () => {
+	it("mixes colors", () => {
 		expect(mix("#000000", "#FFFFFF", 0.5)).toBe("#808080");
 	});
 });
@@ -51,7 +51,7 @@ describe("themes", () => {
 		});
 	});
 
-	it("keeps text on the accent and accent-coloured text readable in every preset", () => {
+	it("keeps text on the accent and accent-colored text readable in every preset", () => {
 		for (const preset of THEME_PRESETS) {
 			const t = themeTokens(preset);
 			expect(
@@ -76,7 +76,7 @@ describe("themes", () => {
 		}
 	});
 
-	it("keeps custom colours readable too", () => {
+	it("keeps custom colors readable too", () => {
 		const t = themeTokens({
 			preset: "custom",
 			mode: "light",
@@ -151,7 +151,7 @@ describe("theme pairs, chips and readable text", () => {
 		expect(pairOf(findPreset("lime-studio")!)).toBeUndefined();
 	});
 
-	it("keeps text in theme colours easy to read in every theme", () => {
+	it("keeps text in theme colors easy to read in every theme", () => {
 		for (const preset of THEME_PRESETS) {
 			const t = themeTokens(preset);
 			expect(contrast(t["accent-text"], t.surface)).toBeGreaterThanOrEqual(4.5);
@@ -168,7 +168,7 @@ describe("theme pairs, chips and readable text", () => {
 });
 
 describe("themes with their own backgrounds", () => {
-	it("makes every colour from the theme's own surface (Dune's sand)", async () => {
+	it("makes every color from the theme's own surface (Dune's sand)", async () => {
 		const { findPreset } = await import("./themes");
 		const dune = findPreset("dune")!;
 		const t = themeTokens(dune, dune);

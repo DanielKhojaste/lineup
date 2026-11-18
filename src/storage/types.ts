@@ -16,7 +16,7 @@ export interface LibraryIndex {
 	 * libraries: then it's filled in from the teams already used.
 	 */
 	teams?: string[];
-	/** A colour for a folder ("#5FB15F"), by its name; a folder without one uses the theme's. */
+	/** A color for a folder ("#5FB15F"), by its name; a folder without one uses the theme's. */
 	folderColors?: Record<string, string>;
 	/** Which sports each team plays: "U12 Girls" can be a soccer team and a basketball team. */
 	teamSports?: Record<string, Sport[]>;

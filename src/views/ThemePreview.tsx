@@ -31,7 +31,7 @@ const USES_LABEL: Record<Uses, string> = {
 	primary: "Primary",
 	secondary: "Secondary",
 	both: "Primary and secondary",
-	neither: "Not a theme colour",
+	neither: "Not a theme color",
 };
 
 function Card({
@@ -70,13 +70,13 @@ const TOKEN_GROUPS: { label: string; tokens: string[] }[] = [
 	},
 ];
 
-/** Every component that uses the theme's colours, drawn in one theme. */
+/** Every component that uses the theme's colors, drawn in one theme. */
 function Specimen({ theme }: { theme: ThemePreset }) {
 	const settings = theme;
 	const title = theme.name;
 	const tokens = themeTokens(theme, theme);
 	const [kit, setKit] = useState("solid");
-	const [colour, setColour] = useState("#E53935");
+	const [color, setColor] = useState("#E53935");
 	const [tab, setTab] = useState("inspector");
 	const [ticked, setTicked] = useState(true);
 
@@ -159,10 +159,10 @@ function Specimen({ theme }: { theme: ThemePreset }) {
 						Show positions and names
 					</label>
 					<Swatches
-						label="Colour"
-						value={colour}
+						label="Color"
+						value={color}
 						colors={["#E53935", "#F2F4F5", "#2F80ED", "#15181B"]}
-						onChange={setColour}
+						onChange={setColor}
 					/>
 				</Card>
 
@@ -308,7 +308,7 @@ function Specimen({ theme }: { theme: ThemePreset }) {
 					<span className="field__hint">Selected markers, the selection box and handles</span>
 				</Card>
 
-				<Card title="Every colour" uses="both" wide>
+				<Card title="Every color" uses="both" wide>
 					{TOKEN_GROUPS.map((group) => (
 						<div key={group.label} className="theme-spec__tokens">
 							<span className="field__label">{group.label}</span>
@@ -339,7 +339,7 @@ function Specimen({ theme }: { theme: ThemePreset }) {
 }
 
 /**
- * Every component that uses the primary and secondary colours, in any theme.
+ * Every component that uses the primary and secondary colors, in any theme.
  * Opened from Settings › Appearance; picking a theme here only previews it
  * until "Use this theme".
  */

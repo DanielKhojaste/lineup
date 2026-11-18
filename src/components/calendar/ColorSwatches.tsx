@@ -3,7 +3,7 @@ import { CALENDAR_COLORS } from "../../model/calendar";
 import { Icon } from "../Icon";
 
 /**
- * A row of colours to pick from, with "Default" first (the kind's colour, or
+ * A row of colors to pick from, with "Default" first (the kind's color, or
  * the theme's). `value` is "" for Default.
  */
 export default function ColorSwatches({
@@ -15,12 +15,12 @@ export default function ColorSwatches({
 }: {
 	value: string;
 	onChange: (color: string) => void;
-	/** What Default looks like ("" is the theme's colour). */
+	/** What Default looks like ("" is the theme's color). */
 	defaultColor: string;
 	label: string;
 	defaultLabel?: string;
 }) {
-	// While the colour picker is open its colour shows here, but it's only
+	// While the color picker is open its color shows here, but it's only
 	// handed on (and saved) once the picker closes: not on every move.
 	const [picking, setPicking] = useState<string | null>(null);
 	const input = useRef<HTMLInputElement>(null);
@@ -58,11 +58,11 @@ export default function ColorSwatches({
 		<span className="swatch-row" role="radiogroup" aria-label={label}>
 			{swatch("", defaultLabel)}
 			{CALENDAR_COLORS.map((c) => swatch(c, c))}
-			{/* Any other colour: the swatch shows it once picked. */}
+			{/* Any other color: the swatch shows it once picked. */}
 			<label
 				className={`swatch-pick swatch-pick--custom${custom ? " is-active" : ""}`}
 				style={custom ? { ["--swatch" as string]: shownValue } : undefined}
-				aria-label="Custom colour"
+				aria-label="Custom color"
 			>
 				{custom ? <Icon name="check" size={12} /> : <Icon name="plus" size={12} />}
 				<input

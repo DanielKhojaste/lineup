@@ -43,10 +43,10 @@ describe("your themes in the themes folder (desktop app)", () => {
 
 		const added = themes.addUserTheme({ name: "Club", mode: "dark", accent: "#123456", secondary: "#654321" });
 		await vi.waitFor(() => expect(folder.has("Club.lineup-theme")).toBe(true));
-		themes.renameUserTheme(added.preset, "Club colours");
-		await vi.waitFor(() => expect(folder.has("Club colours.lineup-theme")).toBe(true));
+		themes.renameUserTheme(added.preset, "Club colors");
+		await vi.waitFor(() => expect(folder.has("Club colors.lineup-theme")).toBe(true));
 		expect(folder.has("Club.lineup-theme")).toBe(false);
 		themes.removeUserTheme(added.preset);
-		await vi.waitFor(() => expect(folder.has("Club colours.lineup-theme")).toBe(false));
+		await vi.waitFor(() => expect(folder.has("Club colors.lineup-theme")).toBe(false));
 	});
 });

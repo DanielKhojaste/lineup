@@ -19,17 +19,17 @@ export interface SportInfo {
 	name: string;
 	/** What the playing area is called: pitch, court or field. */
 	surface: string;
-	/** Playing area, in metres: length is goal to goal (or end line to end line). */
+	/** Playing area, in meters: length is goal to goal (or end line to end line). */
 	length: number;
 	width: number;
 	/**
-	 * Space drawn around the lines, in metres (run-off or free zone): behind the
+	 * Space drawn around the lines, in meters (run-off or free zone): behind the
 	 * end lines, and outside the sidelines.
 	 */
 	margin: { ends: number; sides: number };
 	// Soccer keeps 3 m all round: its field then fills the whole board exactly, as
 	// it did before other sports existed, so older boards line up unchanged.
-	/** A full-size goal in metres, or null for sports without goals (or with hoops). */
+	/** A full-size goal in meters, or null for sports without goals (or with hoops). */
 	goal: { width: number; depth: number } | null;
 	/** Typical number of players a side, for hints. */
 	players: number;
@@ -104,7 +104,7 @@ export const SPORT_INFO: Record<Sport, SportInfo> = {
 	},
 	// A fan, not a rectangle: home plate at the bottom, the foul lines opening
 	// up at 45° to the poles (99 m, 325 ft) and the fence 122 m (400 ft) away in
-	// centre field. "Length" is across, pole to pole; "width" is home to the fence.
+	// center field. "Length" is across, pole to pole; "width" is home to the fence.
 	// A half field is the infield up close (see BASEBALL_INFIELD).
 	baseball: {
 		name: "Baseball",
@@ -117,7 +117,7 @@ export const SPORT_INFO: Record<Sport, SportInfo> = {
 	},
 };
 
-/** A baseball "half field": the infield, home plate at the bottom, in metres across and down. */
+/** A baseball "half field": the infield, home plate at the bottom, in meters across and down. */
 export const BASEBALL_INFIELD = { across: 60, down: 52 };
 
 export const DEFAULT_PITCH: PitchSettings = {
@@ -138,17 +138,17 @@ export function isSport(value: unknown): value is Sport {
 
 /**
  * Where the field sits on the board. Every board has the same drawing space
- * (BOARD_WIDTH × BOARD_HEIGHT units); a field is scaled to fit it and centred,
+ * (BOARD_WIDTH × BOARD_HEIGHT units); a field is scaled to fit it and centered,
  * so marker sizes and saved positions mean the same thing for every sport.
  * A half field is turned so its goal (or hoop, or net) is at the top.
  */
 export interface FieldLayout {
-	/** Board units per metre. */
+	/** Board units per meter. */
 	scale: number;
 	/** Board position of the corner of the drawn area (lines plus margin). */
 	x: number;
 	y: number;
-	/** Size of the drawn area in metres, as it appears (after turning a half field). */
+	/** Size of the drawn area in meters, as it appears (after turning a half field). */
 	across: number;
 	down: number;
 	half: boolean;
@@ -194,7 +194,7 @@ export interface Bounds {
 	maxY: number;
 }
 
-/** Where markers and drawings can go on a board: its field, normalised (0–1). */
+/** Where markers and drawings can go on a board: its field, normalized (0–1). */
 export function fieldBounds(pitch: PitchSettings): Bounds {
 	const v = fieldView(pitch);
 	return {

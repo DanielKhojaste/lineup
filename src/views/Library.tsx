@@ -262,7 +262,7 @@ export default function Library() {
 		setNewFolderOpen(true);
 	};
 	const [renaming, setRenaming] = useState<string | null>(null);
-	// The folder whose colour is being picked.
+	// The folder whose color is being picked.
 	const [coloring, setColoring] = useState<string | null>(null);
 	const [deletingFolder, setDeletingFolder] = useState<string | null>(null);
 	const [deletingBoard, setDeletingBoard] = useState<Board | null>(null);
@@ -516,7 +516,7 @@ export default function Library() {
 		},
 		"separator",
 		{ label: "Rename…", onSelect: () => setRenaming(name) },
-		{ label: "Colour…", onSelect: () => setColoring(name) },
+		{ label: "Color…", onSelect: () => setColoring(name) },
 		{ label: "Delete folder…", danger: true, onSelect: () => setDeletingFolder(name) },
 	];
 
@@ -852,7 +852,7 @@ export default function Library() {
 		onClick: () => void,
 		icon: "grid" | "folder" | "inbox" | "session" | "pen" | "download" | "stack" | "plan" | "calendar",
 		title?: string,
-		/** A folder's own colour, for its icon. */
+		/** A folder's own color, for its icon. */
 		color?: string,
 	) => (
 		<button
@@ -1466,15 +1466,15 @@ export default function Library() {
 				}}
 			/>
 			{coloring !== null && (
-				<Modal open title={`Colour of “${truncate(coloring, 40)}”`} onClose={() => setColoring(null)} className="dialog--confirm">
+				<Modal open title={`Color of “${truncate(coloring, 40)}”`} onClose={() => setColoring(null)} className="dialog--confirm">
 					<div className="dialog__section">
 						<ColorSwatches
-							label="Folder colour"
+							label="Folder color"
 							value={library.folderColors[coloring] ?? ""}
 							defaultColor=""
-							defaultLabel="No colour"
+							defaultLabel="No color"
 							onChange={(color) =>
-								run(() => library.setFolderColor(coloring, color), "Couldn't change the folder's colour")
+								run(() => library.setFolderColor(coloring, color), "Couldn't change the folder's color")
 							}
 						/>
 						<div className="dialog__actions">

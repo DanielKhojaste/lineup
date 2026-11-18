@@ -28,7 +28,7 @@ interface MarkerProps<T extends BoardNode> {
 	board: Board;
 }
 
-/** Number of vertical bands in a striped kit (kit colour, stripe, kit, stripe, kit). */
+/** Number of vertical bands in a striped kit (kit color, stripe, kit, stripe, kit). */
 const STRIPE_BANDS = 5;
 
 /**
@@ -98,7 +98,7 @@ function PlayerMarker({ node, selected, board }: MarkerProps<PlayerNode>) {
 				<text
 					className="marker__number"
 					fill={ink}
-					// On stripes, a thin edge in the kit colour keeps the number readable.
+					// On stripes, a thin edge in the kit color keeps the number readable.
 					stroke={kit.stripes ? fill : undefined}
 					strokeWidth={kit.stripes ? 3 : undefined}
 					paintOrder="stroke"

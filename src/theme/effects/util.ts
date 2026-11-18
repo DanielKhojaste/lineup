@@ -8,10 +8,10 @@ export function rgb(hex: string): string {
 
 export const random = (min: number, max: number) => min + Math.random() * (max - min);
 
-/** A soft round glow in one colour, drawn once and stamped wherever it's needed. */
+/** A soft round glow in one color, drawn once and stamped wherever it's needed. */
 const sprites = new Map<string, HTMLCanvasElement>();
-export function glow(colour: string, core = 0.55): HTMLCanvasElement {
-	const key = `${colour}|${core}`;
+export function glow(color: string, core = 0.55): HTMLCanvasElement {
+	const key = `${color}|${core}`;
 	let sprite = sprites.get(key);
 	if (sprite) return sprite;
 	const size = 32;
@@ -19,16 +19,16 @@ export function glow(colour: string, core = 0.55): HTMLCanvasElement {
 	sprite.width = sprite.height = size;
 	const ctx = sprite.getContext("2d")!;
 	const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-	g.addColorStop(0, `rgba(${colour}, 1)`);
-	g.addColorStop(0.35, `rgba(${colour}, ${core})`);
-	g.addColorStop(1, `rgba(${colour}, 0)`);
+	g.addColorStop(0, `rgba(${color}, 1)`);
+	g.addColorStop(0.35, `rgba(${color}, ${core})`);
+	g.addColorStop(1, `rgba(${color}, 0)`);
 	ctx.fillStyle = g;
 	ctx.fillRect(0, 0, size, size);
 	sprites.set(key, sprite);
 	return sprite;
 }
 
-/** Stamp a glow `size` pixels across, centred on (x, y). */
+/** Stamp a glow `size` pixels across, centered on (x, y). */
 export function stamp(
 	ctx: CanvasRenderingContext2D,
 	sprite: HTMLCanvasElement,

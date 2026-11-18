@@ -32,7 +32,7 @@ const TEAMS: TeamId[] = ["home", "away", "neutral"];
 
 
 
-/** A stripe colour that stands out on the given kit colour. */
+/** A stripe color that stands out on the given kit color. */
 function suggestStripes(color: string): string {
 	return readableOn(color, "#F2F4F5", "#15181B");
 }
@@ -178,7 +178,7 @@ function KitFields({ players }: { players: PlayerNode[] }) {
 	const pattern = common(kits, (k) => (k.stripes ? "stripes" : "solid"));
 	const color = common(kits, (k) => k.color) ?? kits[0].color;
 	const stripes = common(kits, (k) => k.stripes ?? "");
-	// The board's kit colours, so a player can take another team's colours in one click.
+	// The board's kit colors, so a player can take another team's colors in one click.
 	const palette = [
 		...new Set(
 			TEAMS.flatMap((t) => [teams[t].color, teams[t].stripes]).filter(
@@ -211,7 +211,7 @@ function KitFields({ players }: { players: PlayerNode[] }) {
 				}
 			/>
 			<Swatches
-				label="Colour"
+				label="Color"
 				value={common(kits, (k) => k.color)}
 				current={kits[0]?.color}
 				colors={palette}
@@ -225,7 +225,7 @@ function KitFields({ players }: { players: PlayerNode[] }) {
 			/>
 			{pattern === "stripes" && (
 				<Swatches
-					label="Stripe colour"
+					label="Stripe color"
 					value={stripes || null}
 					current={stripes || kits[0]?.color}
 					colors={palette}
@@ -291,11 +291,11 @@ function SizeField({ nodes }: { nodes: BoardNode[] }) {
 
 const EQUIPMENT_COLORS = CONE_COLORS;
 
-/** Colour, size and rotation for cones, goals, mannequins and poles. */
+/** Color, size and rotation for cones, goals, mannequins and poles. */
 function EquipmentFields({ nodes }: { nodes: BoardNode[] }) {
 	const { dispatch } = useEditor();
 	const ids = nodes.map((n) => n.id);
-	const coloured = nodes.filter(
+	const colored = nodes.filter(
 		(n): n is Extract<BoardNode, { color: string }> =>
 			n.kind === "cone" || n.kind === "mannequin" || n.kind === "pole",
 	);
@@ -307,16 +307,16 @@ function EquipmentFields({ nodes }: { nodes: BoardNode[] }) {
 
 	return (
 		<>
-			{coloured.length > 0 && (
+			{colored.length > 0 && (
 				<Swatches
-					label="Colour"
-					value={common(coloured, (n) => n.color)}
-					current={coloured[0]?.color}
+					label="Color"
+					value={common(colored, (n) => n.color)}
+					current={colored[0]?.color}
 					colors={EQUIPMENT_COLORS}
 					onChange={(color) =>
 						dispatch({
 							type: "updateNodes",
-							ids: coloured.map((n) => n.id),
+							ids: colored.map((n) => n.id),
 							patch: { color },
 						})
 					}

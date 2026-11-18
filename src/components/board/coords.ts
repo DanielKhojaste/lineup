@@ -2,7 +2,7 @@ import { Bounds } from "../../model/sports";
 import { BOARD_HEIGHT, BOARD_WIDTH } from "../../model/pitch";
 
 /**
- * Convert a pointer position into normalised board coordinates. Values outside
+ * Convert a pointer position into normalized board coordinates. Values outside
  * 0–1 mean the pointer is beside the pitch (in the letterbox around it).
  */
 export function clientToBoard(
@@ -32,7 +32,7 @@ export function isOnBoard(
 	);
 }
 
-/** The screen position of a point in normalised board coordinates. */
+/** The screen position of a point in normalized board coordinates. */
 export function boardToClient(svg: SVGSVGElement, x: number, y: number) {
 	const matrix = svg.getScreenCTM();
 	if (!matrix) return null;

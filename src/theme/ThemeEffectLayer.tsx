@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { EFFECTS } from "./effects";
-import { EffectColours, EffectEnv, SpiceSettings } from "./effects/types";
+import { EffectColors, EffectEnv, SpiceSettings } from "./effects/types";
 import { ThemeEffect } from "./themes";
 
 /**
@@ -22,17 +22,17 @@ const AVOID = ".board-picture, .board-card__preview, .session-card__preview, dia
 const BOARD = ".board";
 export default function ThemeEffectLayer({
 	effect,
-	colours,
+	colors,
 	spice,
 }: {
 	effect: ThemeEffect;
-	colours: EffectColours;
+	colors: EffectColors;
 	spice: SpiceSettings;
 }) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	// Read every frame, so moving a slider changes things straight away.
-	const live = useRef({ spice, colours });
-	live.current = { spice, colours };
+	const live = useRef({ spice, colors });
+	live.current = { spice, colors };
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
@@ -50,8 +50,8 @@ export default function ThemeEffectLayer({
 		const env: EffectEnv = {
 			width: 0,
 			height: 0,
-			get colours() {
-				return live.current.colours;
+			get colors() {
+				return live.current.colors;
 			},
 			get spice() {
 				return live.current.spice;

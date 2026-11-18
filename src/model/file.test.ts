@@ -29,7 +29,7 @@ describe("board files", () => {
 		);
 	});
 
-	it("keeps a player's own colour and drops old keeper colours", () => {
+	it("keeps a player's own color and drops old keeper colors", () => {
 		const board = {
 			...createBoard(),
 			teams: {
@@ -52,7 +52,7 @@ describe("board files", () => {
 				color: "#FFFFFF",
 				stripes: "#15181B",
 			},
-			// Stripes without a colour of the player's own mean nothing, so they go.
+			// Stripes without a color of the player's own mean nothing, so they go.
 			{ ...createPlayer(0.4, 0.5, "home"), stripes: "#FF0000" },
 		];
 		const parsed = parseBoard(JSON.stringify(board));

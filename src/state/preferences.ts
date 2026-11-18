@@ -28,8 +28,8 @@ export interface Preferences {
 	 */
 	fieldDefaults: Partial<Record<Sport, FieldVariant>>;
 	/**
-	 * Each kind of calendar item's colour ("#A66FE0"), when the coach picked
-	 * one; otherwise the app's (practices in the theme's colour).
+	 * Each kind of calendar item's color ("#A66FE0"), when the coach picked
+	 * one; otherwise the app's (practices in the theme's color).
 	 */
 	calendarColors: Partial<Record<"session" | "match" | "event", string>>;
 	/**

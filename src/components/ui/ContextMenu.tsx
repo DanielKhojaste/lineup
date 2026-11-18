@@ -42,7 +42,7 @@ interface Position {
 interface ContextMenuValue {
 	/**
 	 * Open a menu at the pointer (or wherever `at` says). Pass the event of a
-	 * contextmenu handler so the browser's own menu is cancelled.
+	 * contextmenu handler so the browser's own menu is canceled.
 	 */
 	openMenu: (
 		at:

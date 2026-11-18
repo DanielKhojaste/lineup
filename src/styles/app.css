@@ -1,6 +1,6 @@
 /*
- * Colours come from CSS custom properties set by ThemeProvider (see
- * src/theme/themes.ts). Never hard-code UI colours here; use the tokens so
+ * Colors come from CSS custom properties set by ThemeProvider (see
+ * src/theme/themes.ts). Never hard-code UI colors here; use the tokens so
  * every theme, including user-made ones, works.
  */
 
@@ -1180,7 +1180,7 @@ h3 {
 	padding: 4px 12px 14px;
 }
 
-.customise {
+.customize {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 12px;
@@ -1375,7 +1375,7 @@ kbd.key--small.key--wide {
 }
 
 @media (max-width: 900px) {
-	.customise,
+	.customize,
 	.shortcuts {
 		grid-template-columns: 1fr;
 	}
@@ -1804,7 +1804,7 @@ button.save-status--error:hover {
 	border-color: var(--border-strong);
 }
 
-/* A card whose button has keyboard focus is outlined in the focus colour. */
+/* A card whose button has keyboard focus is outlined in the focus color. */
 .board-card:has(:focus-visible) {
 	border-color: var(--focus);
 }
@@ -2089,7 +2089,7 @@ button.save-status--error:hover {
 	border-color: var(--accent);
 }
 
-/* The board's sport and field now (Change sport or field): grey, so the pick stands out. */
+/* The board's sport and field now (Change sport or field): gray, so the pick stands out. */
 .new-board__sport.is-current:not(.is-active) {
 	background: var(--raised);
 	border-color: var(--border-strong);
@@ -2443,7 +2443,7 @@ fieldset.field {
 	border-left: 4px solid var(--accent);
 }
 
-/* Warm-ups, activities, games and scrimmages in the accent colour; breaks and cool-downs neutral. */
+/* Warm-ups, activities, games and scrimmages in the accent color; breaks and cool-downs neutral. */
 .block--rest {
 	border-left-color: var(--border-strong);
 }
@@ -2805,7 +2805,7 @@ fieldset.field {
 /* ------------------------------ Session sheet ------------------------------ */
 
 /*
- * The session sheet is paper: fixed light colours whatever the app's theme.
+ * The session sheet is paper: fixed light colors whatever the app's theme.
  * It's laid out for an A4 page 794 px wide (210 mm at 96 dpi), and used for
  * printing and for PDF and image export.
  */
@@ -2829,7 +2829,7 @@ fieldset.field {
 	margin-bottom: 12px;
 }
 
-/* The parts of a session, by colour (paper colours, the same in every theme). */
+/* The parts of a session, by color (paper colors, the same in every theme). */
 .sheet {
 	--tone-warm: #c98a1a;
 	--tone-main: #2d6a48;
@@ -2957,7 +2957,7 @@ fieldset.field {
 	transform: none !important;
 }
 
-/* A part's name, in its colour. */
+/* A part's name, in its color. */
 .sheet__stage {
 	display: inline-block;
 	margin-right: 7px;
@@ -3794,7 +3794,7 @@ fieldset.field {
 	height: 7px;
 	border-right: 1.5px solid currentColor;
 	border-bottom: 1.5px solid currentColor;
-	/* Pointing right, centred on the heading's line. */
+	/* Pointing right, centered on the heading's line. */
 	transform: rotate(-45deg);
 	transition: transform 0.15s;
 	flex-shrink: 0;
@@ -4314,7 +4314,7 @@ input.plan-topic__title {
 .calendar__head h2 {
 	margin: 0;
 	font-size: 20px;
-	/* Wide enough for "September 2026", centred, so the arrows sit the same
+	/* Wide enough for "September 2026", centered, so the arrows sit the same
 	   distance from it and don't move from month to month. */
 	min-width: 180px;
 	text-align: center;
@@ -4388,9 +4388,9 @@ input.plan-topic__title {
 	font-weight: 600;
 }
 
-/* A session on a day: a small bar in its team's colour. */
+/* A session on a day: a small bar in its team's color. */
 .calendar__entry {
-	/* Each kind has its colour (below); the hover sweep builds on it. */
+	/* Each kind has its color (below); the hover sweep builds on it. */
 	--entry-bg: var(--raised);
 	--entry-ink: var(--text);
 	--entry-kind: var(--text-muted);
@@ -4411,13 +4411,13 @@ input.plan-topic__title {
 .calendar__entry {
 	/* How quickly the hover comes and goes (quick: 0.12–0.16s). */
 	--hover-duration: 0.14s;
-	/* A stronger tint of the item's colour down its left edge. */
+	/* A stronger tint of the item's color down its left edge. */
 	--entry-strip: color-mix(in srgb, var(--entry-kind) 60%, var(--entry-bg));
 	box-shadow: inset 3px 0 0 var(--entry-strip);
 	transition: box-shadow var(--hover-duration) ease;
 }
 
-/* Hover: a thin outline in the item's own text colour (Ring, picked in updates-401;
+/* Hover: a thin outline in the item's own text color (Ring, picked in updates-401;
    Tint and Lift are kept on archive/calendar-hover). */
 .calendar__entry:hover {
 	box-shadow:
@@ -4451,7 +4451,7 @@ input.plan-topic__title {
 	--entry-ink: var(--text-muted);
 }
 
-.calendar__entry--cancelled .calendar__entry-title {
+.calendar__entry--canceled .calendar__entry-title {
 	text-decoration: line-through;
 	color: var(--text-muted);
 }
@@ -4848,7 +4848,7 @@ input.plan-topic__title {
 	color: var(--text);
 }
 
-/* Native dropdown lists in the theme's colours, so every choice can be read. */
+/* Native dropdown lists in the theme's colors, so every choice can be read. */
 option {
 	background: var(--surface);
 	color: var(--text);
@@ -5580,9 +5580,9 @@ div.plan-outline__week {
 	font-size: 11px;
 }
 
-/* ------------------------ Calendar: kinds and colours ------------------------ */
+/* ------------------------ Calendar: kinds and colors ------------------------ */
 
-/* Each kind's colour (an item's own colour, or the coach's pick, comes in as --entry-kind). */
+/* Each kind's color (an item's own color, or the coach's pick, comes in as --entry-kind). */
 .calendar__entry--session {
 	--entry-kind: var(--accent);
 }
@@ -5596,7 +5596,7 @@ div.plan-outline__week {
 	--entry-kind: #4f8fd6;
 }
 
-/* Still to come: tinted with the item's colour. Practices that ran stay plain, with a ✓. */
+/* Still to come: tinted with the item's color. Practices that ran stay plain, with a ✓. */
 .calendar__entry--session.calendar__entry--planned,
 .calendar__entry--match,
 .calendar__entry--event {
@@ -5607,7 +5607,7 @@ div.plan-outline__week {
 /* Past matches and events step back a little, like sessions that ran. */
 .calendar__entry--match[data-past],
 .calendar__entry--event[data-past],
-.calendar__entry--cancelled {
+.calendar__entry--canceled {
 	opacity: 0.75;
 }
 
@@ -5654,7 +5654,7 @@ div.plan-outline__week {
 	box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
-/* Practices, games and events in their colours (set on each swatch). */
+/* Practices, games and events in their colors (set on each swatch). */
 .calendar__swatch--planned,
 .calendar__swatch--match,
 .calendar__swatch--event {
@@ -5691,7 +5691,7 @@ div.plan-outline__week {
 }
 
 /* An optional time: hour, minutes, and AM or PM (always one picked). */
-/* ------------------------- Colour swatches, teams -------------------------- */
+/* ------------------------- Color swatches, teams -------------------------- */
 
 .swatch-row {
 	display: flex;
@@ -5722,7 +5722,7 @@ div.plan-outline__week {
 	border-color: var(--text);
 }
 
-/* "Default": the colour, with a ring to set it apart. */
+/* "Default": the color, with a ring to set it apart. */
 .swatch-pick--default {
 	background: var(--surface);
 	box-shadow: inset 0 0 0 5px var(--swatch);
@@ -5817,7 +5817,7 @@ div.plan-outline__week {
 	font-weight: 600;
 }
 
-/* Any other colour: a rainbow until one is picked, then that colour. */
+/* Any other color: a rainbow until one is picked, then that color. */
 .swatch-pick--custom {
 	position: relative;
 	background: conic-gradient(#e2553b, #e2a93b, #5fb15f, #2bb5a8, #4f8fd6, #a66fe0, #e26aa6, #e2553b);
@@ -5853,7 +5853,7 @@ div.plan-outline__week {
 	color: #fff;
 }
 
-/* Dark glass, so it reads on any pitch colour (and on white). */
+/* Dark glass, so it reads on any pitch color (and on white). */
 .step-controls--corner-left {
 	background: rgb(16 20 24 / 0.72);
 	backdrop-filter: blur(6px);
@@ -6101,7 +6101,7 @@ div.plan-outline__week {
 	color: var(--accent);
 }
 
-/* A day's items: time, title, then kind · team · place, with the item's colour down the side. */
+/* A day's items: time, title, then kind · team · place, with the item's color down the side. */
 .show-all__entry {
 	--entry-kind: var(--text-muted);
 	display: grid;
@@ -6326,7 +6326,7 @@ div.plan-outline__week {
 	transition: box-shadow var(--hover-duration, 0.14s) ease;
 }
 
-/* Hover: a ring in the item's colour, like the calendar's items. */
+/* Hover: a ring in the item's color, like the calendar's items. */
 .agenda-next:hover {
 	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--next-kind) 60%, transparent);
 }

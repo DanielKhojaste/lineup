@@ -79,7 +79,7 @@ const desertNight: EffectFactory = () => {
 		},
 		draw(ctx, env, t) {
 			const pale = glow(PALE, 0.7);
-			const blue = glow(rgb(env.colours.accent), 0.7);
+			const blue = glow(rgb(env.colors.accent), 0.7);
 			for (const s of stars) {
 				const twinkle = 0.55 + 0.45 * Math.sin(t * s.rate + s.phase);
 				stamp(ctx, s.blue ? blue : pale, s.x, s.y, s.size, s.alpha * twinkle);
@@ -99,14 +99,14 @@ const desertNight: EffectFactory = () => {
 					continue;
 				}
 				const k = Math.sin(p * Math.PI);
-				const colour = star.blue ? rgb(env.colours.accent) : PALE;
+				const color = star.blue ? rgb(env.colors.accent) : PALE;
 				stamp(ctx, star.blue ? blue : pale, star.x, star.y, 3 + 3 * k, 0.9 * k);
 				// A tiny four-pointed glint, the size of a speck of spice.
 				const reach = 1.5 + 2.5 * k;
 				ctx.save();
 				ctx.translate(star.x, star.y);
 				ctx.rotate(p * 0.4);
-				ctx.strokeStyle = `rgba(${colour}, ${0.8 * k})`;
+				ctx.strokeStyle = `rgba(${color}, ${0.8 * k})`;
 				ctx.lineWidth = 0.8;
 				ctx.beginPath();
 				ctx.moveTo(-reach, 0);

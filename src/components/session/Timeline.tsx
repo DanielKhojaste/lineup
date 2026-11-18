@@ -289,7 +289,7 @@ function BlockRow({
 					<BoardTextarea
 						label="Notes for this block"
 						rows={2}
-						placeholder="Organisation, progressions, who goes where…"
+						placeholder="Organization, progressions, who goes where…"
 						value={block.notes}
 						onValue={(notes) => update({ notes })}
 					/>

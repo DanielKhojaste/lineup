@@ -139,16 +139,16 @@ describe("a plan's weeks on the calendar", () => {
 });
 
 describe("sessions that have passed", () => {
-	it("count as done unless cancelled, and only past ones count as run", async () => {
+	it("count as done unless canceled, and only past ones count as run", async () => {
 		const { createEntry, statusOf, lastRunBySession } = await import("./calendar");
 		const past = createEntry("a", "2026-03-03");
-		const cancelled = { ...createEntry("b", "2026-03-03"), status: "cancelled" as const };
+		const canceled = { ...createEntry("b", "2026-03-03"), status: "cancelled" as const };
 		const future = { ...createEntry("a", "2026-03-20"), status: "done" as const };
 		expect(statusOf(past, "2026-03-10")).toBe("done");
-		expect(statusOf(cancelled, "2026-03-10")).toBe("cancelled");
+		expect(statusOf(canceled, "2026-03-10")).toBe("cancelled");
 		expect(statusOf(createEntry("c", "2026-03-10"), "2026-03-10")).toBe("planned");
-		expect(lastRunBySession([past, cancelled, future], "2026-03-10").get("a")).toBe("2026-03-03");
-		expect(lastRunBySession([past, cancelled, future], "2026-03-10").has("b")).toBe(false);
+		expect(lastRunBySession([past, canceled, future], "2026-03-10").get("a")).toBe("2026-03-03");
+		expect(lastRunBySession([past, canceled, future], "2026-03-10").has("b")).toBe(false);
 	});
 });
 
@@ -161,7 +161,7 @@ describe("the next session, in a few characters", () => {
 		expect(shortDay("2026-12-03", today)).toBe("3 Dec");
 	});
 
-	it("skips past, done and cancelled sessions", () => {
+	it("skips past, done and canceled sessions", () => {
 		const entries = [
 			createEntry("a", "2026-11-10"),
 			createEntry("b", "2026-11-18", { status: "cancelled" }),

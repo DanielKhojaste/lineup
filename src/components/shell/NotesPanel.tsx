@@ -243,7 +243,7 @@ export default function NotesPanel() {
 				<BoardTextarea
 					label="Description"
 					rows={4}
-					placeholder="How the drill is set up and runs: organisation, rotations, scoring…"
+					placeholder="How the drill is set up and runs: organization, rotations, scoring…"
 					value={notes.description}
 					onValue={(description) => update({ description })}
 				/>

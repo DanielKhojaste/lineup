@@ -10,10 +10,10 @@ export const SCHEMA_VERSION = 2;
 
 export type TeamId = "home" | "away" | "neutral";
 
-/** What a player marker looks like: one colour, or vertical stripes of two. */
+/** What a player marker looks like: one color, or vertical stripes of two. */
 export interface Kit {
 	color: string;
-	/** Second colour for a striped kit (like Barcelona's); solid when absent. */
+	/** Second color for a striped kit (like Barcelona's); solid when absent. */
 	stripes?: string;
 }
 
@@ -23,9 +23,9 @@ export interface TeamStyle extends Kit {
 
 interface NodeBase {
 	id: string;
-	/** Horizontal centre, normalised to the board width (0 = left edge, 1 = right edge). */
+	/** Horizontal center, normalized to the board width (0 = left edge, 1 = right edge). */
 	x: number;
-	/** Vertical centre, normalised to the board height (0 = top edge, 1 = bottom edge). */
+	/** Vertical center, normalized to the board height (0 = top edge, 1 = bottom edge). */
 	y: number;
 	/**
 	 * This marker's own size, on top of the board's player or equipment size
@@ -45,9 +45,9 @@ export interface PlayerNode extends NodeBase {
 	/** Short position label shown under the marker, e.g. "RW". */
 	label?: string;
 	name?: string;
-	/** This player's own kit colour, instead of the team's. */
+	/** This player's own kit color, instead of the team's. */
 	color?: string;
-	/** Stripe colour for the player's own kit; only used together with `color`. */
+	/** Stripe color for the player's own kit; only used together with `color`. */
 	stripes?: string;
 }
 
@@ -88,7 +88,7 @@ export type BoardNode =
 	| PoleNode;
 export type NodeKind = BoardNode["kind"];
 
-/** A point in normalised board coordinates: [x, y], each 0–1. */
+/** A point in normalized board coordinates: [x, y], each 0–1. */
 export type Point = [number, number];
 
 interface DrawingBase {
@@ -136,7 +136,7 @@ export type TextSize = "small" | "medium" | "large";
 
 export interface TextDrawing extends DrawingBase {
 	kind: "text";
-	/** Centre of the first line. */
+	/** Center of the first line. */
 	x: number;
 	y: number;
 	text: string;
@@ -222,7 +222,7 @@ export interface Board {
 
 /** Where a marker goes in one step of an animation. */
 export interface Move {
-	/** Where the marker ends up, normalised like a node's own x and y. */
+	/** Where the marker ends up, normalized like a node's own x and y. */
 	x: number;
 	y: number;
 	/** Points the marker passes through on the way, for a smooth curved run. */

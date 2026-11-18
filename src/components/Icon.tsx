@@ -82,7 +82,7 @@ export type IconName = keyof typeof ICONS;
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
 	name: IconName;
 	size?: number;
-	/** Fill for closed shapes, e.g. a team colour on a player icon. */
+	/** Fill for closed shapes, e.g. a team color on a player icon. */
 	fillColor?: string;
 }
 

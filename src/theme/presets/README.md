@@ -9,12 +9,12 @@ to add a theme. The file name is the theme's id, so keep it once people use it.
 	"name": "Amber Night",  // shown in Settings
 	"order": 1,             // position in the list
 	"mode": "dark",         // "dark" or "light"
-	"accent": "#FDB20B",    // the primary colour
-	"secondary": "#2C0055", // the secondary colour
+	"accent": "#FDB20B",    // the primary color
+	"secondary": "#2C0055", // the secondary color
 	"pair": "amber-day",    // optional: the same theme in the other mode
 	"chips": "outline",     // optional: tags and topics as a soft wash with a border ("filled" if left out)
 	"effects": ["spice"],   // optional: moving backgrounds, the first shown by default (see ../effects/)
-	"tokens": {}            // optional: set any colour below by hand
+	"tokens": {}            // optional: set any color below by hand
 }
 ```
 
@@ -32,22 +32,22 @@ starts.
 Themes kept for later (like Lagoon) live in `../extra-themes/`, where Lineup
 doesn't list them.
 
-## How the colours are made
+## How the colors are made
 
-The app makes every other colour from `mode`, `accent` and `secondary`
-(`themeTokens` in `src/theme/themes.ts`): text on top of each colour, softer
+The app makes every other color from `mode`, `accent` and `secondary`
+(`themeTokens` in `src/theme/themes.ts`): text on top of each color, softer
 washes for backgrounds, and versions that stay readable as text.
 
 **A dark secondary in dark mode is lifted.** On a dark theme, a secondary that
 would barely show against the panels (like Amber Night's purple) is mixed with
-white until it does. The file keeps the colour you picked, and light mode uses
+white until it does. The file keeps the color you picked, and light mode uses
 it as it is.
 
 ## Tokens you can set
 
-Anything in `tokens` replaces the colour the app would make. Leave it out to
+Anything in `tokens` replaces the color the app would make. Leave it out to
 keep the made one. Backgrounds and text (`bg`, `surface`, `text`…) are read
-first, so the softer washes and readable text colours are made from them; Dune
+first, so the softer washes and readable text colors are made from them; Dune
 uses this for its sand.
 
 | Token | What it is |
@@ -62,5 +62,5 @@ uses this for its sand.
 | `chip-bg`, `chip-text`, `chip-border` | Tags and topics |
 | `focus` | The keyboard focus outline |
 
-To see every component in a theme's colours, open the **Theme preview** (Settings ›
+To see every component in a theme's colors, open the **Theme preview** (Settings ›
 Appearance › Preview themes).

@@ -53,7 +53,7 @@ describe("placing nodes", () => {
 		expect((state.board.nodes[0] as PlayerNode).number).toBeUndefined();
 	});
 
-	it("gives a player a striped kit, and drops the stripes with the colour", () => {
+	it("gives a player a striped kit, and drops the stripes with the color", () => {
 		let state = run(createEditorState(boardWith()), {
 			type: "place",
 			tool: "home",
@@ -96,7 +96,7 @@ describe("placing nodes", () => {
 		expect(state.board.nodes[0]).toMatchObject({ rotation: 42 });
 	});
 
-	it("gives a player its own colour and can switch back to the team colour", () => {
+	it("gives a player its own color and can switch back to the team color", () => {
 		let state = run(createEditorState(boardWith()), {
 			type: "place",
 			tool: "home",
@@ -231,7 +231,7 @@ describe("gestures", () => {
 		expect(state.past).toHaveLength(0);
 	});
 
-	it("restores the board when a gesture is cancelled", () => {
+	it("restores the board when a gesture is canceled", () => {
 		const cone = createCone(0.5, 0.5);
 		const state = run(
 			createEditorState(boardWith(cone)),
@@ -650,7 +650,7 @@ describe("copy and paste", () => {
 		expect((state.board.nodes[2] as PlayerNode).number).toBe(1);
 	});
 
-	it("pastes centred on a point and keeps the copies on the field", () => {
+	it("pastes centered on a point and keeps the copies on the field", () => {
 		const a = createCone(0.3, 0.5);
 		const b = createCone(0.5, 0.5);
 		let state = run(createEditorState(boardWith()), {

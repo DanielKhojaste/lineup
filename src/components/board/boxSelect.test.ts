@@ -49,11 +49,11 @@ describe("selection box", () => {
 		const board = createBoard("Box");
 		const player = createPlayer(0.5, 0.5, "home");
 		const cone = createCone(0.5, 0.5);
-		// A box whose edge stops just short of the centre, but over the marker's edge.
+		// A box whose edge stops just short of the center, but over the marker's edge.
 		const nearEdge = 6 / BOARD_WIDTH;
 		const box = { x1: 0.2, y1: 0.4, x2: 0.5 - nearEdge, y2: 0.6 };
 		expect(boxPicksMarker(player, box, board)).toBe(true);
-		expect(boxPicksMarker(player, box, board, "centre")).toBe(false);
+		expect(boxPicksMarker(player, box, board, "center")).toBe(false);
 		expect(boxPicksMarker(cone, box, board)).toBe(true);
 		const farAway = { x1: 0, y1: 0, x2: 0.3, y2: 0.3 };
 		expect(boxPicksMarker(player, farAway, board)).toBe(false);
