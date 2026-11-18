@@ -32,6 +32,9 @@ function stageTone(stage: string, block: SessionBlock): string {
  */
 const SUMMARY_POINTS = 5;
 
+/** The timeline names a block only when it's at least this share of the session (about 46 px on the page: a few letters and "…"). */
+const MIN_LABEL_SHARE = 0.065;
+
 /** "Warm-up 1" → "Warm-up": the part's name without its number. */
 const stageName = (stage: string) => stage.replace(/\s+\d+$/, "");
 
@@ -125,11 +128,14 @@ export function SessionSheetContent({
 									// Exactly its share of the session, so the minutes under it line up with its edges.
 									style={{ width: `${(b.minutes / minutes) * 100}%` }}
 								>
-									{b.kind === "break"
-										? ""
-										: b.kind === "drill"
-											? (getBoard(b.boardId)?.meta.title ?? stageName(stages[i]))
-											: b.label || stageName(stages[i])}
+									{/* A name only where a few letters fit (then "…"); a sliver of a block stays plain. */}
+									{b.kind !== "break" && b.minutes / minutes >= MIN_LABEL_SHARE && (
+										<span className="sheet__tl-name">
+											{b.kind === "drill"
+												? (getBoard(b.boardId)?.meta.title ?? stageName(stages[i]))
+												: b.label || stageName(stages[i])}
+										</span>
+									)}
 								</span>
 							))}
 						</div>

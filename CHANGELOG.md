@@ -32,6 +32,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Fixed
 
+- Session summary: more room under the team line; the timeline cuts long block names with "…" (they were clipped mid-letter) and leaves out the name of a block too narrow for it
 - Desktop app: saving the same file twice at once (dragging through a custom folder color, say) failed with "couldn't rename … library.json.tmp … cannot find the file". Saves to one file now wait their turn, and only the newest is written
 - Windows installer and **Apps & features**: the publisher is Daniel Khojaste (it showed "lineup"), with a copyright and a description
 - Printed timelines are to scale: each part's width is its share of the minutes (long names made some wider), so the minutes under it line up with its edges

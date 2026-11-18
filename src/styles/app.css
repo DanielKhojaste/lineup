@@ -2853,9 +2853,17 @@ fieldset.field {
 }
 
 .sheet__sub {
-	margin-top: 3px;
+	margin: 3px 0 12px;
 	color: var(--sheet-muted);
 	font-size: 13px;
+}
+
+/* A block's name in the timeline, cut with "…" when it's longer than its block. */
+.sheet__tl-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .sheet__facts {
