@@ -1,3 +1,4 @@
+import { serialWrites } from "./serialWrites";
 import { appDataDir, documentDir, join } from "@tauri-apps/api/path";
 import {
 	BaseDirectory,
@@ -89,7 +90,7 @@ export async function createTauriStore(): Promise<LibraryStore> {
 	};
 
 	/** Write to a temporary file first, then swap it in, so a crash can't leave half a file. */
-	const writeSafely = async (path: string, data: string | Uint8Array) => {
+	const writeNow = async (path: string, data: string | Uint8Array) => {
 		const temp = `${path}.tmp`;
 		if (typeof data === "string") await writeTextFile(temp, data, options);
 		else await writeFile(temp, data, options);
@@ -98,6 +99,8 @@ export async function createTauriStore(): Promise<LibraryStore> {
 			newPathBaseDir: baseDir,
 		});
 	};
+
+	const writeSafely = serialWrites(writeNow);
 
 	/**
 	 * Which file each document lives in, by id. Files aren't always named after
