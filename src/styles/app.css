@@ -6540,3 +6540,26 @@ div.plan-outline__week {
 	gap: 8px;
 	margin-top: 12px;
 }
+
+/* Files dragged over the library: a dashed outline and what dropping does. */
+.library {
+	position: relative;
+}
+
+.library__drop {
+	position: absolute;
+	inset: 8px;
+	z-index: 50;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	border: 2px dashed var(--accent);
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--bg) 82%, transparent);
+	color: var(--text);
+	font-size: 15px;
+	font-weight: 600;
+	pointer-events: none;
+}

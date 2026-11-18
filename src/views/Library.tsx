@@ -28,6 +28,7 @@ import {
 	exportPng,
 	exportSessionDocument,
 	pickLibraryFiles,
+	droppedLibraryFiles,
 } from "../storage/files";
 import { useSessionExport } from "../export/useSessionExport";
 import { relativeTime } from "../utils/time";
@@ -729,10 +730,16 @@ export default function Library() {
 			openBoard(board.id);
 		}, "Couldn't create the board");
 
+	// Files dragged over the library from the computer (counted, as entering a child also fires).
+	const [dropping, setDropping] = useState(false);
+	const dragDepth = useRef(0);
+
 	/** Import boards and sessions; a session's drills can come in the same batch. */
-	const importFiles = () =>
+	const importFiles = () => importFrom(pickLibraryFiles);
+	/** Import from picked or dropped files. */
+	const importFrom = (read: () => Promise<Awaited<ReturnType<typeof pickLibraryFiles>>>) =>
 		run(async () => {
-			const { boards, sessions, problems } = await pickLibraryFiles();
+			const { boards, sessions, problems } = await read();
 			if (!boards.length && !sessions.length && !problems.length) return;
 			// Everything imported is marked, so it shows under "Imported" and not
 			// in "Not in a folder". Boards and sessions picked here land in the
@@ -870,7 +877,40 @@ export default function Library() {
 		: undefined;
 
 	return (
-		<div className="library">
+		<div
+			className={`library${dropping ? " is-dropping" : ""}`}
+			// Board and session files dragged in from the computer are imported, like Import….
+			onDragEnter={(e) => {
+				if (!e.dataTransfer.types.includes("Files")) return;
+				e.preventDefault();
+				dragDepth.current++;
+				setDropping(true);
+			}}
+			onDragOver={(e) => {
+				if (!e.dataTransfer.types.includes("Files")) return;
+				e.preventDefault();
+				e.dataTransfer.dropEffect = "copy";
+			}}
+			onDragLeave={() => {
+				dragDepth.current = Math.max(0, dragDepth.current - 1);
+				if (!dragDepth.current) setDropping(false);
+			}}
+			onDrop={(e) => {
+				if (!e.dataTransfer.types.includes("Files")) return;
+				e.preventDefault();
+				dragDepth.current = 0;
+				setDropping(false);
+				const files = [...e.dataTransfer.files];
+				importFrom(() => droppedLibraryFiles(files));
+			}}
+		>
+			{dropping && (
+				<div className="library__drop" aria-hidden="true">
+					<Icon name="download" size={28} />
+					<span>Drop boards and sessions to import them</span>
+					<span className="muted small">.lineup and .lineup-session files</span>
+				</div>
+			)}
 			<header className="topbar">
 				<div className="brand">
 					<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">

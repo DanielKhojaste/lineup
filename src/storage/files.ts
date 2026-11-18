@@ -287,6 +287,34 @@ export async function pickLibraryFiles(): Promise<{
 			});
 	}
 
+	return readLibraryFiles(files);
+}
+
+/** Files dropped on the app (from the computer): the board and session files among them. */
+export async function droppedLibraryFiles(list: FileList | File[]): Promise<{
+	boards: Board[];
+	sessions: SharedSession[];
+	problems: string[];
+}> {
+	const files: { name: string; bytes: Uint8Array }[] = [];
+	const skipped: string[] = [];
+	for (const file of [...list]) {
+		if (!/\.(lineup|lineup-session)$/i.test(file.name)) skipped.push(file.name);
+		else files.push({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
+	}
+	const read = readLibraryFiles(files);
+	return {
+		...read,
+		problems: [...read.problems, ...skipped.map((n) => `${n}: not a Lineup board or session`)],
+	};
+}
+
+/** Boards and sessions from files' bytes. Files that fail to open are reported, not thrown. */
+export function readLibraryFiles(files: { name: string; bytes: Uint8Array }[]): {
+	boards: Board[];
+	sessions: SharedSession[];
+	problems: string[];
+} {
 	const boards: Board[] = [];
 	const sessions: SharedSession[] = [];
 	const problems: string[] = [];

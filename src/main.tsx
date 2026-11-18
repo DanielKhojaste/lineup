@@ -31,6 +31,13 @@ document.addEventListener(
 // Desktop app: preferences from Lineup/settings.json (shared by every build).
 void syncPreferencesWithFile();
 
+// A file dropped anywhere but the library (which imports it) must not open in
+// the window and take the app's place.
+for (const type of ["dragover", "drop"] as const)
+	window.addEventListener(type, (e) => {
+		if (e.dataTransfer?.types.includes("Files")) e.preventDefault();
+	});
+
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
 	<App />,
 );
