@@ -1,0 +1,22 @@
+{
+	"name": "Giedi Prime 103",
+	"order": 6.2,
+	"mode": "dark",
+	"accent": "#ECECEC",
+	"secondary": "#B3261E",
+	"tokens": {
+		"bg": "#080808",
+		"surface": "#111111",
+		"sunken": "#050505",
+		"raised": "#1A1A1A",
+		"hover": "#232323",
+		"border": "#262626",
+		"border-strong": "#805653",
+		"text": "#F2F2F2",
+		"text-muted": "#9A9A9A",
+		"board-bg": "#050505",
+		"danger": "#FF5A4F",
+		"accent-soft": "#362322",
+		"accent-text": "#C96B65"
+	}
+}

@@ -1,0 +1,25 @@
+{
+	"name": "Dune 103",
+	"order": 3.2,
+	"mode": "dark",
+	"accent": "#FF8A1F",
+	"secondary": "#2B8CFF",
+	"effects": [
+		"spice"
+	],
+	"tokens": {
+		"bg": "#1A110A",
+		"surface": "#23170E",
+		"sunken": "#130C07",
+		"raised": "#2E1F13",
+		"hover": "#38271A",
+		"border": "#3D2A1B",
+		"border-strong": "#48658D",
+		"text": "#F6EAD8",
+		"text-muted": "#BDA184",
+		"board-bg": "#130C07",
+		"danger": "#FF6F5E",
+		"accent-soft": "#252E3E",
+		"accent-text": "#2B8CFF"
+	}
+}

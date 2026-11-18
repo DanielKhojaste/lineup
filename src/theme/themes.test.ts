@@ -103,13 +103,21 @@ describe("theme files", () => {
 	it("reads every preset file, in order", () => {
 		expect(THEME_PRESETS.map((p) => p.preset)).toEqual([
 			"amber-night",
+			"amber-night-102",
+			"amber-night-103",
 			"amber-day",
 			"dune",
+			"dune-102",
+			"dune-103",
 			"dune-sand",
+			"dune-sand-102",
+			"dune-sand-103",
 			"fremen",
 			"fremen-102",
+			"fremen-103",
 			"giedi-prime",
 			"giedi-prime-102",
+			"giedi-prime-103",
 			"lime-studio",
 			"touchline",
 		]);

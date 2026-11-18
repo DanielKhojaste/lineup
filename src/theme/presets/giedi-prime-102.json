@@ -16,10 +16,6 @@
 		"text-muted": "#9A9A9A",
 		"board-bg": "#050505",
 		"danger": "#FF5A4F",
-		"accent-soft": "rgba(179, 38, 30, 0.22)",
-		"chip-bg": "rgba(179, 38, 30, 0.26)",
-		"chip-border": "#B3261E",
-		"chip-text": "#FFE1DE",
-		"focus": "#E0453B"
+		"accent-soft": "#362322"
 	}
 }
