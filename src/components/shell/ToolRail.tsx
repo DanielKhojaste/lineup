@@ -100,6 +100,7 @@ const BALL_ICONS: Record<Sport, IconName> = {
 	volleyball: "volleyball",
 	icehockey: "puck",
 	hockey: "hockeyBall",
+	baseball: "baseball",
 };
 
 const PLACEABLE = new Set(PLACE_TOOLS.map((t) => t.tool));

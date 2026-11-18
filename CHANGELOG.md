@@ -10,6 +10,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- **Baseball**: a full field (home plate at the bottom, foul lines to the poles at 99 m, the fence 122 m out in centre field) or the **infield** up close (the diamond, the mound, the infield dirt), a baseball with its seams, and baseball topics (Hitting, Pitching, Base running, Cutoffs and relays…). Its team letters are BS, and basketball's become BK
 - **Drag and drop** board and session files (`.lineup`, `.lineup-session`) onto the library to import them, like **Import…** (a dashed outline shows while dragging). Other files are listed as not Lineup files; a file dropped anywhere else no longer opens in the window
 - **Folder colours**: a folder's menu has **Colour…** (the calendar's colours, or any colour). Its icon takes the colour in the library's sidebar and in the Attach window; renaming keeps it
 - Calendar: **repeat** a new practice, match or event **every week** until a date (it says how many it'll make, like "8 practices, every Thursday until 7 Jan"). Removing one of them asks: **only this one**, **this and the following**, or **all in the series**. Editing one changes only that one

@@ -9,6 +9,7 @@ export const SPORTS = [
 	"handball",
 	"icehockey",
 	"hockey",
+	"baseball",
 ] as const;
 
 export type Sport = (typeof SPORTS)[number];
@@ -101,7 +102,23 @@ export const SPORT_INFO: Record<Sport, SportInfo> = {
 		goal: { width: 3.66, depth: 1.2 },
 		players: 11,
 	},
+	// A fan, not a rectangle: home plate at the bottom, the foul lines opening
+	// up at 45° to the poles (99 m, 325 ft) and the fence 122 m (400 ft) away in
+	// centre field. "Length" is across, pole to pole; "width" is home to the fence.
+	// A half field is the infield up close (see BASEBALL_INFIELD).
+	baseball: {
+		name: "Baseball",
+		surface: "field",
+		length: 140,
+		width: 126,
+		margin: { ends: 2, sides: 2 },
+		goal: null,
+		players: 9,
+	},
 };
+
+/** A baseball "half field": the infield, home plate at the bottom, in metres across and down. */
+export const BASEBALL_INFIELD = { across: 60, down: 52 };
 
 export const DEFAULT_PITCH: PitchSettings = {
 	sport: "soccer",
@@ -142,8 +159,9 @@ export function fieldLayout(pitch: PitchSettings): FieldLayout {
 	const half = pitch.variant === "half";
 	const { ends, sides } = info.margin;
 	// A half field shows one end to a little past halfway (one end margin's worth).
-	const across = half ? info.width + sides * 2 : info.length + ends * 2;
-	const down = half ? info.length / 2 + ends * 2 : info.width + sides * 2;
+	const infield = half && pitch.sport === "baseball";
+	const across = infield ? BASEBALL_INFIELD.across : half ? info.width + sides * 2 : info.length + ends * 2;
+	const down = infield ? BASEBALL_INFIELD.down : half ? info.length / 2 + ends * 2 : info.width + sides * 2;
 	const scale = Math.min(BOARD_WIDTH / across, BOARD_HEIGHT / down);
 	return {
 		scale,
@@ -202,8 +220,15 @@ export function goalSize(pitch: PitchSettings) {
 	return { width: goal.width * scale, depth: goal.depth * scale };
 }
 
+/** What a field is called: "Full field", "Half court"; a baseball half field is its "Infield". */
+export function variantName(sport: Sport, variant: FieldVariant): string {
+	if (sport === "baseball") return variant === "full" ? "Full field" : "Infield";
+	return `${variant === "full" ? "Full" : "Half"} ${SPORT_INFO[sport].surface}`;
+}
+
 export function pitchLabel(pitch: PitchSettings): string {
 	const info = SPORT_INFO[pitch.sport];
+	if (pitch.sport === "baseball") return pitch.variant === "half" ? "Baseball, infield" : "Baseball";
 	return pitch.variant === "half"
 		? `${info.name}, half ${info.surface}`
 		: info.name;

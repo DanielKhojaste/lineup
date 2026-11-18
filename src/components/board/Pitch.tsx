@@ -1,5 +1,5 @@
 import { memo, ReactNode } from "react";
-import { fieldLayout, Sport, SPORT_INFO } from "../../model/sports";
+import { BASEBALL_INFIELD, fieldLayout, Sport, SPORT_INFO } from "../../model/sports";
 import { PitchSettings } from "../../model/types";
 
 /** Colours of each playing surface: inside the lines, around them, and the lines. */
@@ -57,6 +57,8 @@ export const SURFACES: Record<
 		key: "#C08A6C",
 	},
 	volleyball: { floor: "#C98D63", outside: "#3F6A8E", line: "#FFFFFF" },
+	// Fair grass, darker grass outside it, and infield dirt ("key").
+	baseball: { floor: "#3A7A4C", outside: "#2C5F3D", line: "#FFFFFF", lineOpacity: 0.9, key: "#A0704A" },
 };
 
 /** Line width on the board, whatever the sport's scale. */
@@ -393,7 +395,75 @@ function icehockey({ L, W, lw }: Draw) {
 	);
 }
 
+/**
+ * A baseball field, in metres, in a `L` × `W` box: home plate at the bottom
+ * centre, the foul lines at 45° to the poles 99 m away, the fence curving out
+ * to 122 m in centre field. The diamond's bases are 27.43 m apart (90 ft), the
+ * rubber 18.44 m from home (60 ft 6 in), the infield dirt a 29 m arc around it.
+ */
+export const BASEBALL = (() => {
+	const home = { x: 70, y: 122 };
+	const d = 27.43 / Math.SQRT2; // a base's offset from home along each axis
+	return {
+		home,
+		first: { x: home.x + d, y: home.y - d },
+		second: { x: home.x, y: home.y - 2 * d },
+		third: { x: home.x - d, y: home.y - d },
+		rubber: { x: home.x, y: home.y - 18.44 },
+		poleLeft: { x: 0, y: 52 },
+		poleRight: { x: 140, y: 52 },
+		// A curve through both poles and 122 m out in centre field (y = 0).
+		fence: "M0 52Q70 -52 140 52",
+	};
+})();
+
+function baseballField({ lw, colors, ink }: Draw & { ink?: boolean }) {
+	const b = BASEBALL;
+	const fair = `M${b.home.x} ${b.home.y}L${b.poleLeft.x} ${b.poleLeft.y}Q70 -52 ${b.poleRight.x} ${b.poleRight.y}Z`;
+	const dirt = ink ? "none" : colors.key;
+	const shrink = 0.8; // the infield grass: the diamond drawn a little smaller
+	const mid = { x: b.home.x, y: (b.home.y + b.second.y) / 2 };
+	const pt = (p: { x: number; y: number }) =>
+		`${mid.x + (p.x - mid.x) * shrink} ${mid.y + (p.y - mid.y) * shrink}`;
+	const base = (p: { x: number; y: number }) => (
+		<rect x={p.x - 0.4} y={p.y - 0.4} width={0.8} height={0.8} transform={`rotate(45 ${p.x} ${p.y})`} fill={colors.line} stroke="none" />
+	);
+	return (
+		<>
+			<path d={fair} fill={colors.floor} stroke="none" />
+			<clipPath id="baseball-fair">
+				<path d={fair} />
+			</clipPath>
+			<g clipPath="url(#baseball-fair)" stroke={ink ? colors.line : "none"} fill={dirt}>
+				<circle cx={b.rubber.x} cy={b.rubber.y} r={29} />
+			</g>
+			<path
+				d={`M${pt(b.home)}L${pt(b.first)}L${pt(b.second)}L${pt(b.third)}Z`}
+				fill={ink ? "none" : colors.floor}
+				stroke={ink ? colors.line : "none"}
+			/>
+			<circle cx={b.home.x} cy={b.home.y} r={4} fill={dirt} stroke={ink ? colors.line : "none"} />
+			<circle cx={b.rubber.x} cy={b.rubber.y} r={2.74} fill={dirt} stroke={ink ? colors.line : "none"} />
+			<path d={`M${b.poleLeft.x} ${b.poleLeft.y}L${b.home.x} ${b.home.y}L${b.poleRight.x} ${b.poleRight.y}`} />
+			<path d={b.fence} strokeWidth={lw * 1.6} />
+			{/* Batter's boxes, the rubber, the bases and home plate. */}
+			<rect x={b.home.x - 2.05} y={b.home.y - 0.92} width={1.22} height={1.83} />
+			<rect x={b.home.x + 0.83} y={b.home.y - 0.92} width={1.22} height={1.83} />
+			<rect x={b.rubber.x - 0.3} y={b.rubber.y - 0.08} width={0.61} height={0.15} fill={colors.line} stroke="none" />
+			{base(b.first)}
+			{base(b.second)}
+			{base(b.third)}
+			<path
+				d={`M${b.home.x - 0.22} ${b.home.y - 0.22}h0.44v0.22l-0.22 0.22l-0.22 -0.22Z`}
+				fill={colors.line}
+				stroke="none"
+			/>
+		</>
+	);
+}
+
 const MARKINGS: Record<Sport, (d: Draw) => ReactNode> = {
+	baseball: baseballField,
 	soccer,
 	futsal,
 	basketball,
@@ -440,6 +510,33 @@ function Pitch({ pitch, ink = false }: { pitch: PitchSettings; ink?: boolean }) 
 		  ? { x: -me, y: -ms, w: L / 2 + me * 2, h: W + ms * 2 }
 		  : { x: -me, y: -ms, w: L + me * 2, h: W + ms * 2 };
 	const clipId = `pitch-clip-${pitch.sport}-${pitch.variant}`;
+	if (pitch.sport === "baseball") {
+		// The infield up close: the area around the diamond, home plate at the bottom.
+		const area = half
+			? { x: BASEBALL.home.x - BASEBALL_INFIELD.across / 2, y: BASEBALL.home.y + 4 - BASEBALL_INFIELD.down, w: BASEBALL_INFIELD.across, h: BASEBALL_INFIELD.down }
+			: { x: -me, y: -ms, w: L + me * 2, h: W + ms * 2 };
+		return (
+			<g className={`pitch pitch--${pitch.sport}`} aria-hidden="true">
+				<g transform={`translate(${layout.x} ${layout.y}) scale(${s}) translate(${-area.x} ${-area.y})`}>
+					<clipPath id={clipId}>
+						<rect x={area.x} y={area.y} width={area.w} height={area.h} rx={8 / s} />
+					</clipPath>
+					<g clipPath={`url(#${clipId})`}>
+						<rect x={area.x} y={area.y} width={area.w} height={area.h} fill={colors.outside} />
+						<g
+							className="pitch__lines"
+							fill="none"
+							stroke={colors.line}
+							strokeOpacity={colors.lineOpacity ?? 0.85}
+							strokeWidth={lw}
+						>
+							{baseballField({ L, W, lw, colors, ink })}
+						</g>
+					</g>
+				</g>
+			</g>
+		);
+	}
 
 	return (
 		<g className={`pitch pitch--${pitch.sport}`} aria-hidden="true">

@@ -14,6 +14,9 @@ export function sportLetters(sport: Sport): string {
 	const first = name[0].toUpperCase();
 	const shared = SPORTS.some((s) => s !== sport && SPORT_INFO[s].name[0].toUpperCase() === first);
 	if (!shared) return first;
+	// Two sports whose first two letters match too (Basketball, Baseball) need picking by hand.
+	const SAME_START: Partial<Record<Sport, string>> = { basketball: "BK", baseball: "BS" };
+	if (SAME_START[sport]) return SAME_START[sport]!;
 	const words = name.split(" ");
 	return (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase();
 }

@@ -10,6 +10,7 @@ import { Modal } from "../ui/Dialog";
 /** Name a sport and field, e.g. "Half basketball court". */
 export function fieldName(pitch: PitchSettings): string {
 	const info = SPORT_INFO[pitch.sport];
+	if (pitch.sport === "baseball") return pitch.variant === "full" ? "Full baseball field" : "Baseball infield";
 	return `${pitch.variant === "full" ? "Full" : "Half"} ${info.name.toLowerCase()} ${info.surface}`;
 }
 

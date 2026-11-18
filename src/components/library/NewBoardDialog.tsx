@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createBoard } from "../../model/board";
-import { FieldVariant, Sport, SPORT_INFO, SPORTS } from "../../model/sports";
+import { FieldVariant, Sport, SPORT_INFO, SPORTS, variantName } from "../../model/sports";
 import { PitchSettings } from "../../model/types";
 import { getPreferences, setPreferences } from "../../state/preferences";
 import BoardPreview from "../board/BoardPreview";
@@ -25,8 +25,7 @@ function useFieldPictures() {
 	}, []);
 }
 
-const fieldName = (sport: Sport, variant: FieldVariant) =>
-	`${variant === "full" ? "Full" : "Half"} ${SPORT_INFO[sport].surface}`;
+const fieldName = (sport: Sport, variant: FieldVariant) => variantName(sport, variant);
 
 /**
  * A new board. With a default sport, the window opens on that sport and both

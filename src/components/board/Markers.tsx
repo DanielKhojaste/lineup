@@ -203,6 +203,17 @@ function BallShape({ sport }: { sport: Board["pitch"]["sport"] }) {
 					<circle r={r * 0.55} fill="none" stroke="#FFFFFF" strokeOpacity={0.18} strokeWidth={1} />
 				</>
 			);
+		case "baseball":
+			// A baseball: white, with its two curved red seams.
+			return (
+				<>
+					<circle r={r * 0.85} fill="#FFFFFF" stroke={ink} strokeWidth={1.6} />
+					<g fill="none" stroke="#C8322A" strokeWidth={1.4} strokeLinecap="round">
+						<path d={`M${-r * 0.45} ${-r * 0.62}C${-r * 0.15} ${-r * 0.2} ${-r * 0.15} ${r * 0.2} ${-r * 0.45} ${r * 0.62}`} />
+						<path d={`M${r * 0.45} ${-r * 0.62}C${r * 0.15} ${-r * 0.2} ${r * 0.15} ${r * 0.2} ${r * 0.45} ${r * 0.62}`} />
+					</g>
+				</>
+			);
 		case "hockey":
 			// A hockey ball is small and plain; drawn a little smaller than other balls.
 			return (
