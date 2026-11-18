@@ -268,7 +268,9 @@ export function themeTokens(
 				? readableOn(secondary)
 				: towardsText(secondary, chipBg),
 		"chip-border": outline ? secondary : "transparent",
-		focus: accent,
+		// Keyboard focus, and the outline of the box being typed in, is always the
+		// secondary colour (readable on the panels), so it's seen in every theme.
+		focus: towardsText(secondary),
 		...extras?.tokens,
 	};
 }

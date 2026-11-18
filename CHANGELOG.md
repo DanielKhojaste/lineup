@@ -18,6 +18,8 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Changed
 
+- **Focus is the secondary colour** in every theme: the keyboard focus outline, and the outline of the box being typed in (text boxes, the search, topic boxes, the speed and team boxes, the custom colour), and a library card whose button has focus. A test checks every focus style
+- The custom colour picker (folders, calendar items, calendar colours) saves once it's closed, not on every move while picking
 - Session preview: Play carries on from the step showing (from step 2, it plays steps 2 to the end), and from the start when it's on the last step
 - Library: in select mode with nothing selected, the button that leaves it is an **X** (Close), not a tick
 - The session summary shows a drill's first five coaching points (and progressions), then "+3 more in Session details"

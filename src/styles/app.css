@@ -175,7 +175,7 @@ h3 {
 
 .topbar__title .field__input:focus {
 	background: var(--sunken);
-	border-color: var(--border-strong);
+	border-color: var(--focus);
 }
 
 .topbar__spacer {
@@ -632,7 +632,7 @@ h3 {
 .field__input:focus,
 .field__input.is-focused {
 	outline: none;
-	border-color: var(--accent);
+	border-color: var(--focus);
 }
 
 .field__input--area {
@@ -876,7 +876,7 @@ h3 {
 .chip-input:focus {
 	outline: none;
 	border-style: solid;
-	border-color: var(--accent);
+	border-color: var(--focus);
 }
 
 .points {
@@ -1639,7 +1639,7 @@ button.save-status--error:hover {
 
 .search:focus-within,
 .search.is-focused {
-	border-color: var(--accent);
+	border-color: var(--focus);
 }
 
 .search input {
@@ -1800,9 +1800,13 @@ button.save-status--error:hover {
 	border: 1px solid var(--border);
 }
 
-.board-card:hover,
-.board-card:focus-within {
+.board-card:hover {
 	border-color: var(--border-strong);
+}
+
+/* A card whose button has keyboard focus is outlined in the focus colour. */
+.board-card:has(:focus-visible) {
+	border-color: var(--focus);
 }
 
 .board-card__open {
@@ -5548,10 +5552,15 @@ div.plan-outline__week {
 	cursor: pointer;
 }
 
-.week-topics__bubble:hover,
-.week-topics__bubble:focus-visible {
+.week-topics__bubble:hover {
 	border-style: solid;
 	border-color: var(--accent);
+	color: var(--text);
+}
+
+.week-topics__bubble:focus-visible {
+	border-style: solid;
+	border-color: var(--focus);
 	color: var(--text);
 }
 
@@ -5820,7 +5829,7 @@ div.plan-outline__week {
 }
 
 .swatch-pick--custom:focus-within {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--focus);
 	outline-offset: 2px;
 }
 
