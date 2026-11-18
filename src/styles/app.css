@@ -617,7 +617,7 @@ h3 {
 	width: 100%;
 	min-width: 0;
 	background: var(--sunken);
-	border: 1px solid var(--border);
+	border: 1px solid var(--field-border, var(--border));
 	border-radius: var(--radius-small);
 	padding: 7px 9px;
 	font-size: 13px;
@@ -866,7 +866,7 @@ h3 {
 .chip-input {
 	flex: 1;
 	min-width: 90px;
-	border: 1px dashed var(--border-strong);
+	border: 1px dashed var(--field-border, var(--border-strong));
 	border-radius: 999px;
 	background: transparent;
 	padding: 3px 10px;
@@ -1633,7 +1633,7 @@ button.save-status--error:hover {
 	margin-left: 8px;
 	border-radius: var(--radius);
 	background: var(--sunken);
-	border: 1px solid var(--border);
+	border: 1px solid var(--field-border, var(--border));
 	color: var(--text-muted);
 }
 
@@ -1960,9 +1960,9 @@ button.save-status--error:hover {
 }
 
 .step-chip.is-active {
-	color: var(--text);
-	border-color: var(--accent);
-	background: var(--accent-soft);
+	color: var(--step-text, var(--text));
+	border-color: var(--step-border, var(--accent));
+	background: var(--step-bg, var(--accent-soft));
 }
 
 .step-chip__progress {
@@ -2221,10 +2221,11 @@ button.save-status--error:hover {
 	color: var(--text);
 }
 
+/* A theme can give the chosen filter its own colors (the 201 and 202 versions). */
 .filter-chip.is-active {
-	background: var(--accent-soft);
-	border-color: var(--accent);
-	color: var(--accent-text);
+	background: var(--filter-bg, var(--accent-soft));
+	border-color: var(--filter-border, var(--accent));
+	color: var(--filter-text, var(--accent-text));
 }
 
 .filter-chip__count {
@@ -2287,7 +2288,7 @@ button.save-status--error:hover {
 }
 
 .session-card__segment--rest {
-	background: var(--border-strong);
+	background: var(--rest-block, var(--border-strong));
 }
 
 .board-card__title .badge {
@@ -2445,7 +2446,7 @@ fieldset.field {
 
 /* Warm-ups, activities, games and scrimmages in the accent color; breaks and cool-downs neutral. */
 .block--rest {
-	border-left-color: var(--border-strong);
+	border-left-color: var(--rest-block, var(--border-strong));
 }
 
 .block.is-selected {
@@ -2455,7 +2456,7 @@ fieldset.field {
 }
 
 .block--rest.is-selected {
-	border-left-color: var(--border-strong);
+	border-left-color: var(--rest-block, var(--border-strong));
 }
 
 .block.is-dragging {
@@ -2632,7 +2633,7 @@ fieldset.field {
 	padding: 2px;
 	border-radius: var(--radius);
 	background: var(--sunken);
-	border: 1px solid var(--border);
+	border: 1px solid var(--field-border, var(--border));
 }
 
 .minutes-field__value {

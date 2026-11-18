@@ -1,0 +1,17 @@
+{
+	"name": "Amber Night 201",
+	"order": 1.3,
+	"mode": "dark",
+	"accent": "#FDB20B",
+	"secondary": "#2C0055",
+	"tokens": {
+		"chip-bg": "rgba(118, 89, 145, 0.35)",
+		"chip-border": "#9E80C8",
+		"chip-text": "#F1EAFB",
+		"field-border": "#4B4959",
+		"filter-bg": "#302E39",
+		"filter-text": "#9884AC",
+		"filter-border": "#51495D",
+		"rest-block": "#645F76"
+	}
+}

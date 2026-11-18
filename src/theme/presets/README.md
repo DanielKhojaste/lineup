@@ -61,6 +61,10 @@ uses this for its sand.
 | `secondary`, `on-secondary`, `secondary-text`, `secondary-soft` | The same for the secondary |
 | `chip-bg`, `chip-text`, `chip-border` | Tags and topics |
 | `focus` | The keyboard focus outline |
+| `field-border` | Text field borders (`border` if left out) |
+| `filter-bg`, `filter-text`, `filter-border` | The chosen filter bubble (the primary's wash if left out) |
+| `step-bg`, `step-text`, `step-border` | The current animation step (the primary's wash if left out) |
+| `rest-block` | Breaks and cool-downs in the session plan and on session cards (`border-strong` if left out) |
 
 To see every component in a theme's colors, open the **Theme preview** (Settings ›
 Appearance › Preview themes).
