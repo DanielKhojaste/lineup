@@ -2,7 +2,9 @@ import { useId, useState } from "react";
 import {
 	changePassword,
 	deleteAccount,
+	redeemPromo,
 	resetPassword,
+	type PromoResult,
 	sendResetCode,
 	signIn,
 	signOut,
@@ -48,12 +50,17 @@ const TITLES: Record<Mode, string> = {
 	reset: "Set a new password",
 };
 
+const longDate = (iso: string) =>
+	new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+
 function subscriptionText(s: Subscription | null | undefined): string {
 	if (s === undefined) return "Checking…";
 	if (!s) return "Not subscribed";
-	const until = s.current_period_end
-		? new Date(s.current_period_end).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })
-		: null;
+	const until = s.current_period_end ? longDate(s.current_period_end) : null;
+	if (s.provider === "promo") {
+		if (until && new Date(s.current_period_end!) < new Date()) return `Free with a promo code until ${until} (ended)`;
+		return until ? `Free with a promo code until ${until}` : "Free with a promo code";
+	}
 	switch (s.status) {
 		case "trialing":
 			return until ? `Free trial until ${until}` : "Free trial";
@@ -249,10 +256,31 @@ export default function AccountSettings() {
 	);
 }
 
+/** What a promo code did, in a sentence. */
+export function promoText(r: PromoResult): string {
+	switch (r.status) {
+		case "ok":
+			if (r.kind === "discount") return `${r.percent_off}% off is saved for your account. It applies when you subscribe.`;
+			return r.until ? `Lineup Cloud is free for you until ${longDate(r.until)}.` : "Lineup Cloud is now free for you.";
+		case "expired":
+			return "That code has expired.";
+		case "used_up":
+			return "That code has been used up.";
+		case "already_used":
+			return "You've already used that code.";
+		case "already_subscribed":
+			return "You already have Lineup Cloud, so the code wasn't used.";
+		case "too_many_tries":
+			return "Too many tries. Wait an hour, then try again.";
+		default:
+			return "That code doesn't work. Check it and try again.";
+	}
+}
+
 /** Signed in: who, the subscription, sign out, change password, delete the account. */
 function SignedIn({ email, subscription }: { email: string; subscription: Subscription | null | undefined }) {
 	const id = useId();
-	const [panel, setPanel] = useState<"none" | "password" | "delete">("none");
+	const [panel, setPanel] = useState<"none" | "password" | "delete" | "promo">("none");
 	const [current, setCurrent] = useState("");
 	const [next, setNext] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -282,6 +310,17 @@ function SignedIn({ email, subscription }: { email: string; subscription: Subscr
 	};
 
 	const submit = () => {
+		if (panel === "promo") {
+			if (current.trim().length < 4) return setError("Enter the code.");
+			void run(async () => {
+				const result = await redeemPromo(current);
+				if (result.status === "ok") {
+					open("none");
+					setNotice(promoText(result));
+				} else setError(promoText(result));
+			});
+			return;
+		}
 		if (!current) return setError(panel === "delete" ? "Enter your password." : "Enter your current password.");
 		if (panel === "password") {
 			const problem = passwordProblem(next);
@@ -335,6 +374,9 @@ function SignedIn({ email, subscription }: { email: string; subscription: Subscr
 						<button type="button" className="link-button" onClick={() => open("password")}>
 							Change password
 						</button>
+						<button type="button" className="link-button" onClick={() => open("promo")}>
+							Promo code
+						</button>
 						<button type="button" className="link-button account__danger" onClick={() => open("delete")}>
 							Delete account…
 						</button>
@@ -343,14 +385,16 @@ function SignedIn({ email, subscription }: { email: string; subscription: Subscr
 			) : (
 				<form
 					className="account__form"
-					aria-label={panel === "password" ? "Change password" : "Delete account"}
+					aria-label={panel === "password" ? "Change password" : panel === "promo" ? "Promo code" : "Delete account"}
 					noValidate
 					onSubmit={(e) => {
 						e.preventDefault();
 						submit();
 					}}
 				>
-					<h4 className="account__title">{panel === "password" ? "Change password" : "Delete your account?"}</h4>
+					<h4 className="account__title">
+						{panel === "password" ? "Change password" : panel === "promo" ? "Promo code" : "Delete your account?"}
+					</h4>
 					{panel === "delete" && (
 						<p className="account__notice">
 							This deletes your Lineup Cloud account and everything of it in the cloud: backups, synced
@@ -359,14 +403,15 @@ function SignedIn({ email, subscription }: { email: string; subscription: Subscr
 					)}
 					<div className="field">
 						<label className="field__label" htmlFor={`${id}-current`}>
-							{panel === "password" ? "Current password" : "Password"}
+							{panel === "password" ? "Current password" : panel === "promo" ? "Code" : "Password"}
 						</label>
 						<input
 							id={`${id}-current`}
-							className="field__input"
-							type="password"
-							autoComplete="current-password"
-							maxLength={MAX_PASSWORD}
+							className={`field__input${panel === "promo" ? " account__promo" : ""}`}
+							type={panel === "promo" ? "text" : "password"}
+							autoComplete={panel === "promo" ? "off" : "current-password"}
+							spellCheck={false}
+							maxLength={panel === "promo" ? 40 : MAX_PASSWORD}
 							value={current}
 							disabled={busy}
 							onChange={(e) => setCurrent(e.target.value)}
@@ -408,9 +453,13 @@ function SignedIn({ email, subscription }: { email: string; subscription: Subscr
 								? busy
 									? "Saving…"
 									: "Change password"
-								: busy
-									? "Deleting…"
-									: "Delete account"}
+								: panel === "promo"
+									? busy
+										? "Checking…"
+										: "Use code"
+									: busy
+										? "Deleting…"
+										: "Delete account"}
 						</button>
 						<button type="button" className="link-button" disabled={busy} onClick={() => open("none")}>
 							Cancel

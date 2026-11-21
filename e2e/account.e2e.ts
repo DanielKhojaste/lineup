@@ -196,3 +196,26 @@ test("account removal: asks for the password, then signs out", async ({ page }) 
 	await expect(account.getByRole("button", { name: "Sign in" })).toBeVisible();
 	expect(calls.some((c) => c.path.includes("delete_my_account"))).toBe(true);
 });
+
+test("promo code: a wrong one says so, a free one turns Lineup Cloud on", async ({ page }) => {
+	let redeemed = false;
+	await page.route("**/rest/v1/rpc/redeem_promo", (route) => {
+		const code = String(route.request().postDataJSON().p_code).trim().toUpperCase();
+		if (code !== "COACHJOHN") return json(route, { status: "invalid" });
+		redeemed = true;
+		return json(route, { status: "ok", kind: "free", percent_off: null, until: null });
+	});
+	const { account } = await signedIn(page);
+	await page.unroute("**/rest/v1/subscriptions**");
+	await page.route("**/rest/v1/subscriptions**", (route) =>
+		json(route, redeemed ? [{ status: "active", current_period_end: null, provider: "promo" }] : []),
+	);
+	await account.getByRole("button", { name: "Promo code" }).click();
+	await account.getByLabel("Code", { exact: true }).fill("nope");
+	await account.getByRole("button", { name: "Use code" }).click();
+	await expect(account.getByRole("alert")).toHaveText("That code doesn't work. Check it and try again.");
+	await account.getByLabel("Code", { exact: true }).fill("coachjohn");
+	await account.getByRole("button", { name: "Use code" }).click();
+	await expect(account.getByRole("status").first()).toHaveText("Lineup Cloud is now free for you.");
+	await expect(account.getByText("Free with a promo code")).toBeVisible();
+});

@@ -1675,6 +1675,11 @@ button.save-status--error:hover {
 	background: color-mix(in srgb, var(--danger) 14%, transparent);
 }
 
+.account__promo {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
 .account__facts {
 	display: grid;
 	grid-template-columns: max-content minmax(0, 1fr);

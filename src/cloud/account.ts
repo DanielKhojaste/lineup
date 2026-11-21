@@ -12,7 +12,13 @@ import { CLOUD } from "./config";
 export interface Subscription {
 	status: "trialing" | "active" | "past_due" | "paused" | "canceled";
 	current_period_end: string | null;
+	/** "promo": from a promo code, not paid. */
+	provider?: string;
 }
+
+export type PromoResult =
+	| { status: "ok"; kind: "free" | "discount"; percent_off: number | null; until: string | null }
+	| { status: "invalid" | "expired" | "used_up" | "already_used" | "already_subscribed" | "too_many_tries" };
 
 export interface AccountState {
 	/** unknown: still checking a saved session. */
@@ -69,7 +75,7 @@ async function apply(session: Session | null) {
 /** Reads the subscription the server has on file (the payment webhooks write it). */
 export async function refreshSubscription(): Promise<void> {
 	const client = await cloudClient();
-	const { data, error } = await client.from("subscriptions").select("status, current_period_end").maybeSingle();
+	const { data, error } = await client.from("subscriptions").select("status, current_period_end, provider").maybeSingle();
 	if (state.status !== "signedIn") return;
 	if (error) return; // Offline or not set up yet: keep what we had.
 	set({ ...state, subscription: (data as Subscription | null) ?? null });
@@ -181,6 +187,16 @@ export async function deleteAccount(password: string): Promise<void> {
 	// The session belongs to an account that no longer exists: forget it here.
 	await client.auth.signOut({ scope: "local" }).catch(() => undefined);
 	set({ status: "signedOut" });
+}
+
+/** Redeems a promo code; a free one turns Lineup Cloud on straight away. */
+export async function redeemPromo(code: string): Promise<PromoResult> {
+	const client = await cloudClient();
+	const { data, error } = await client.rpc("redeem_promo", { p_code: code });
+	if (error) throw error;
+	const result = data as PromoResult;
+	if (result.status === "ok" && result.kind === "free") await refreshSubscription();
+	return result;
 }
 
 /** For tests: forget everything. */
