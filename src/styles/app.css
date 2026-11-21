@@ -1881,9 +1881,15 @@ button.save-status--error:hover {
 	border-color: var(--border-strong);
 }
 
-/* A card whose button has keyboard focus is outlined in the focus color. */
-.board-card:has(:focus-visible) {
+/* Opening a card by keyboard outlines the whole card in the focus color (one
+   ring, not the card's and its button's). The card's other buttons (⋯) show
+   their own ring instead, so it's clear which one has focus. */
+.board-card:has(.board-card__open:focus-visible) {
 	border-color: var(--focus);
+}
+
+.board-card__open:focus-visible {
+	outline: none;
 }
 
 .board-card__open {

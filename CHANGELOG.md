@@ -34,6 +34,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Fixed
 
+- One focus ring at a time: a library card opened by keyboard shows only the card's outline (its button no longer adds a second ring); a card's ⋯ button shows its own. Checked by tabbing through every screen
 - Session summary: more room under the team line; the timeline cuts long block names with "…" (they were clipped mid-letter) and leaves out the name of a block too narrow for it
 - Desktop app: saving the same file twice at once (dragging through a custom folder color, say) failed with "couldn't rename … library.json.tmp … cannot find the file". Saves to one file now wait their turn, and only the newest is written
 - Windows installer and **Apps & features**: the publisher is Daniel Khojaste (it showed "lineup"), with a copyright and a description
