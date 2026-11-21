@@ -18,6 +18,8 @@ export interface SheetPart {
 	top: number;
 	bottom: number;
 	newPage?: boolean;
+	/** The line along its top (px), left off when the part starts a page. */
+	rule?: number;
 }
 
 /** What to export: the summary or the details, and whether to use the ink saver. */
@@ -104,7 +106,8 @@ async function renderSheet(
 		const origin = sheet.getBoundingClientRect().top;
 		const parts = [...sheet.querySelectorAll<HTMLElement>(".sheet__part")].map((el) => {
 			const r = el.getBoundingClientRect();
-			return { top: r.top - origin, bottom: r.bottom - origin, newPage: el.hasAttribute("data-new-page") };
+			const rule = parseFloat(getComputedStyle(el).borderTopWidth) || 0;
+			return { top: r.top - origin, bottom: r.bottom - origin, newPage: el.hasAttribute("data-new-page"), rule };
 		});
 		const text = textRuns(sheet);
 		// The picture copies each box's measured height, but can fit a line's
@@ -162,16 +165,24 @@ export function pageBreaks(
 	while (start < height - 1) {
 		const room = pages.length === 0 ? pageHeight : laterPageHeight;
 		let end = Math.min(height, start + room);
+		// Where the next page starts: just below the line along the top of the
+		// part it starts with, so no page begins with a line across it.
+		let next = end;
 		// A part that starts a page of its own: this page ends where it starts.
 		const own = parts.find((p) => p.newPage && p.top > start + 1 && p.top < end);
-		if (own) end = Math.floor(own.top);
-		else if (end < height) {
+		if (own) {
+			end = Math.floor(own.top);
+			next = Math.ceil(own.top + (own.rule ?? 0));
+		} else if (end < height) {
 			// The last part that starts on this page and doesn't fit: break before it.
 			const cut = parts.find((p) => p.top > start && p.top < end && p.bottom > end);
-			if (cut && cut.top - start > room * 0.25) end = Math.floor(cut.top - 6);
+			if (cut && cut.top - start > room * 0.25) {
+				end = Math.floor(cut.top - 6);
+				next = Math.ceil(cut.top + (cut.rule ?? 0));
+			}
 		}
 		pages.push({ start, end });
-		start = end;
+		start = next;
 	}
 	return pages;
 }
