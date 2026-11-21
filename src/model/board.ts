@@ -15,6 +15,7 @@ import {
 	ShirtNumber,
 	TeamId,
 } from "./types";
+import { colorDifference, isHexColor } from "../theme/color";
 
 export function newId(): string {
 	return crypto.randomUUID();
@@ -220,3 +221,27 @@ export function parseShirtNumber(text: string): ShirtNumber | undefined {
 	if (/^00+$/.test(digits)) return "00";
 	return Number(digits);
 }
+
+/** Below this, two kits are easy to mix up on a board (ΔE). */
+export const ALIKE_KITS = 20;
+
+/**
+ * Teams on the board whose kits look alike, e.g. [["home", "away"]]. Only
+ * teams that have players count.
+ */
+export function lookalikeTeams(board: Board): [TeamId, TeamId][] {
+	const used = TEAMS_ORDER.filter((t) => board.nodes.some((n) => n.kind === "player" && n.team === t));
+	const pairs: [TeamId, TeamId][] = [];
+	for (let i = 0; i < used.length; i++) {
+		for (let j = i + 1; j < used.length; j++) {
+			const a = board.teams[used[i]];
+			const b = board.teams[used[j]];
+			if (isHexColor(a.color) && isHexColor(b.color) && colorDifference(a.color, b.color) < ALIKE_KITS) {
+				pairs.push([used[i], used[j]]);
+			}
+		}
+	}
+	return pairs;
+}
+
+const TEAMS_ORDER: TeamId[] = ["home", "away", "neutral"];

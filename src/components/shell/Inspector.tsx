@@ -4,6 +4,7 @@ import {
 	MARKER_SCALES,
 	parseShirtNumber,
 	playerKit,
+	lookalikeTeams,
 	ROTATE_STEP,
 } from "../../model/board";
 import {
@@ -500,6 +501,11 @@ function BoardSettings() {
 							}
 						/>
 					</div>
+				))}
+				{lookalikeTeams(state.board).map(([a, b]) => (
+					<p key={`${a}-${b}`} className="team-warning" role="status">
+						{teams[a].name || a} and {teams[b].name || b} look alike on the board. Try another kit color.
+					</p>
 				))}
 			</Section>
 			<Section title="Display">

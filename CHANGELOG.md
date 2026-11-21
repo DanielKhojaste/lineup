@@ -10,6 +10,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- A warning under Teams when two teams on the board have kits that look alike ("Home and Riverside look alike on the board. Try another kit color."); only teams with players count
 - Sync sends up to 50 changes per request, so the first sync of a big library is quick (it falls back to one at a time on a database without the new `push_items`)
 - A user guide (`docs/user-guide.md`, linked from the README): the library, boards, animation, sessions, plans, the calendar, exports, settings, Lineup Cloud, updates, where files are, and the main shortcuts
 - **Sync with Lineup Cloud** (with a subscription): boards, sessions, plans, calendar items and the library (folders, topics, teams) go to the cloud and to your other computers. Everything is saved here first and works offline; a sync runs after signing in, a few seconds after a change, every few minutes and when you come back to the window, or with **Sync now** (Settings › Account shows when it last synced). If the same board, session or plan was changed on two computers, the change sent first wins and the other is kept next to it as "… (conflict copy)": nothing is lost. Items from the cloud are checked like files before they're saved. Signing out stops syncing; the files on this computer stay

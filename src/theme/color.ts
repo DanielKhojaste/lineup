@@ -56,3 +56,24 @@ export function mix(a: string, b: string, amount: number): string {
 		.join("")
 		.toUpperCase()}`;
 }
+
+/** sRGB hex → CIE Lab (D65), for telling how different two colors look. */
+function lab(hex: string): [number, number, number] {
+	const lin = channels(hex).map((c) => {
+		const v = c / 255;
+		return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+	});
+	const [r, g, b] = lin;
+	const x = (r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047;
+	const y = r * 0.2126 + g * 0.7152 + b * 0.0722;
+	const z = (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883;
+	const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+	return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
+
+/** How different two colors look (CIE76 ΔE): under about 20, easy to mix up on a board. */
+export function colorDifference(a: string, b: string): number {
+	const [l1, a1, b1] = lab(a);
+	const [l2, a2, b2] = lab(b);
+	return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+}
