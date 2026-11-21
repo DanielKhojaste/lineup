@@ -19,7 +19,7 @@ const BY_CODE: Record<string, string> = {
 	email_exists: "There's already an account with that email. Sign in instead.",
 	weak_password: `That password is too easy to guess. Use at least ${MIN_PASSWORD} characters.`,
 	same_password: "That's your current password. Pick a new one.",
-	email_not_confirmed: "Confirm your email first: there's a link in your inbox.",
+	email_not_confirmed: "Confirm your email first with the code we sent you.",
 	email_address_invalid: "That email address doesn't look right.",
 	validation_failed: "Check the email address and password.",
 	otp_expired: "That code is wrong or has expired. Send a new one.",

@@ -138,6 +138,20 @@ export async function signOut(): Promise<void> {
 	set({ status: "signedOut" });
 }
 
+/** Confirms a new account with the code from its email (and signs in). */
+export async function confirmSignup(email: string, code: string): Promise<void> {
+	const client = await cloudClient();
+	const { error } = await client.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "signup" });
+	if (error) throw error;
+}
+
+/** Sends a new account's confirmation code again. */
+export async function resendSignupCode(email: string): Promise<void> {
+	const client = await cloudClient();
+	const { error } = await client.auth.resend({ type: "signup", email: email.trim() });
+	if (error) throw error;
+}
+
 /** Emails a code for setting a new password (the email template carries {{ .Token }}). */
 export async function sendResetCode(email: string): Promise<void> {
 	const client = await cloudClient();

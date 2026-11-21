@@ -10,6 +10,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- Account: with "Confirm email" on, a new account is confirmed with a code from the email (typed in Settings › Account, with **Send a new code**); signing in before confirming sends a fresh code and asks for it
 - **Promo codes** (Settings › Account › Promo code): a free code turns Lineup Cloud on straight away (for some months or for good), a discount code is saved for when you subscribe; plain messages for wrong, expired, used-up and already-used codes. The account shows "Free with a promo code" and until when
 - **American football** (120 yd field: end zones, a line every 5 yards, hash marks, goalposts, a football with laces) and **Rugby** (union and sevens: in-goal areas, try lines, 22 m, 10 m, 5 m and 15 m lines, the H posts, a rugby ball), each full or half, with their own topics
 - **Export a play as a GIF or an MP4 video** (a play's Export menu): size (small, medium, large), speed (0.5×, 1×, 2×) and, for GIFs, play on a loop. It holds a moment on the start and the end. MP4 is offered where the computer can make one (Windows and macOS); GIFs work everywhere. The `.lineup` file stays the editable one

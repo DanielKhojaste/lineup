@@ -1,8 +1,10 @@
 import { useId, useState } from "react";
 import {
 	changePassword,
+	confirmSignup,
 	deleteAccount,
 	redeemPromo,
+	resendSignupCode,
 	resetPassword,
 	type PromoResult,
 	sendResetCode,
@@ -41,11 +43,12 @@ function syncText(sync: SyncStatus): string {
 	}
 }
 
-type Mode = "signIn" | "signUp" | "forgot" | "reset";
+type Mode = "signIn" | "signUp" | "confirm" | "forgot" | "reset";
 
 const TITLES: Record<Mode, string> = {
 	signIn: "Sign in",
 	signUp: "Create an account",
+	confirm: "Confirm your email",
 	forgot: "Forgot your password?",
 	reset: "Set a new password",
 };
@@ -120,14 +123,24 @@ export default function AccountSettings() {
 		}
 		if (mode === "signIn") {
 			if (!password) return setError("Enter your password.");
-			void run(() => signIn(email, password));
+			void run(async () => {
+				try {
+					await signIn(email, password);
+				} catch (e) {
+					if ((e as { code?: string }).code !== "email_not_confirmed") throw e;
+					// Signed up but never confirmed: send a code and ask for it here.
+					await resendSignupCode(email).catch(() => undefined);
+					go("confirm");
+					setNotice(`Your email isn't confirmed yet. We sent a new code to ${email.trim()}.`);
+				}
+			});
 		} else if (mode === "signUp") {
 			if (newPasswordProblem) return setError(newPasswordProblem);
 			void run(async () => {
 				const { needsConfirmation } = await signUp(email, password);
 				if (needsConfirmation) {
-					go("signIn");
-					setNotice(`Check ${email.trim()} for a link to confirm your account, then sign in here.`);
+					go("confirm");
+					setNotice(`We sent a code to ${email.trim()}. Type it here to finish.`);
 				}
 			});
 		} else if (mode === "forgot") {
@@ -136,6 +149,9 @@ export default function AccountSettings() {
 				go("reset");
 				setNotice(`If there's an account for ${email.trim()}, a code is on its way.`);
 			});
+		} else if (mode === "confirm") {
+			if (!/^\d{6,10}$/.test(code.trim())) return setError("Enter the code from the email.");
+			void run(() => confirmSignup(email, code));
 		} else {
 			if (!/^\d{6,10}$/.test(code.trim())) return setError("Enter the code from the email.");
 			if (newPasswordProblem) return setError(newPasswordProblem);
@@ -146,6 +162,7 @@ export default function AccountSettings() {
 	const label = {
 		signIn: busy ? "Signing in…" : "Sign in",
 		signUp: busy ? "Creating…" : "Create account",
+		confirm: busy ? "Checking…" : "Confirm",
 		forgot: busy ? "Sending…" : "Send code",
 		reset: busy ? "Saving…" : "Set new password",
 	}[mode];
@@ -180,11 +197,11 @@ export default function AccountSettings() {
 						autoComplete="email"
 						maxLength={MAX_EMAIL}
 						value={email}
-						disabled={mode === "reset" || busy}
+						disabled={mode === "reset" || mode === "confirm" || busy}
 						onChange={(e) => setEmail(e.target.value)}
 					/>
 				</label>
-				{mode === "reset" && (
+				{(mode === "reset" || mode === "confirm") && (
 					<label className="field">
 						<span className="field__label">Code from the email</span>
 						<input
@@ -198,7 +215,7 @@ export default function AccountSettings() {
 						/>
 					</label>
 				)}
-				{mode !== "forgot" && (
+				{mode !== "forgot" && mode !== "confirm" && (
 					<div className="field">
 						<label className="field__label" htmlFor={`${id}-password`}>
 							{mode === "reset" ? "New password" : "Password"}
@@ -242,6 +259,21 @@ export default function AccountSettings() {
 					)}
 					{mode === "reset" && (
 						<button type="button" className="link-button" disabled={busy} onClick={() => go("forgot")}>
+							Send a new code
+						</button>
+					)}
+					{mode === "confirm" && (
+						<button
+							type="button"
+							className="link-button"
+							disabled={busy}
+							onClick={() =>
+								void run(async () => {
+									await resendSignupCode(email);
+									setNotice(`A new code is on its way to ${email.trim()}.`);
+								})
+							}
+						>
 							Send a new code
 						</button>
 					)}

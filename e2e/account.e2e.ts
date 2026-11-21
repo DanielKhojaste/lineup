@@ -38,6 +38,8 @@ async function fakeCloud(page: Page, opts: { subscription?: object | null } = {}
 			return json(route, { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" }, 400);
 		}
 		if (url.pathname.endsWith("/signup")) {
+			// With "Confirm email" on: the account is made, but not signed in yet.
+			if (body?.email === "confirm@club.ca") return json(route, { ...USER, email: "confirm@club.ca", identities: [{}] });
 			if (body?.email === "taken@club.ca")
 				return json(route, { code: 422, error_code: "user_already_exists", msg: "User already registered" }, 422);
 			return json(route, session());
@@ -218,4 +220,27 @@ test("promo code: a wrong one says so, a free one turns Lineup Cloud on", async 
 	await account.getByRole("button", { name: "Use code" }).click();
 	await expect(account.getByRole("status").first()).toHaveText("Lineup Cloud is now free for you.");
 	await expect(account.getByText("Free with a promo code")).toBeVisible();
+});
+
+test("confirming a new account with the emailed code", async ({ page }) => {
+	const calls = await fakeCloud(page);
+	const account = await openAccount(page);
+	await account.getByRole("button", { name: "Create an account" }).click();
+	await account.getByLabel("Email").fill("confirm@club.ca");
+	await account.getByLabel("Password").fill("a-good-password");
+	await account.getByRole("button", { name: "Create account" }).click();
+	await expect(account.getByRole("status")).toHaveText(/We sent a code to confirm@club.ca/);
+
+	await account.getByLabel("Code from the email").fill("99999999");
+	await account.getByRole("button", { name: "Confirm", exact: true }).click();
+	await expect(account.getByRole("alert")).toHaveText(/wrong or has expired/);
+
+	await account.getByRole("button", { name: "Send a new code" }).click();
+	await expect(account.getByRole("status")).toHaveText(/A new code is on its way/);
+	expect(calls.some((c) => c.path.includes("/resend"))).toBe(true);
+
+	await account.getByLabel("Code from the email").fill("12345678");
+	await account.getByRole("button", { name: "Confirm", exact: true }).click();
+	await expect(account.getByText("Signed in as")).toBeVisible();
+	expect(calls.find((c) => c.path.includes("/verify") && c.body?.token === "12345678")?.body?.type).toBe("signup");
 });
