@@ -1,7 +1,6 @@
 import { Plan, planSessionIds } from "../../model/plan";
 import { SPORT_INFO } from "../../model/sports";
 import { relativeTime } from "../../utils/time";
-import { truncate } from "../../utils/text";
 import { ContextMenuEntry, useContextMenu } from "../ui/ContextMenu";
 import CardMenuButton from "./CardMenuButton";
 
@@ -35,7 +34,6 @@ export default function PlanCard({
 				type="button"
 				className="board-card__open"
 				onClick={onOpen}
-				aria-label={`Open ${truncate(plan.meta.title, 60)}`}
 				title={plan.meta.title}
 			>
 				<span className="plan-card__topics" aria-hidden="true">

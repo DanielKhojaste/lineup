@@ -281,7 +281,7 @@ export default function SessionHeaderForm() {
 					<button
 						type="button"
 						className="sport-chip"
-						aria-labelledby="session-sport-label"
+						aria-labelledby="session-sport-label session-sport-name"
 						title="Change the session's sport"
 						onClick={() => setPickingSport(true)}
 					>
@@ -290,7 +290,7 @@ export default function SessionHeaderForm() {
 							style={{ background: SURFACES[header.sport].floor }}
 							aria-hidden="true"
 						/>
-						{SPORT_INFO[header.sport].name}
+						<span id="session-sport-name">{SPORT_INFO[header.sport].name}</span>
 						<Icon name="chevronDown" size={14} />
 					</button>
 					{otherSport > 0 && (

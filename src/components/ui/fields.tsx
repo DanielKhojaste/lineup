@@ -240,7 +240,7 @@ export function Section({
 	return (
 		<section className="panel-section">
 			<div className="panel-section__head">
-				<h3 className="panel-section__title">{title}</h3>
+				<h2 className="panel-section__title">{title}</h2>
 				{aside}
 			</div>
 			{children}

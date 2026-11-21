@@ -937,6 +937,7 @@ function PlanLayout() {
 	return (
 		<div className="session-editor plan-editor plan-editor--outline">
 			<header className="topbar">
+				<h1 className="visually-hidden">{plan.meta.title || "Untitled plan"}</h1>
 				<button
 					type="button"
 					className="back-button"

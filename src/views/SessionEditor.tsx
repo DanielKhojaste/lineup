@@ -121,6 +121,7 @@ function SessionLayout() {
 	return (
 		<div className="session-editor">
 			<header className="topbar">
+				<h1 className="visually-hidden">{sessionTitle(session)}</h1>
 				<button
 					type="button"
 					className="back-button"

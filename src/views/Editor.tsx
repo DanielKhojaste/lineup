@@ -48,7 +48,8 @@ function EditorLayout() {
 				}
 				onOpenSettings={() => setSettingsOpen(true)}
 			/>
-			<div className="editor__body">
+			<h1 className="visually-hidden">{state.board.meta.title}</h1>
+			<div className="editor__body" role="main">
 				<ToolRail />
 				<Board />
 				<SidePanel />

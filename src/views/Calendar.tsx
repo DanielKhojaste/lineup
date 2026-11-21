@@ -517,9 +517,9 @@ export default function Calendar() {
 							))}
 						</div>
 					</div>
-					<div className={`calendar__grid calendar__grid--${mode}`} role="grid" aria-label={title}>
+					<div className={`calendar__grid calendar__grid--${mode}`} role="group" aria-label={title}>
 						{WEEKDAYS.map((d) => (
-							<div key={d} className="calendar__weekday" role="columnheader">
+							<div key={d} className="calendar__weekday">
 								{d}
 							</div>
 						))}
@@ -533,7 +533,6 @@ export default function Calendar() {
 							return (
 								<div
 									key={iso}
-									role="gridcell"
 									data-date={iso}
 									className={`calendar__day${outside ? " is-outside" : ""}${iso === today ? " is-today" : ""}${dropDate === iso ? " is-drop" : ""}`}
 									onClick={(e) => {

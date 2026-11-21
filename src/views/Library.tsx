@@ -157,11 +157,10 @@ function BoardCard({
 				className="board-card__open"
 				onClick={(e) => (selection.handles(e) ? selection.toggle() : onOpen())}
 				aria-pressed={selection.selecting ? selection.selected : undefined}
-				aria-label={`${selection.selecting ? "Select" : "Open"} ${truncate(board.meta.title, 60)}`}
 				title={board.meta.title}
 			>
 				{selection.selecting && <CardCheck checked={selection.selected} />}
-				<BoardPreview board={board} className="board-card__preview" />
+				<BoardPreview board={board} className="board-card__preview" decorative />
 				<span className="board-card__title">{board.meta.title}</span>
 				<span className="board-card__meta">{details.join(" · ")}</span>
 			</button>

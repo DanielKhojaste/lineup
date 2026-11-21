@@ -60,7 +60,6 @@ export default function SessionCard({
 				className="board-card__open"
 				onClick={(e) => (selection?.handles(e) ? selection.toggle() : onOpen())}
 				aria-pressed={selection?.selecting ? selection.selected : undefined}
-				aria-label={`${selection?.selecting ? "Select" : "Open"} session ${sessionTitle(session)}`}
 			>
 				{selection?.selecting && <CardCheck checked={selection.selected} />}
 				<div className="session-card__preview">
@@ -72,7 +71,7 @@ export default function SessionCard({
 						// Up to four drills in a 2 × 2 grid.
 						[0, 1, 2, 3].map((i) =>
 							boards[i] ? (
-								<BoardPreview key={boards[i].id} board={boards[i]} />
+								<BoardPreview key={boards[i].id} board={boards[i]} decorative />
 							) : (
 								<span key={i} className="session-card__blank" />
 							),

@@ -8,6 +8,8 @@ import Pitch from "./Pitch";
 interface BoardPreviewProps {
 	board: Board;
 	className?: string;
+	/** Inside something that's already named (a library card): hidden from screen readers. */
+	decorative?: boolean;
 	/** Rendered size for exports; previews scale to their container. */
 	width?: number;
 	height?: number;
@@ -28,6 +30,7 @@ const inked = (d: Drawing): Drawing =>
 function BoardPreview({
 	board,
 	className,
+	decorative,
 	width,
 	height,
 	children,
@@ -45,8 +48,9 @@ function BoardPreview({
 			viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
 			width={width}
 			height={height}
-			role="img"
-			aria-label={`Preview of ${board.meta.title}`}
+			role={decorative ? undefined : "img"}
+			aria-hidden={decorative || undefined}
+			aria-label={decorative ? undefined : `Preview of ${board.meta.title}`}
 		>
 			{children}
 			<Pitch pitch={board.pitch} ink={ink} />

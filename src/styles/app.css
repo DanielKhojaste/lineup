@@ -4856,6 +4856,11 @@ input.plan-topic__title {
 	background: var(--accent-soft);
 }
 
+/* Its second line stays readable on the highlight (contrast 4.5:1 or more). */
+.session-preview__item.is-active .muted {
+	color: color-mix(in srgb, var(--text-muted) 55%, var(--text));
+}
+
 .session-preview__thumb {
 	width: 96px;
 	aspect-ratio: 3 / 2;
@@ -4939,6 +4944,7 @@ input.plan-topic__title {
 	border-top: 1px solid var(--border);
 }
 
+.session-preview__details h2,
 .session-preview__details h3 {
 	margin: 4px 0 0;
 	font-size: 13px;
@@ -6066,7 +6072,8 @@ div.plan-outline__week {
 	flex-wrap: wrap;
 	align-items: center;
 	column-gap: 3px;
-	color: color-mix(in srgb, var(--entry-kind) 65%, var(--text));
+	/* Mixed with the text color so it stays readable (4.5:1) in light themes too. */
+	color: color-mix(in srgb, var(--entry-kind) 50%, var(--text));
 	font-size: 9.5px;
 	font-weight: 700;
 	letter-spacing: 0.06em;
@@ -6485,7 +6492,7 @@ div.plan-outline__week {
 }
 
 .agenda-next__kind {
-	color: var(--next-kind);
+	color: color-mix(in srgb, var(--next-kind) 55%, var(--text));
 	font-size: 10.5px;
 	font-weight: 700;
 	letter-spacing: 0.06em;

@@ -297,6 +297,7 @@ export default function SessionPreview() {
 	return (
 		<div className="session-preview">
 			<header className="topbar">
+				<h1 className="visually-hidden">{sessionTitle(session)}</h1>
 				<button type="button" className="back-button" onClick={goBack}>
 					<Icon name="chevronLeft" size={16} />
 					{back === "/" ? "Library" : back === "/calendar" ? "Calendar" : back?.startsWith("/plan/") ? "Plan" : "Session"}
@@ -459,7 +460,7 @@ export default function SessionPreview() {
 								{board.notes.description && <p>{board.notes.description}</p>}
 								{board.notes.coachingPoints.length > 0 && (
 									<>
-										<h3>Coaching points</h3>
+										<h2>Coaching points</h2>
 										<ul>
 											{board.notes.coachingPoints.map((point, i) => (
 												<li key={i}>{point}</li>

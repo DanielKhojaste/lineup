@@ -133,12 +133,12 @@ function TeamGroup({ team, players }: { team: TeamId; players: PlayerNode[] }) {
 									selected.has(p.id) ? " is-selected" : ""
 								}`}
 								aria-pressed={selected.has(p.id)}
-								aria-label={describeNode(p, state.board)}
 								onClick={(e) =>
 									dispatch({ type: "select", ids: [p.id], mode: selectMode(e) })
 								}
 								onContextMenu={(e) => menus.openItemMenu(e, p.id, openMenu)}
 							>
+								<span className="visually-hidden">{style.name} </span>
 								<span
 									className="kit-dot kit-dot--small"
 									style={{
