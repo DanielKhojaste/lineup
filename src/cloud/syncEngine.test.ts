@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	BATCH,
 	createSyncEngine,
 	INDEX_ID,
 	ItemKind,
@@ -220,5 +221,26 @@ describe("sync", () => {
 		a.save("board", "b1", { title: "Rondo" });
 		const [x, y] = await Promise.all([a.engine.sync(), a.engine.sync()]);
 		expect(x).toBe(y);
+	});
+
+	it("sends a big library in a few requests, with the same rules", async () => {
+		const { server, rows } = fakeServer();
+		let requests = 0;
+		const batched: SyncServer = {
+			...server,
+			async pushMany(items) {
+				requests++;
+				const out: PushResult[] = [];
+				for (const i of items) out.push(await server.push(i.id, i.kind, i.data, i.deleted, i.baseVersion));
+				return out;
+			},
+		};
+		const a = computer(batched);
+		for (let i = 0; i < 120; i++) a.items.set(`b${i}`, { kind: "board", data: { title: `Board ${i}` } });
+		a.engine.startFor("u");
+		const r = await a.engine.sync();
+		expect(r.sent).toBe(120);
+		expect(requests).toBe(Math.ceil(120 / BATCH));
+		expect(rows.size).toBe(120);
 	});
 });

@@ -39,6 +39,12 @@ async function cloud(page: Page, opts: { subscribed: boolean; remote?: object[] 
 		pushed.push({ id: body.p_id, kind: body.p_kind });
 		return json(route, { status: "ok", version: 1 });
 	});
+	await page.route("**/rest/v1/rpc/push_items", (route) => {
+		const body = route.request().postDataJSON();
+		if (!opts.subscribed) return json(route, body.p_items.map(() => ({ status: "no_subscription" })));
+		for (const i of body.p_items) pushed.push({ id: i.id, kind: i.kind });
+		return json(route, body.p_items.map(() => ({ status: "ok", version: 1 })));
+	});
 	await page.route("**/rest/v1/rpc/pull_changes", (route) => {
 		pulls++;
 		const items = pulls === 1 ? (opts.remote ?? []) : [];

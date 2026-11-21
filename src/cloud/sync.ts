@@ -60,7 +60,9 @@ const storage: KeyValue = {
 	},
 };
 
-/** Lineup Cloud's push_item and pull_changes. */
+let noBatch = false;
+
+/** Lineup Cloud's push_item, push_items and pull_changes. */
 const supabaseServer: SyncServer = {
 	async push(id, kind, data, deleted, baseVersion) {
 		const client = await cloudClient();
@@ -73,6 +75,21 @@ const supabaseServer: SyncServer = {
 		});
 		if (error) throw error;
 		return result as PushResult;
+	},
+	async pushMany(items) {
+		const client = await cloudClient();
+		if (!noBatch) {
+			const { data, error } = await client.rpc("push_items", {
+				p_items: items.map((i) => ({ id: i.id, kind: i.kind, data: i.data, deleted: i.deleted, base_version: i.baseVersion })),
+			});
+			if (!error) return data as PushResult[];
+			// A database without push_items yet (its migration not run): one at a time.
+			if ((error as { code?: string }).code !== "PGRST202") throw error;
+			noBatch = true;
+		}
+		const results: PushResult[] = [];
+		for (const i of items) results.push(await supabaseServer.push(i.id, i.kind, i.data, i.deleted, i.baseVersion));
+		return results;
 	},
 	async pull(since) {
 		const client = await cloudClient();

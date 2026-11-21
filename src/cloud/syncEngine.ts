@@ -32,8 +32,18 @@ export type PushResult =
 	| { status: "conflict"; item: ServerItem }
 	| { status: "no_subscription" };
 
+export interface PushRequest {
+	id: string;
+	kind: ItemKind;
+	data: unknown;
+	deleted: boolean;
+	baseVersion: number | null;
+}
+
 export interface SyncServer {
 	push(id: string, kind: ItemKind, data: unknown, deleted: boolean, baseVersion: number | null): Promise<PushResult>;
+	/** Several at once, results in the same order (optional: one at a time otherwise). */
+	pushMany?(items: PushRequest[]): Promise<PushResult[]>;
 	pull(since: string | null): Promise<{ items: ServerItem[]; cursor: string }>;
 }
 
@@ -72,6 +82,9 @@ const KEYS = {
 };
 
 const LAST_WRITE_WINS: ItemKind[] = ["calendar_item", "library_index"];
+
+/** Changes sent per request. */
+export const BATCH = 50;
 
 /** JSON with keys in order, to tell whether two items are really different. */
 export function stableJson(value: unknown): string {
@@ -131,56 +144,73 @@ export function createSyncEngine(server: SyncServer, local: LocalLibrary, kv: Ke
 		for (const key of Object.values(KEYS)) kv.remove(key);
 	}
 
-	async function sendOne(entry: OutboxEntry): Promise<"sent" | "copied" | "no_subscription"> {
+	/** What to send for an outbox entry: the item as it is now (gone counts as deleted). */
+	function prepare(entry: OutboxEntry): PushRequest {
 		const data = entry.deleted ? null : local.get(entry.kind, entry.id);
 		const deleted = entry.deleted || data === undefined;
-		const base = versions[entry.id] ?? null;
-		const result = await server.push(entry.id, entry.kind, deleted ? null : data, deleted, base);
+		return { id: entry.id, kind: entry.kind, data: deleted ? null : data, deleted, baseVersion: versions[entry.id] ?? null };
+	}
+
+	async function resolve(sent: PushRequest, result: PushResult): Promise<"sent" | "copied" | "no_subscription"> {
 		if (result.status === "no_subscription") return "no_subscription";
 		if (result.status === "ok") {
-			versions[entry.id] = result.version;
+			versions[sent.id] = result.version;
 			return "sent";
 		}
 		// Changed elsewhere since this computer last saw it.
+		const { data, deleted, kind, id } = sent;
 		const theirs = result.item;
 		const same = !theirs.deleted && !deleted && stableJson(theirs.data) === stableJson(data);
 		if (same || (theirs.deleted && deleted)) {
-			versions[entry.id] = theirs.version;
+			versions[id] = theirs.version;
 			return "sent";
 		}
-		if (LAST_WRITE_WINS.includes(entry.kind) || theirs.deleted) {
+		if (LAST_WRITE_WINS.includes(kind) || theirs.deleted) {
 			// This computer's change wins (or brings back what was deleted elsewhere).
-			const again = await server.push(entry.id, entry.kind, deleted ? null : data, deleted, theirs.version);
-			if (again.status === "ok") versions[entry.id] = again.version;
+			const again = await server.push(id, kind, data, deleted, theirs.version);
+			if (again.status === "ok") versions[id] = again.version;
 			if (again.status === "no_subscription") return "no_subscription";
 			return "sent";
 		}
 		// A board, session or plan: theirs wins here; an edit made here is kept as a copy.
-		await local.apply(entry.kind, entry.id, theirs.data);
-		versions[entry.id] = theirs.version;
+		await local.apply(kind, id, theirs.data);
+		versions[id] = theirs.version;
 		if (deleted) return "sent";
-		const copy = await local.keepCopy(entry.kind, data);
+		const copy = await local.keepCopy(kind, data);
 		if (copy) {
-			const sent = await server.push(copy.id, entry.kind, local.get(entry.kind, copy.id), false, null);
-			if (sent.status === "ok") versions[copy.id] = sent.version;
+			const pushed = await server.push(copy.id, kind, local.get(kind, copy.id), false, null);
+			if (pushed.status === "ok") versions[copy.id] = pushed.version;
 		}
 		return "copied";
+	}
+
+	async function pushAll(requests: PushRequest[]): Promise<PushResult[]> {
+		if (server.pushMany) return server.pushMany(requests);
+		const results: PushResult[] = [];
+		for (const r of requests) results.push(await server.push(r.id, r.kind, r.data, r.deleted, r.baseVersion));
+		return results;
 	}
 
 	async function run(): Promise<SyncResult> {
 		let sent = 0;
 		let copies = 0;
-		// 1. Send this computer's changes, oldest first.
+		// 1. Send this computer's changes, oldest first, up to BATCH at a time.
 		while (outbox.length > 0) {
-			const entry = outbox[0];
-			const outcome = await sendOne(entry);
-			if (outcome === "no_subscription") {
-				saveVersions();
-				return { status: "no_subscription", sent, received: 0, copies };
+			const batch = outbox.slice(0, BATCH);
+			const requests = batch.map(prepare);
+			const results = await pushAll(requests);
+			for (let i = 0; i < batch.length; i++) {
+				const outcome = await resolve(requests[i], results[i]);
+				if (outcome === "no_subscription") {
+					saveOutbox();
+					saveVersions();
+					return { status: "no_subscription", sent, received: 0, copies };
+				}
+				if (outcome === "copied") copies++;
+				sent++;
+				// Changed again while sending: the newer change stays to be sent.
+				outbox = outbox.filter((e) => e !== batch[i]);
 			}
-			if (outcome === "copied") copies++;
-			sent++;
-			outbox = outbox.filter((e) => e !== entry);
 			saveOutbox();
 			saveVersions();
 		}
