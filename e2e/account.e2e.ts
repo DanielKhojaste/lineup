@@ -52,6 +52,10 @@ async function fakeCloud(page: Page, opts: { subscription?: object | null } = {}
 		return json(route, {});
 	});
 	await page.route("**/rest/v1/subscriptions**", (route) => json(route, opts.subscription ? [opts.subscription] : []));
+	await page.route("**/rest/v1/rpc/delete_my_account", (route) => {
+		calls.push({ path: "/rpc/delete_my_account", body: null });
+		return route.fulfill({ status: 204 });
+	});
 	return calls;
 }
 
@@ -152,4 +156,43 @@ test("nothing is sent to the cloud for people who never sign in", async ({ page 
 	await page.getByRole("button", { name: "Settings and themes" }).click();
 	await page.waitForTimeout(1000);
 	expect(requests.filter((u) => u.includes("supabase.co"))).toEqual([]);
+});
+
+async function signedIn(page: Page) {
+	const calls = await fakeCloud(page);
+	const account = await openAccount(page);
+	await account.getByLabel("Email").fill("coach@club.ca");
+	await account.getByLabel("Password").fill("right-password");
+	await account.getByRole("button", { name: "Sign in" }).click();
+	await expect(account.getByText("coach@club.ca")).toBeVisible();
+	return { account, calls };
+}
+
+test("change password: checks the current one first", async ({ page }) => {
+	const { account, calls } = await signedIn(page);
+	await account.getByRole("button", { name: "Change password" }).click();
+	await account.getByLabel("Current password").fill("wrong-password");
+	await account.getByLabel("New password", { exact: true }).fill("a-new-password");
+	await account.getByRole("button", { name: "Change password" }).click();
+	await expect(account.getByRole("alert")).toHaveText("That isn't your current password.");
+
+	await account.getByLabel("Current password").fill("right-password");
+	await account.getByRole("button", { name: "Change password" }).click();
+	await expect(account.getByRole("status")).toHaveText("Password changed.");
+	expect(calls.find((c) => c.path.endsWith("/user") && c.body)?.body?.password).toBe("a-new-password");
+});
+
+test("account removal: asks for the password, then signs out", async ({ page }) => {
+	const { account, calls } = await signedIn(page);
+	const opener = account.getByRole("button", { name: "Delete account…" });
+	await opener.click();
+	await expect(account.getByText(/can't be undone/)).toBeVisible();
+	await account.getByRole("button", { name: "Cancel" }).click();
+	expect(calls.some((c) => c.path.includes("delete_my_account"))).toBe(false);
+
+	await opener.click();
+	await account.getByLabel("Password").fill("right-password");
+	await account.getByRole("button", { name: "Delete account", exact: true }).click();
+	await expect(account.getByRole("button", { name: "Sign in" })).toBeVisible();
+	expect(calls.some((c) => c.path.includes("delete_my_account"))).toBe(true);
 });

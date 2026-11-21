@@ -1,5 +1,7 @@
 import { useId, useState } from "react";
 import {
+	changePassword,
+	deleteAccount,
 	resetPassword,
 	sendResetCode,
 	signIn,
@@ -73,31 +75,7 @@ export default function AccountSettings() {
 		}
 	};
 
-	if (account.status === "signedIn") {
-		return (
-			<section className="dialog__section account" aria-labelledby="account-title">
-				<h3 id="account-title">Account</h3>
-				<dl className="account__facts">
-					<dt>Signed in as</dt>
-					<dd className="account__email" title={account.email}>
-						{account.email}
-					</dd>
-					<dt>Lineup Cloud</dt>
-					<dd>{subscriptionText(account.subscription)}</dd>
-				</dl>
-				{error && (
-					<p className="field__error" role="alert">
-						{error}
-					</p>
-				)}
-				<div className="account__actions">
-					<button type="button" className="button" disabled={busy} onClick={() => void run(signOut)}>
-						{busy ? "Signing out…" : "Sign out"}
-					</button>
-				</div>
-			</section>
-		);
-	}
+	if (account.status === "signedIn") return <SignedIn email={account.email ?? ""} subscription={account.subscription} />;
 
 	const emailOk = looksLikeEmail(email);
 	const newPasswordProblem = mode === "signUp" || mode === "reset" ? passwordProblem(password) : null;
@@ -241,6 +219,169 @@ export default function AccountSettings() {
 					)}
 				</div>
 			</form>
+		</section>
+	);
+}
+
+/** Signed in: who, the subscription, sign out, change password, delete the account. */
+function SignedIn({ email, subscription }: { email: string; subscription: Subscription | null | undefined }) {
+	const id = useId();
+	const [panel, setPanel] = useState<"none" | "password" | "delete">("none");
+	const [current, setCurrent] = useState("");
+	const [next, setNext] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState<string | null>(null);
+	const [notice, setNotice] = useState<string | null>(null);
+
+	const open = (p: typeof panel) => {
+		setPanel(p);
+		setCurrent("");
+		setNext("");
+		setError(null);
+		setNotice(null);
+	};
+
+	const run = async (work: () => Promise<void>) => {
+		setBusy(true);
+		setError(null);
+		setNotice(null);
+		try {
+			await work();
+		} catch (e) {
+			setError(friendlyError(e));
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	const submit = () => {
+		if (!current) return setError(panel === "delete" ? "Enter your password." : "Enter your current password.");
+		if (panel === "password") {
+			const problem = passwordProblem(next);
+			if (problem) return setError(problem);
+			void run(async () => {
+				await changePassword(current, next);
+				open("none");
+				setNotice("Password changed.");
+			});
+		} else {
+			void run(() => deleteAccount(current));
+		}
+	};
+
+	return (
+		<section className="dialog__section account" aria-labelledby="account-title">
+			<h3 id="account-title">Account</h3>
+			<dl className="account__facts">
+				<dt>Signed in as</dt>
+				<dd className="account__email" title={email}>
+					{email}
+				</dd>
+				<dt>Lineup Cloud</dt>
+				<dd>{subscriptionText(subscription)}</dd>
+			</dl>
+			{notice && (
+				<p className="account__notice" role="status">
+					{notice}
+				</p>
+			)}
+			{panel === "none" ? (
+				<>
+					{error && (
+						<p className="field__error" role="alert">
+							{error}
+						</p>
+					)}
+					<div className="account__actions">
+						<button type="button" className="button" disabled={busy} onClick={() => void run(signOut)}>
+							{busy ? "Signing out…" : "Sign out"}
+						</button>
+						<button type="button" className="link-button" onClick={() => open("password")}>
+							Change password
+						</button>
+						<button type="button" className="link-button account__danger" onClick={() => open("delete")}>
+							Delete account…
+						</button>
+					</div>
+				</>
+			) : (
+				<form
+					className="account__form"
+					aria-label={panel === "password" ? "Change password" : "Delete account"}
+					noValidate
+					onSubmit={(e) => {
+						e.preventDefault();
+						submit();
+					}}
+				>
+					<h4 className="account__title">{panel === "password" ? "Change password" : "Delete your account?"}</h4>
+					{panel === "delete" && (
+						<p className="account__notice">
+							This deletes your Lineup Cloud account and everything of it in the cloud: backups, synced
+							copies and share links. The boards, sessions and plans on this computer stay. It can't be undone.
+						</p>
+					)}
+					<div className="field">
+						<label className="field__label" htmlFor={`${id}-current`}>
+							{panel === "password" ? "Current password" : "Password"}
+						</label>
+						<input
+							id={`${id}-current`}
+							className="field__input"
+							type="password"
+							autoComplete="current-password"
+							maxLength={MAX_PASSWORD}
+							value={current}
+							disabled={busy}
+							onChange={(e) => setCurrent(e.target.value)}
+						/>
+					</div>
+					{panel === "password" && (
+						<div className="field">
+							<label className="field__label" htmlFor={`${id}-next`}>
+								New password
+							</label>
+							<input
+								id={`${id}-next`}
+								aria-describedby={`${id}-next-hint`}
+								className="field__input"
+								type="password"
+								autoComplete="new-password"
+								maxLength={MAX_PASSWORD}
+								value={next}
+								disabled={busy}
+								onChange={(e) => setNext(e.target.value)}
+							/>
+							<span id={`${id}-next-hint`} className="muted small">
+								At least {MIN_PASSWORD} characters.
+							</span>
+						</div>
+					)}
+					{error && (
+						<p className="field__error" role="alert">
+							{error}
+						</p>
+					)}
+					<div className="account__actions">
+						<button
+							type="submit"
+							className={`button ${panel === "delete" ? "button--danger" : "button--primary"}`}
+							disabled={busy}
+						>
+							{panel === "password"
+								? busy
+									? "Saving…"
+									: "Change password"
+								: busy
+									? "Deleting…"
+									: "Delete account"}
+						</button>
+						<button type="button" className="link-button" disabled={busy} onClick={() => open("none")}>
+							Cancel
+						</button>
+					</div>
+				</form>
+			)}
 		</section>
 	);
 }

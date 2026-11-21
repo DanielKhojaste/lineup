@@ -14,6 +14,7 @@ export function passwordProblem(password: string): string | null {
 
 const BY_CODE: Record<string, string> = {
 	invalid_credentials: "That email and password don't match.",
+	wrong_current_password: "That isn't your current password.",
 	user_already_exists: "There's already an account with that email. Sign in instead.",
 	email_exists: "There's already an account with that email. Sign in instead.",
 	weak_password: `That password is too easy to guess. Use at least ${MIN_PASSWORD} characters.`,

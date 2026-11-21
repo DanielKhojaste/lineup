@@ -145,6 +145,41 @@ export async function resetPassword(email: string, code: string, password: strin
 	if (updated.error) throw updated.error;
 }
 
+/** Checks the password again before something that can't be undone. */
+async function confirmPassword(client: SupabaseClient, password: string) {
+	const email = state.email;
+	if (!email) throw new Error("Not signed in");
+	const { error } = await client.auth.signInWithPassword({ email, password });
+	if (error) {
+		if ((error as { code?: string }).code === "invalid_credentials") {
+			throw Object.assign(new Error("wrong password"), { code: "wrong_current_password" });
+		}
+		throw error;
+	}
+}
+
+/** Changes the password after checking the current one. */
+export async function changePassword(current: string, next: string): Promise<void> {
+	const client = await cloudClient();
+	await confirmPassword(client, current);
+	const { error } = await client.auth.updateUser({ password: next });
+	if (error) throw error;
+}
+
+/**
+ * Deletes the account and everything of it in the cloud, after checking the
+ * password. Boards, sessions and plans on this computer stay.
+ */
+export async function deleteAccount(password: string): Promise<void> {
+	const client = await cloudClient();
+	await confirmPassword(client, password);
+	const { error } = await client.rpc("delete_my_account");
+	if (error) throw error;
+	// The session belongs to an account that no longer exists: forget it here.
+	await client.auth.signOut({ scope: "local" }).catch(() => undefined);
+	set({ status: "signedOut" });
+}
+
 /** For tests: forget everything. */
 export function resetAccountForTests() {
 	state = { status: "unknown" };

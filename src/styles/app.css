@@ -1654,6 +1654,15 @@ button.save-status--error:hover {
 	margin-left: 0;
 }
 
+.account__actions .account__danger {
+	color: var(--danger);
+}
+
+.account__actions .account__danger:hover:not(:disabled),
+.account__actions .account__danger:focus-visible {
+	background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
 .account__facts {
 	display: grid;
 	grid-template-columns: max-content minmax(0, 1fr);
