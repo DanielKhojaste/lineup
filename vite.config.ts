@@ -8,6 +8,12 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(async () => ({
 	plugins: [react()],
 
+	build: {
+		// The MP4 encoder (mediabunny, about 780 kB) is its own chunk, loaded only
+		// when someone exports a video; everything else stays well under 500 kB.
+		chunkSizeWarningLimit: 800,
+	},
+
 	// Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
 	//
 	// 1. prevent Vite from obscuring rust errors

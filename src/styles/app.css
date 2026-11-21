@@ -605,6 +605,12 @@ h3 {
 	color: color-mix(in srgb, var(--danger) 70%, var(--text));
 }
 
+.video-export {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
 /* --------------------------------- Fields --------------------------------- */
 
 .field {

@@ -243,6 +243,17 @@ export async function pickThemeFiles(): Promise<{ name: string; text: string }[]
 	return Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() })));
 }
 
+/** A play as an animated GIF or an MP4 video. */
+export function exportVideo(board: Board, bytes: Uint8Array, format: "gif" | "mp4") {
+	return saveFile(
+		fileNameFor(board.meta.title, format),
+		format,
+		format === "gif" ? "GIF animation" : "MP4 video",
+		bytes,
+		format === "gif" ? "image/gif" : "video/mp4",
+	);
+}
+
 /** Every step of a play as a picture, in one .zip. */
 export function exportStepPictures(board: Board, zip: Uint8Array) {
 	return saveFile(

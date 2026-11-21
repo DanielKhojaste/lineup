@@ -10,6 +10,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- **Export a play as a GIF or an MP4 video** (a play's Export menu): size (small, medium, large), speed (0.5×, 1×, 2×) and, for GIFs, play on a loop. It holds a moment on the start and the end. MP4 is offered where the computer can make one (Windows and macOS); GIFs work everywhere. The `.lineup` file stays the editable one
 - **Share a plan as one file** (a plan's ⋯ › Export › Plan file): the `.lineup-plan` carries every session the plan uses and every drill in them. Importing it (Import, or drop it on the library) adds the plan, its sessions and drills; ones you already have (the same session or drill) aren't added again
 - **Export each step as a PNG** (a play's Export menu): one picture per step, step 1 being the starting position, together in one .zip ("Third-man run - step 1.png"…)
 - A warning under Teams when two teams on the board have kits that look alike ("Home and Riverside look alike on the board. Try another kit color."); only teams with players count

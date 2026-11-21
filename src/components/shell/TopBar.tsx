@@ -6,6 +6,7 @@ import { exportBoardFile, exportPng, exportStepPictures } from "../../storage/fi
 import { Icon } from "../Icon";
 import { BoardInput } from "../ui/fields";
 import { Menu } from "../ui/Menu";
+import VideoExportDialog from "./VideoExportDialog";
 
 interface TopBarProps {
 	saveStatus: SaveStatus;
@@ -31,6 +32,7 @@ export default function TopBar({
 }: TopBarProps) {
 	const { state, dispatch } = useEditor();
 	const [exportError, setExportError] = useState<string | null>(null);
+	const [makingVideo, setMakingVideo] = useState(false);
 	// While a field is being edited its changes are not in the history yet, but
 	// undo should still be offered: leaving the field records them first.
 	const editing = !!state.gestureBase && state.gestureBase !== state.board;
@@ -121,6 +123,10 @@ export default function TopBar({
 					...(state.board.steps.length > 0
 						? [
 								{
+									label: "Export as GIF or MP4 video…",
+									onSelect: () => setMakingVideo(true),
+								},
+								{
 									label: "Export each step as a PNG (.zip)",
 									onSelect: exportWith(async () =>
 										exportStepPictures(state.board, await boardStepsToZip(state.board)),
@@ -143,6 +149,7 @@ export default function TopBar({
 			>
 				<Icon name="settings" size={18} />
 			</button>
+			<VideoExportDialog board={state.board} open={makingVideo} onClose={() => setMakingVideo(false)} />
 		</header>
 	);
 }

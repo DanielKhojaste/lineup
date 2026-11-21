@@ -8,7 +8,7 @@ import { Board } from "../model/types";
  * The board's on-screen styling lives in the app stylesheet, which a
  * standalone image can't see, so the rules that matter are inlined here.
  */
-const EXPORT_CSS = `
+export const EXPORT_CSS = `
 .marker__hover, .marker__selection, .drawing__hit { display: none; }
 text { font-family: "IBM Plex Sans", "Segoe UI", Arial, sans-serif; }
 .marker__number { font-weight: 700; }
