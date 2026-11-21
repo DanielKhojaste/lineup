@@ -1,37 +1,13 @@
 // Makes the basketball and volleyball example sessions in examples/ with
 // Lineup's own code, so the files are exactly what the app writes.
 //   npx vite-node scripts/make-examples.ts
+// (One example for each other sport: scripts/make-more-examples.ts.)
 import { writeFileSync } from "node:fs";
-import { createBall, createBoard, createCone, createPlayer } from "../src/model/board";
-import { createLine, DEFAULT_TOOL_STYLES } from "../src/model/drawings";
+import { createBall, createCone, createPlayer } from "../src/model/board";
 import { encodeBoardFile } from "../src/model/file";
-import { BOARD_HEIGHT, BOARD_WIDTH } from "../src/model/pitch";
 import { createBreakBlock, createDrillBlock, createSession } from "../src/model/session";
 import { encodeSharedSession } from "../src/model/sessionFile";
-import { fieldLayout, Sport, SPORT_INFO } from "../src/model/sports";
-import { Board } from "../src/model/types";
-
-const CREATED = "2026-11-15T10:00:00.000Z";
-
-/** A spot on a full court, in metres from the left end line and the top sideline. */
-function spot(sport: Sport, along: number, across: number): [number, number] {
-	const l = fieldLayout({ sport, variant: "full" });
-	const { ends, sides } = SPORT_INFO[sport].margin;
-	return [
-		Math.round(((l.x + (along + ends) * l.scale) / BOARD_WIDTH) * 1000) / 1000,
-		Math.round(((l.y + (across + sides) * l.scale) / BOARD_HEIGHT) * 1000) / 1000,
-	];
-}
-
-function board(sport: Sport, title: string, setup: (b: Board) => void): Board {
-	const b = createBoard(title, { sport, variant: "full" });
-	b.meta.createdAt = b.meta.updatedAt = CREATED;
-	setup(b);
-	return b;
-}
-
-const arrow = (tool: "run" | "pass" | "dribble", from: [number, number], to: [number, number]) =>
-	createLine(tool, from, to, DEFAULT_TOOL_STYLES.line);
+import { arrow, board, CREATED, spot } from "./example-kit";
 
 // ------------------------------------------------------------ Basketball ---
 

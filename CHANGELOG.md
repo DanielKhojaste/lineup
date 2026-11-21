@@ -10,6 +10,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- Ten more example boards in `examples/`, all animated, with notes and coaching points: one each for futsal, handball, ice hockey, field hockey, baseball, American football and rugby, two for soccer (an overlapping full-back, playing out with split center-backs) and a pick and roll for basketball (made by `scripts/make-more-examples.ts`)
 - **Board only** (the four-corners button in the board's top bar, or Ctrl+B): the tools, the side panel and the top bar hide so the board takes the whole window. Arrows on the left, right and top edges show one of them at a time over the board (Esc hides it); the corner button or Ctrl+B brings them all back. Boards still open with everything shown
 - Account: with "Confirm email" on, a new account is confirmed with a code from the email (typed in Settings › Account, with **Send a new code**); signing in before confirming sends a fresh code and asks for it
 - **Promo codes** (Settings › Account › Promo code): a free code turns Lineup Cloud on straight away (for some months or for good), a discount code is saved for when you subscribe; plain messages for wrong, expired, used-up and already-used codes. The account shows "Free with a promo code" and until when
