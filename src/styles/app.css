@@ -1609,6 +1609,74 @@ button.save-status--error:hover {
 	font-size: 12px;
 }
 
+/* ------------------------------ Account ------------------------------ */
+
+.account__form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	max-width: 420px;
+	margin-top: 10px;
+}
+
+.account__title {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.account__code {
+	width: 140px;
+	letter-spacing: 0.2em;
+	font-variant-numeric: tabular-nums;
+}
+
+.account__notice {
+	margin: 0;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.account .field__error {
+	margin: 0;
+}
+
+.account__actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+}
+
+/* Undo the link button's pull to the left when it sits after a button. */
+.account__actions .link-button {
+	align-self: center;
+	margin-left: 0;
+}
+
+.account__facts {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 6px 16px;
+	margin: 0 0 12px;
+	font-size: 13px;
+}
+
+.account__facts dt {
+	color: var(--text-muted);
+}
+
+.account__facts dd {
+	margin: 0;
+	min-width: 0;
+}
+
+.account__email {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 /* --------------------------------- Library -------------------------------- */
 
 .library {

@@ -1,0 +1,246 @@
+import { useId, useState } from "react";
+import {
+	resetPassword,
+	sendResetCode,
+	signIn,
+	signOut,
+	signUp,
+	useAccount,
+	type Subscription,
+} from "../../cloud/account";
+import { MAX_EMAIL, MAX_PASSWORD, MIN_PASSWORD } from "../../cloud/config";
+import { friendlyError, looksLikeEmail, passwordProblem } from "../../cloud/messages";
+
+type Mode = "signIn" | "signUp" | "forgot" | "reset";
+
+const TITLES: Record<Mode, string> = {
+	signIn: "Sign in",
+	signUp: "Create an account",
+	forgot: "Forgot your password?",
+	reset: "Set a new password",
+};
+
+function subscriptionText(s: Subscription | null | undefined): string {
+	if (s === undefined) return "Checking…";
+	if (!s) return "Not subscribed";
+	const until = s.current_period_end
+		? new Date(s.current_period_end).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })
+		: null;
+	switch (s.status) {
+		case "trialing":
+			return until ? `Free trial until ${until}` : "Free trial";
+		case "active":
+			return until ? `Active, renews ${until}` : "Active";
+		case "past_due":
+			return "Payment failed: update your payment details";
+		case "paused":
+			return "Paused";
+		default:
+			return "Canceled";
+	}
+}
+
+/** Settings › Account: Lineup Cloud sign-in. Everything else works without it. */
+export default function AccountSettings() {
+	const account = useAccount();
+	const id = useId();
+	const [mode, setMode] = useState<Mode>("signIn");
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	const [code, setCode] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState<string | null>(null);
+	const [notice, setNotice] = useState<string | null>(null);
+
+	const go = (next: Mode) => {
+		setMode(next);
+		setError(null);
+		setNotice(null);
+		setPassword("");
+		setCode("");
+	};
+
+	const run = async (work: () => Promise<void>) => {
+		setBusy(true);
+		setError(null);
+		setNotice(null);
+		try {
+			await work();
+		} catch (e) {
+			setError(friendlyError(e));
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	if (account.status === "signedIn") {
+		return (
+			<section className="dialog__section account" aria-labelledby="account-title">
+				<h3 id="account-title">Account</h3>
+				<dl className="account__facts">
+					<dt>Signed in as</dt>
+					<dd className="account__email" title={account.email}>
+						{account.email}
+					</dd>
+					<dt>Lineup Cloud</dt>
+					<dd>{subscriptionText(account.subscription)}</dd>
+				</dl>
+				{error && (
+					<p className="field__error" role="alert">
+						{error}
+					</p>
+				)}
+				<div className="account__actions">
+					<button type="button" className="button" disabled={busy} onClick={() => void run(signOut)}>
+						{busy ? "Signing out…" : "Sign out"}
+					</button>
+				</div>
+			</section>
+		);
+	}
+
+	const emailOk = looksLikeEmail(email);
+	const newPasswordProblem = mode === "signUp" || mode === "reset" ? passwordProblem(password) : null;
+
+	const submit = () => {
+		if (!emailOk) {
+			setError("Enter your email address.");
+			return;
+		}
+		if (mode === "signIn") {
+			if (!password) return setError("Enter your password.");
+			void run(() => signIn(email, password));
+		} else if (mode === "signUp") {
+			if (newPasswordProblem) return setError(newPasswordProblem);
+			void run(async () => {
+				const { needsConfirmation } = await signUp(email, password);
+				if (needsConfirmation) {
+					go("signIn");
+					setNotice(`Check ${email.trim()} for a link to confirm your account, then sign in here.`);
+				}
+			});
+		} else if (mode === "forgot") {
+			void run(async () => {
+				await sendResetCode(email);
+				go("reset");
+				setNotice(`If there's an account for ${email.trim()}, a code is on its way.`);
+			});
+		} else {
+			if (!/^\d{6,10}$/.test(code.trim())) return setError("Enter the code from the email.");
+			if (newPasswordProblem) return setError(newPasswordProblem);
+			void run(() => resetPassword(email, code, password));
+		}
+	};
+
+	const label = {
+		signIn: busy ? "Signing in…" : "Sign in",
+		signUp: busy ? "Creating…" : "Create account",
+		forgot: busy ? "Sending…" : "Send code",
+		reset: busy ? "Saving…" : "Set new password",
+	}[mode];
+
+	return (
+		<section className="dialog__section account" aria-labelledby="account-title">
+			<h3 id="account-title">Account</h3>
+			<p className="muted small">
+				An account is for Lineup Cloud: backups, your library on every computer, and share links.
+				Everything else works without one.
+			</p>
+			<form
+				className="account__form"
+				aria-label={TITLES[mode]}
+				noValidate
+				onSubmit={(e) => {
+					e.preventDefault();
+					submit();
+				}}
+			>
+				<h4 className="account__title">{TITLES[mode]}</h4>
+				{notice && (
+					<p className="account__notice" role="status">
+						{notice}
+					</p>
+				)}
+				<label className="field">
+					<span className="field__label">Email</span>
+					<input
+						className="field__input"
+						type="email"
+						autoComplete="email"
+						maxLength={MAX_EMAIL}
+						value={email}
+						disabled={mode === "reset" || busy}
+						onChange={(e) => setEmail(e.target.value)}
+					/>
+				</label>
+				{mode === "reset" && (
+					<label className="field">
+						<span className="field__label">Code from the email</span>
+						<input
+							className="field__input account__code"
+							inputMode="numeric"
+							autoComplete="one-time-code"
+							maxLength={10}
+							value={code}
+							disabled={busy}
+							onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+						/>
+					</label>
+				)}
+				{mode !== "forgot" && (
+					<div className="field">
+						<label className="field__label" htmlFor={`${id}-password`}>
+							{mode === "reset" ? "New password" : "Password"}
+						</label>
+						<input
+							id={`${id}-password`}
+							aria-describedby={mode === "signUp" || mode === "reset" ? `${id}-password-hint` : undefined}
+							className="field__input"
+							type="password"
+							autoComplete={mode === "signIn" ? "current-password" : "new-password"}
+							maxLength={MAX_PASSWORD}
+							value={password}
+							disabled={busy}
+							onChange={(e) => setPassword(e.target.value)}
+						/>
+						{(mode === "signUp" || mode === "reset") && (
+							<span id={`${id}-password-hint`} className="muted small">
+								At least {MIN_PASSWORD} characters.
+							</span>
+						)}
+					</div>
+				)}
+				{error && (
+					<p className="field__error" role="alert">
+						{error}
+					</p>
+				)}
+				<div className="account__actions">
+					<button type="submit" className="button button--primary" disabled={busy}>
+						{label}
+					</button>
+					{mode === "signIn" && (
+						<>
+							<button type="button" className="link-button" onClick={() => go("forgot")}>
+								Forgot password?
+							</button>
+							<button type="button" className="link-button" onClick={() => go("signUp")}>
+								Create an account
+							</button>
+						</>
+					)}
+					{mode === "reset" && (
+						<button type="button" className="link-button" disabled={busy} onClick={() => go("forgot")}>
+							Send a new code
+						</button>
+					)}
+					{mode !== "signIn" && (
+						<button type="button" className="link-button" onClick={() => go("signIn")}>
+							{mode === "signUp" ? "I have an account" : "Back to sign in"}
+						</button>
+					)}
+				</div>
+			</form>
+		</section>
+	);
+}

@@ -1,0 +1,154 @@
+/**
+ * The Lineup Cloud account: sign up, sign in, sign out and reset a password.
+ *
+ * The Supabase library is only loaded once it's needed (someone opens the
+ * account form, or a session was saved last time), so the free, local app
+ * never pays for it. Nothing here decides who has premium: the server does.
+ */
+import type { Session, SupabaseClient } from "@supabase/supabase-js";
+import { useSyncExternalStore } from "react";
+import { CLOUD } from "./config";
+
+export interface Subscription {
+	status: "trialing" | "active" | "past_due" | "paused" | "canceled";
+	current_period_end: string | null;
+}
+
+export interface AccountState {
+	/** unknown: still checking a saved session. */
+	status: "unknown" | "signedOut" | "signedIn";
+	email?: string;
+	/** null: signed in without a subscription; undefined: not loaded yet. */
+	subscription?: Subscription | null;
+}
+
+let state: AccountState = { status: "unknown" };
+const listeners = new Set<() => void>();
+
+function set(next: AccountState) {
+	state = next;
+	for (const l of listeners) l();
+}
+
+let clientPromise: Promise<SupabaseClient> | null = null;
+
+/** The Supabase client, created on first use. */
+export function cloudClient(): Promise<SupabaseClient> {
+	clientPromise ??= import("@supabase/supabase-js").then(({ createClient }) => {
+		const client = createClient(CLOUD.url, CLOUD.publishableKey, {
+			auth: {
+				persistSession: true,
+				autoRefreshToken: true,
+				// A desktop app has no address bar for sign-in links to land in.
+				detectSessionInUrl: false,
+				storageKey: CLOUD.storageKey,
+			},
+		});
+		client.auth.onAuthStateChange((_event, session) => {
+			// Supabase asks for no awaiting inside this callback.
+			setTimeout(() => void apply(session), 0);
+		});
+		return client;
+	});
+	return clientPromise;
+}
+
+async function apply(session: Session | null) {
+	if (!session) {
+		set({ status: "signedOut" });
+		return;
+	}
+	const email = session.user.email ?? "";
+	if (state.status !== "signedIn" || state.email !== email) set({ status: "signedIn", email });
+	await refreshSubscription();
+}
+
+/** Reads the subscription the server has on file (the payment webhooks write it). */
+export async function refreshSubscription(): Promise<void> {
+	const client = await cloudClient();
+	const { data, error } = await client.from("subscriptions").select("status, current_period_end").maybeSingle();
+	if (state.status !== "signedIn") return;
+	if (error) return; // Offline or not set up yet: keep what we had.
+	set({ ...state, subscription: (data as Subscription | null) ?? null });
+}
+
+let started = false;
+
+/** Looks for a session saved last time; loads nothing when there isn't one. */
+function start() {
+	if (started) return;
+	started = true;
+	let saved = false;
+	try {
+		saved = localStorage.getItem(CLOUD.storageKey) !== null;
+	} catch {
+		saved = false;
+	}
+	if (!saved) {
+		set({ status: "signedOut" });
+		return;
+	}
+	void cloudClient()
+		.then((c) => c.auth.getSession())
+		.then(({ data }) => apply(data.session))
+		.catch(() => set({ status: "signedOut" }));
+}
+
+export function useAccount(): AccountState {
+	return useSyncExternalStore(
+		(listener) => {
+			start();
+			listeners.add(listener);
+			return () => listeners.delete(listener);
+		},
+		() => state,
+	);
+}
+
+/** Creates an account. needsConfirmation: the server wants the email confirmed first. */
+export async function signUp(email: string, password: string): Promise<{ needsConfirmation: boolean }> {
+	const client = await cloudClient();
+	const { data, error } = await client.auth.signUp({ email: email.trim(), password });
+	if (error) throw error;
+	// With "Confirm email" on, an address that already has an account comes back
+	// with no identities (so nobody can find out who has an account).
+	return { needsConfirmation: !data.session };
+}
+
+export async function signIn(email: string, password: string): Promise<void> {
+	const client = await cloudClient();
+	const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
+	if (error) throw error;
+}
+
+export async function signOut(): Promise<void> {
+	const client = await cloudClient();
+	// "local": only this computer; other devices stay signed in.
+	const { error } = await client.auth.signOut({ scope: "local" });
+	if (error) throw error;
+	set({ status: "signedOut" });
+}
+
+/** Emails a code for setting a new password (the email template carries {{ .Token }}). */
+export async function sendResetCode(email: string): Promise<void> {
+	const client = await cloudClient();
+	const { error } = await client.auth.resetPasswordForEmail(email.trim());
+	if (error) throw error;
+}
+
+/** Checks the emailed code, then sets the new password (and signs in). */
+export async function resetPassword(email: string, code: string, password: string): Promise<void> {
+	const client = await cloudClient();
+	const { error } = await client.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "recovery" });
+	if (error) throw error;
+	const updated = await client.auth.updateUser({ password });
+	if (updated.error) throw updated.error;
+}
+
+/** For tests: forget everything. */
+export function resetAccountForTests() {
+	state = { status: "unknown" };
+	started = false;
+	clientPromise = null;
+	listeners.clear();
+}

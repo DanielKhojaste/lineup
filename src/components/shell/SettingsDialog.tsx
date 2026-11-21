@@ -18,6 +18,7 @@ import ThemeEffectControls from "./ThemeEffectControls";
 import { INTERFACE_SCALES } from "../../config/sizes";
 import { scaleLabel } from "../../app/interfaceScale";
 import ThemeActions from "./ThemeActions";
+import AccountSettings from "./AccountSettings";
 import ThemeDropdown from "./ThemeDropdown";
 import { Keys } from "../ui/Keys";
 import { useTheme } from "../../theme/ThemeProvider";
@@ -135,6 +136,8 @@ export default function SettingsDialog({
 						<Icon name="close" size={18} />
 					</button>
 				</header>
+
+				<AccountSettings />
 
 				<section className="dialog__section">
 					<h3>New boards</h3>
