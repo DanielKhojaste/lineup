@@ -44,6 +44,7 @@ A board is a drill, a play, a line-up, a set piece or anything else (its **type*
 - **Notes** (the other tab on the right): what happens, coaching points, players, area, equipment, the part of a session it fits (warm-up, activity, formation…).
 - **Change sport / field** is in the Inspector and the board's right-click menu.
 - **Undo** and **redo** go back as far as you like (Ctrl+Z, Ctrl+Y).
+- **Board only** (the four-corners button at the top, or Ctrl+B) hides the menus so the board takes the whole window. The small arrows on the left, right and top edges show the tools, the side panel or the top bar over the board, one at a time (Esc hides it again); the button in the top-right corner or Ctrl+B brings everything back. Boards always open with the menus shown.
 
 ## Animating a play
 
@@ -137,4 +138,5 @@ The full list, with the keys drawn out, is in **Settings › Keyboard shortcuts*
 | Delete | Delete what's selected |
 | Arrow keys | Nudge (Shift for more) |
 | Esc | Back to Select, or clear the selection |
+| Ctrl+B | Board only: hide or show the menus |
 | Ctrl + / Ctrl − / Ctrl 0 | Bigger, smaller, 100% interface |

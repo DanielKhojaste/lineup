@@ -15,6 +15,8 @@ interface TopBarProps {
 	/** What the back button says ("Library", or "Session" when opened from one). */
 	backLabel?: string;
 	onOpenSettings: () => void;
+	/** Hide the menus so the board takes the whole window. */
+	onFocusBoard?: () => void;
 }
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
@@ -29,6 +31,7 @@ export default function TopBar({
 	onBack,
 	backLabel = "Library",
 	onOpenSettings,
+	onFocusBoard,
 }: TopBarProps) {
 	const { state, dispatch } = useEditor();
 	const [exportError, setExportError] = useState<string | null>(null);
@@ -140,6 +143,17 @@ export default function TopBar({
 					},
 				]}
 			/>
+			{onFocusBoard && (
+				<button
+					type="button"
+					className="icon-button"
+					aria-label="Board only: hide the menus (Ctrl+B)"
+					title="Board only: hide the menus (Ctrl+B)"
+					onClick={onFocusBoard}
+				>
+					<Icon name="expand" size={18} />
+				</button>
+			)}
 			<button
 				type="button"
 				className="icon-button"

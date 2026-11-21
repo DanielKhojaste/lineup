@@ -84,12 +84,13 @@ export const SHORTCUTS: Shortcut[] = [
 	{ group: "Animation", keys: [["Space"]], action: "Play or pause" },
 	{ group: "Animation", keys: [[","]], action: "Previous step" },
 	{ group: "Animation", keys: [["."]], action: "Next step" },
+	{ group: "Interface", keys: [["Ctrl", "B"]], action: "Board only: hide or show the menus" },
 	{ group: "Interface", keys: [["Ctrl", "="]], action: "Bigger interface" },
 	{ group: "Interface", keys: [["Ctrl", "-"]], action: "Smaller interface" },
 	{ group: "Interface", keys: [["Ctrl", "0"]], action: "Interface at 100%" },
 ];
 
-function isTyping(target: EventTarget | null): boolean {
+export function isTyping(target: EventTarget | null): boolean {
 	if (!(target instanceof HTMLElement)) return false;
 	return (
 		// A dialog has the keyboard: Delete or Ctrl+Z there mustn't touch the board.

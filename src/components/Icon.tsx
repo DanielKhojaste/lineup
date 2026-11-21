@@ -56,6 +56,10 @@ export const ICONS = {
 	pencil: "M15.5 5.5l3 3M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19z",
 	panelBottom: "M4 5h16v14H4zM4 14h16",
 	panelRight: "M4 5h16v14H4zM14 5v14",
+	/** Make the board take the whole window. */
+	expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+	/** Bring the menus back around the board. */
+	collapse: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
 	eyeOff: "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM4 4l16 16",
 	eye: "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
 	close: "M6 6l12 12M18 6L6 18",

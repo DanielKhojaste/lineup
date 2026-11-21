@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Board from "../components/board/Board";
+import BoardOnly, { Peek } from "../components/shell/BoardOnly";
 import ChangeFieldDialog from "../components/shell/ChangeFieldDialog";
 import Loader from "../components/Loader";
 import SettingsDialog from "../components/shell/SettingsDialog";
@@ -12,7 +13,7 @@ import { EditorProvider, useEditor } from "../state/EditorContext";
 import { useLibrary } from "../state/LibraryContext";
 import { useAutosave } from "../state/useAutosave";
 import { PlaybackProvider } from "../state/PlaybackContext";
-import { useShortcuts } from "../state/useShortcuts";
+import { isTyping, useShortcuts } from "../state/useShortcuts";
 
 function EditorLayout() {
 	const { state, fieldDialogOpen, setFieldDialogOpen } = useEditor();
@@ -23,6 +24,15 @@ function EditorLayout() {
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const { status, flush } = useAutosave(state.board, library.saveBoard);
 	useShortcuts(!settingsOpen && !fieldDialogOpen);
+	// "Board only": the menus are hidden and the board takes the whole window;
+	// the arrows on its edges show one menu at a time over it. Off whenever a
+	// board opens, so boards always open the usual way.
+	const [boardOnly, setBoardOnly] = useState(false);
+	const [peek, setPeek] = useState<Peek>(null);
+	const toggleBoardOnly = useCallback(() => {
+		setBoardOnly((on) => !on);
+		setPeek(null);
+	}, []);
 
 	// Ctrl+S saves straight away (it also works while typing in a field).
 	useEffect(() => {
@@ -36,8 +46,28 @@ function EditorLayout() {
 		return () => window.removeEventListener("keydown", onKey);
 	}, [flush]);
 
+	// Ctrl+B: board only, on and off. Esc hides a menu shown over the board.
+	useEffect(() => {
+		if (settingsOpen || fieldDialogOpen) return;
+		const onKey = (e: KeyboardEvent) => {
+			if (isTyping(e.target)) return;
+			const key = e.key.toLowerCase();
+			if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && key === "b") {
+				e.preventDefault();
+				toggleBoardOnly();
+			} else if (key === "escape" && peek) {
+				setPeek(null);
+			}
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [settingsOpen, fieldDialogOpen, peek, toggleBoardOnly]);
+
 	return (
-		<div className="editor">
+		<div
+			className={`editor${boardOnly ? " editor--board-only" : ""}`}
+			data-peek={boardOnly ? (peek ?? undefined) : undefined}
+		>
 			<TopBar
 				saveStatus={status}
 				onRetrySave={() => void flush()}
@@ -47,12 +77,16 @@ function EditorLayout() {
 					from ? navigate(from, { state: { back: true } }) : navigate("/")
 				}
 				onOpenSettings={() => setSettingsOpen(true)}
+				onFocusBoard={boardOnly ? undefined : toggleBoardOnly}
 			/>
 			<h1 className="visually-hidden">{state.board.meta.title}</h1>
 			<div className="editor__body" role="main">
 				<ToolRail />
 				<Board />
 				<SidePanel />
+				{boardOnly && (
+					<BoardOnly peek={peek} onPeek={setPeek} onExit={toggleBoardOnly} />
+				)}
 			</div>
 			<SettingsDialog
 				open={settingsOpen}
