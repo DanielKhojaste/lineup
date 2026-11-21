@@ -10,6 +10,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- **Updates inside the app:** a few seconds after opening, Lineup checks GitHub for a newer signed version and offers **Update and restart** or **Later**; nothing downloads until you say so. Desktop builds sign the installers and add `latest.json` to the release. Turns on once the signing keys are set up (`docs/auto-update.md`)
 - Tests that open the files saved by earlier versions (boards from v0.6.0 and v0.7.0, a session from v0.8.1, a plan, calendar, library index, session and boards from v0.9.0), so a change can't stop old files opening
 - **Account** (Settings › Account) for Lineup Cloud: create an account with an email and password, sign in, sign out (this computer only), and forgot password with a code sent by email. Plain messages for wrong passwords, accounts that already exist, expired codes and no internet. Shows the subscription the server has on file. The cloud code only loads for people who use it; nothing is sent anywhere otherwise
 - Account: change your password (asks for the current one) and remove your account (asks for the password; the boards on this computer stay)

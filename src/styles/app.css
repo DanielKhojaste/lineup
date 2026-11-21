@@ -1686,6 +1686,51 @@ button.save-status--error:hover {
 	white-space: nowrap;
 }
 
+/* ------------------------------ Update notice ------------------------------ */
+
+.update-notice {
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	z-index: 50;
+	width: 300px;
+	padding: 14px 16px;
+	border-radius: var(--radius);
+	background: var(--raised);
+	border: 1px solid var(--border-strong);
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.update-notice__title {
+	margin: 0 0 4px;
+	font-weight: 700;
+	font-size: 13px;
+}
+
+.update-notice__text {
+	margin: 0;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.update-notice__actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.update-notice__actions .link-button {
+	align-self: center;
+	margin-left: 0;
+}
+
+@media print {
+	.update-notice {
+		display: none;
+	}
+}
+
 /* --------------------------------- Library -------------------------------- */
 
 .library {

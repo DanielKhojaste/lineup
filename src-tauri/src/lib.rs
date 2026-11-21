@@ -16,6 +16,10 @@ pub fn run() {
 		// Reopen the window at the size and place it was closed at, maximised or
 		// full screen if it was.
 		.plugin(tauri_plugin_window_state::Builder::default().build())
+		// Updates: checks GitHub releases for a newer, signed version (see
+		// docs/auto-update.md); the frontend asks before installing.
+		.plugin(tauri_plugin_updater::Builder::new().build())
+		.plugin(tauri_plugin_process::init())
 		.run(tauri::generate_context!())
 		.expect("error while running tauri application");
 }

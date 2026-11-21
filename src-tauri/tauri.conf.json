@@ -39,6 +39,7 @@
 	},
 	"bundle": {
 		"active": true,
+		"createUpdaterArtifacts": false,
 		"targets": "all",
 		"publisher": "Daniel Khojaste",
 		"copyright": "© 2026 Daniel Khojaste",
@@ -51,5 +52,11 @@
 			"icons/icon.icns",
 			"icons/icon.ico"
 		]
+	},
+	"plugins": {
+		"updater": {
+			"pubkey": "",
+			"endpoints": ["https://github.com/DanielKhojaste/lineup/releases/latest/download/latest.json"]
+		}
 	}
 }

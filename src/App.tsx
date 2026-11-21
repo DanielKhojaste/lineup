@@ -1,5 +1,6 @@
 import { ContextMenuProvider } from "./components/ui/ContextMenu";
 import ViewManager from "./router/ViewManager";
+import UpdateNotice from "./components/shell/UpdateNotice";
 import { LibraryProvider } from "./state/LibraryContext";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { useEffect } from "react";
@@ -37,6 +38,7 @@ function App() {
 			<ContextMenuProvider>
 				<LibraryProvider>
 					<ViewManager />
+					<UpdateNotice />
 				</LibraryProvider>
 			</ContextMenuProvider>
 		</ThemeProvider>

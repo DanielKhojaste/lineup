@@ -29,4 +29,7 @@ tauri-plugin-dialog = "~2.6.0"
 tauri-plugin-window-state = "~2.4.1"
 # 2.3.3 and later need Tauri 2.10; keep in step with the tauri version above.
 tauri-plugin-clipboard-manager = "=2.3.2"
+# Updates from GitHub releases (signed); 2.9 is the line that goes with tauri 2.9.
+tauri-plugin-updater = "~2.9.0"
+tauri-plugin-process = "~2.3.1"
 
