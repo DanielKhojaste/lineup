@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { boardToPng } from "../../export/png";
+import { boardStepsToZip, boardToPng } from "../../export/png";
 import { useEditor } from "../../state/EditorContext";
 import { SaveStatus } from "../../state/useAutosave";
-import { exportBoardFile, exportPng } from "../../storage/files";
+import { exportBoardFile, exportPng, exportStepPictures } from "../../storage/files";
 import { Icon } from "../Icon";
 import { BoardInput } from "../ui/fields";
 import { Menu } from "../ui/Menu";
@@ -118,6 +118,16 @@ export default function TopBar({
 							exportPng(state.board, await boardToPng(state.board)),
 						),
 					},
+					...(state.board.steps.length > 0
+						? [
+								{
+									label: "Export each step as a PNG (.zip)",
+									onSelect: exportWith(async () =>
+										exportStepPictures(state.board, await boardStepsToZip(state.board)),
+									),
+								},
+							]
+						: []),
 					{
 						label: "Export .lineup file",
 						onSelect: exportWith(() => exportBoardFile(state.board)),

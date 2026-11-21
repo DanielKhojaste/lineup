@@ -59,3 +59,21 @@ export async function boardToPng(
 		URL.revokeObjectURL(url);
 	}
 }
+
+/**
+ * A play as pictures, one per step (step 1 is the starting position), in a
+ * .zip: "Third-man run - step 1.png", "… - step 2.png"…
+ */
+export async function boardStepsToZip(board: Board): Promise<Uint8Array> {
+	const [{ zipSync }, { boardAtStep }, { fileNameFor }] = await Promise.all([
+		import("fflate"),
+		import("../model/animation"),
+		import("../model/file"),
+	]);
+	const files: Record<string, [Uint8Array, { level: 0 }]> = {};
+	for (let step = 0; step <= board.steps.length; step++) {
+		const png = await boardToPng(boardAtStep(board, step));
+		files[fileNameFor(`${board.meta.title} - step ${step + 1}`, "png")] = [png, { level: 0 }];
+	}
+	return zipSync(files);
+}

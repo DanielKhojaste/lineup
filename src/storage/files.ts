@@ -231,6 +231,17 @@ export async function pickThemeFiles(): Promise<{ name: string; text: string }[]
 	return Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() })));
 }
 
+/** Every step of a play as a picture, in one .zip. */
+export function exportStepPictures(board: Board, zip: Uint8Array) {
+	return saveFile(
+		fileNameFor(`${board.meta.title} (steps)`, "zip"),
+		"zip",
+		"Pictures of each step (.zip)",
+		zip,
+		"application/zip",
+	);
+}
+
 export function exportPng(board: Board, png: Uint8Array) {
 	return saveFile(
 		fileNameFor(board.meta.title, "png"),

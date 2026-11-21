@@ -10,6 +10,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- **Export each step as a PNG** (a play's Export menu): one picture per step, step 1 being the starting position, together in one .zip ("Third-man run - step 1.png"…)
 - A warning under Teams when two teams on the board have kits that look alike ("Home and Riverside look alike on the board. Try another kit color."); only teams with players count
 - Sync sends up to 50 changes per request, so the first sync of a big library is quick (it falls back to one at a time on a database without the new `push_items`)
 - A user guide (`docs/user-guide.md`, linked from the README): the library, boards, animation, sessions, plans, the calendar, exports, settings, Lineup Cloud, updates, where files are, and the main shortcuts
