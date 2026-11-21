@@ -18,6 +18,8 @@ export interface AccountState {
 	/** unknown: still checking a saved session. */
 	status: "unknown" | "signedOut" | "signedIn";
 	email?: string;
+	/** The account's id (its library on this computer is synced with it). */
+	userId?: string;
 	/** null: signed in without a subscription; undefined: not loaded yet. */
 	subscription?: Subscription | null;
 }
@@ -59,7 +61,8 @@ async function apply(session: Session | null) {
 		return;
 	}
 	const email = session.user.email ?? "";
-	if (state.status !== "signedIn" || state.email !== email) set({ status: "signedIn", email });
+	const userId = session.user.id;
+	if (state.status !== "signedIn" || state.email !== email || state.userId !== userId) set({ status: "signedIn", email, userId });
 	await refreshSubscription();
 }
 

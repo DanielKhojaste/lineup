@@ -1680,6 +1680,19 @@ button.save-status--error:hover {
 	min-width: 0;
 }
 
+.account__sync {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 2px 12px;
+}
+
+.account__sync .link-button {
+	margin-left: 0;
+	padding-top: 0;
+	padding-bottom: 0;
+}
+
 .account__email {
 	overflow: hidden;
 	text-overflow: ellipsis;

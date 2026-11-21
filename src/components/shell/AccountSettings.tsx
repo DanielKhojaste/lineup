@@ -12,6 +12,32 @@ import {
 } from "../../cloud/account";
 import { MAX_EMAIL, MAX_PASSWORD, MIN_PASSWORD } from "../../cloud/config";
 import { friendlyError, looksLikeEmail, passwordProblem } from "../../cloud/messages";
+import { syncNow, useSyncStatus, type SyncStatus } from "../../cloud/sync";
+
+function ago(at: number): string {
+	const minutes = Math.round((Date.now() - at) / 60000);
+	if (minutes < 1) return "just now";
+	if (minutes < 60) return `${minutes} min ago`;
+	return new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+function syncText(sync: SyncStatus): string {
+	const copies = sync.copies ? ` · kept ${sync.copies} conflict ${sync.copies === 1 ? "copy" : "copies"}` : "";
+	switch (sync.state) {
+		case "syncing":
+			return "Syncing…";
+		case "synced":
+			return sync.at ? `Up to date (synced ${ago(sync.at)})${copies}` : "Starting…";
+		case "offline":
+			return "Offline: syncs when you're back online";
+		case "no_subscription":
+			return "Off: needs a Lineup Cloud subscription";
+		case "error":
+			return "Didn't finish: tries again in a few minutes";
+		default:
+			return "Starting…";
+	}
+}
 
 type Mode = "signIn" | "signUp" | "forgot" | "reset";
 
@@ -232,6 +258,7 @@ function SignedIn({ email, subscription }: { email: string; subscription: Subscr
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [notice, setNotice] = useState<string | null>(null);
+	const sync = useSyncStatus();
 
 	const open = (p: typeof panel) => {
 		setPanel(p);
@@ -279,6 +306,15 @@ function SignedIn({ email, subscription }: { email: string; subscription: Subscr
 				</dd>
 				<dt>Lineup Cloud</dt>
 				<dd>{subscriptionText(subscription)}</dd>
+				<dt>Sync</dt>
+				<dd className="account__sync">
+					<span>{syncText(sync)}</span>
+					{sync.state !== "syncing" && (
+						<button type="button" className="link-button" onClick={() => void syncNow()}>
+							Sync now
+						</button>
+					)}
+				</dd>
 			</dl>
 			{notice && (
 				<p className="account__notice" role="status">

@@ -19,6 +19,14 @@ import { getStore } from "../storage";
 import { getPreferences } from "./preferences";
 import { LibraryIndex, LibraryStore } from "../storage/types";
 import { logger } from "../utils/log";
+import { useAccount } from "../cloud/account";
+import { recordChange, startSync, stopSync } from "../cloud/sync";
+import { INDEX_ID, ItemKind, LocalLibrary } from "../cloud/syncEngine";
+import { recordingStore, RecordingStore } from "../cloud/syncStore";
+import { parseCalendar } from "../model/calendar";
+import { parsePlan } from "../model/plan";
+import { parseSession } from "../model/session";
+import { cleanIndex } from "../storage/types";
 
 const log = logger("library");
 
@@ -132,7 +140,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 	const [seasons, setSeasons] = useState<Season[]>([]);
 	const seasonsRef = useRef<Season[]>([]);
 	const [folders, setFolders] = useState<string[]>([]);
-	const storeRef = useRef<LibraryStore | null>(null);
+	const storeRef = useRef<RecordingStore | null>(null);
 	const boardsRef = useRef<Board[]>([]);
 	boardsRef.current = boards;
 
@@ -140,7 +148,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 		let canceled = false;
 		(async () => {
 			try {
-				const store = await getStore();
+				const store = recordingStore(await getStore(), recordChange);
 				storeRef.current = store;
 				const [{ boards: loaded, sessions, plans, problems }, index, cal] =
 					await Promise.all([
@@ -298,6 +306,125 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 		setCalendar(calendarRef.current);
 		await store().saveCalendar({ version: 1, entries: calendarRef.current, seasons: seasonsRef.current });
 	}, []);
+
+	// ---------------------------------------------------------------- Sync ----
+	// The library as Lineup Cloud sees it: items by kind and id. Items from the
+	// server are checked like files from disk, then written without being sent back.
+	const applyIndex = (index: LibraryIndex) => {
+		indexRef.current = index;
+		setFolders(index.folders);
+		setTopics(index.topics);
+		setTeams(index.teams ?? []);
+		setTeamSports(index.teamSports ?? {});
+		setFolderColors(index.folderColors ?? {});
+	};
+	const bridge = useRef<LocalLibrary>({
+		all: () => [
+			...boardsRef.current.map((x) => ({ kind: "board" as ItemKind, id: x.id })),
+			...sessionsRef.current.map((x) => ({ kind: "session" as ItemKind, id: x.id })),
+			...plansRef.current.map((x) => ({ kind: "plan" as ItemKind, id: x.id })),
+			...calendarRef.current.map((x) => ({ kind: "calendar_item" as ItemKind, id: x.id })),
+			{ kind: "library_index" as ItemKind, id: INDEX_ID },
+		],
+		get: (kind, id) => {
+			if (kind === "board") return boardsRef.current.find((x) => x.id === id);
+			if (kind === "session") return sessionsRef.current.find((x) => x.id === id);
+			if (kind === "plan") return plansRef.current.find((x) => x.id === id);
+			if (kind === "calendar_item") return calendarRef.current.find((x) => x.id === id);
+			return indexRef.current;
+		},
+		apply: async (kind, id, data) => {
+			const raw = store().inner;
+			const text = JSON.stringify(data);
+			try {
+				if (kind === "board") {
+					if (data === null) {
+						setBoards((prev) => prev.filter((x) => x.id !== id));
+						await raw.remove(id);
+					} else {
+						const board = { ...parseBoard(text), id };
+						setBoards((prev) => [board, ...prev.filter((x) => x.id !== id)].sort(byUpdated));
+						await raw.save(board);
+					}
+				} else if (kind === "session") {
+					if (data === null) {
+						setSessions((prev) => prev.filter((x) => x.id !== id));
+						await raw.removeSession(id);
+					} else {
+						const session = { ...parseSession(text), id };
+						setSessions((prev) => [session, ...prev.filter((x) => x.id !== id)].sort(byUpdated));
+						await raw.saveSession(session);
+					}
+				} else if (kind === "plan") {
+					if (data === null) {
+						setPlans((prev) => prev.filter((x) => x.id !== id));
+						await raw.removePlan(id);
+					} else {
+						const plan = { ...parsePlan(text), id };
+						setPlans((prev) => [plan, ...prev.filter((x) => x.id !== id)].sort(byUpdated));
+						await raw.savePlan(plan);
+					}
+				} else if (kind === "calendar_item") {
+					const others = calendarRef.current.filter((x) => x.id !== id);
+					const entry =
+						data === null ? undefined : parseCalendar(JSON.stringify({ version: 1, entries: [data] })).entries[0];
+					calendarRef.current = sortEntries(entry ? [...others, { ...entry, id }] : others);
+					setCalendar(calendarRef.current);
+					await store().saveCalendarQuietly({ version: 1, entries: calendarRef.current, seasons: seasonsRef.current });
+				} else if (kind === "library_index" && data !== null) {
+					const index = cleanIndex(data);
+					applyIndex(index);
+					await raw.saveIndex(index);
+				}
+			} catch (e) {
+				log.warn(`Sync: skipped a ${kind} from the cloud that didn't open`, e);
+			}
+		},
+		keepCopy: async (kind, data) => {
+			const raw = store().inner;
+			const now = new Date().toISOString();
+			const id = newId();
+			const copyOf = <T extends { meta: { title: string; createdAt: string; updatedAt: string } }>(x: T): T => ({
+				...x,
+				id,
+				meta: { ...x.meta, title: `${x.meta.title || "Untitled"} (conflict copy)`, createdAt: now, updatedAt: now },
+			});
+			try {
+				const text = JSON.stringify(data);
+				if (kind === "board") {
+					const board = copyOf(parseBoard(text));
+					setBoards((prev) => [board, ...prev]);
+					await raw.save(board);
+				} else if (kind === "session") {
+					const session = copyOf(parseSession(text));
+					setSessions((prev) => [session, ...prev]);
+					await raw.saveSession(session);
+				} else if (kind === "plan") {
+					const plan = copyOf(parsePlan(text));
+					setPlans((prev) => [plan, ...prev]);
+					await raw.savePlan(plan);
+				} else return null;
+				return { id };
+			} catch (e) {
+				log.warn("Sync: couldn't keep a conflict copy", e);
+				return null;
+			}
+		},
+	});
+
+	const account = useAccount();
+	const syncedAs = useRef<string | null>(null);
+	useEffect(() => {
+		if (status !== "ready") return;
+		if (account.status === "signedIn" && account.userId && account.subscription !== undefined) {
+			startSync(account.userId, bridge.current, { auto: account.subscription !== null });
+			syncedAs.current = account.userId;
+		} else if (account.status === "signedOut" && syncedAs.current) {
+			// Signed out: this computer stops syncing and forgets the account (files stay).
+			stopSync(true);
+			syncedAs.current = null;
+		}
+	}, [status, account.status, account.userId, account.subscription]);
 
 	const value = useMemo<LibraryContextValue>(
 		() => ({
