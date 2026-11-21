@@ -10,6 +10,8 @@ export const SPORTS = [
 	"icehockey",
 	"hockey",
 	"baseball",
+	"americanfootball",
+	"rugby",
 ] as const;
 
 export type Sport = (typeof SPORTS)[number];
@@ -34,6 +36,9 @@ export interface SportInfo {
 	/** Typical number of players a side, for hints. */
 	players: number;
 }
+
+/** A yard in meters (American football is laid out in yards). */
+export const YARD = 0.9144;
 
 export const SPORT_INFO: Record<Sport, SportInfo> = {
 	soccer: {
@@ -114,6 +119,28 @@ export const SPORT_INFO: Record<Sport, SportInfo> = {
 		margin: { ends: 2, sides: 2 },
 		goal: null,
 		players: 9,
+	},
+	// End line to end line (both end zones), 53⅓ yd across; goalposts drawn
+	// behind each end line.
+	americanfootball: {
+		name: "American football",
+		surface: "field",
+		length: 120 * YARD,
+		width: (160 / 3) * YARD,
+		margin: { ends: 4, sides: 5 },
+		goal: null,
+		players: 11,
+	},
+	// Rugby union (and sevens, on the same pitch): dead-ball line to dead-ball
+	// line, with 10 m in-goal areas behind each try line and 100 m between them.
+	rugby: {
+		name: "Rugby",
+		surface: "pitch",
+		length: 120,
+		width: 70,
+		margin: { ends: 3, sides: 4 },
+		goal: null,
+		players: 15,
 	},
 };
 

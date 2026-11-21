@@ -214,6 +214,28 @@ function BallShape({ sport }: { sport: Board["pitch"]["sport"] }) {
 					</g>
 				</>
 			);
+		case "americanfootball":
+			// A football from above: brown, pointed at the ends, white laces.
+			return (
+				<>
+					<ellipse rx={r * 1.05} ry={r * 0.66} fill="#7A4A26" stroke={ink} strokeWidth={1.4} />
+					<g stroke="#FFFFFF" strokeWidth={1.2} strokeLinecap="round">
+						<line x1={-r * 0.4} y1={0} x2={r * 0.4} y2={0} />
+						{[-0.25, 0, 0.25].map((x) => (
+							<line key={x} x1={r * x} y1={-r * 0.16} x2={r * x} y2={r * 0.16} />
+						))}
+					</g>
+				</>
+			);
+		case "rugby":
+			// A rugby ball: white and oval, with a band of color round it.
+			return (
+				<>
+					<ellipse rx={r * 1.05} ry={r * 0.7} fill="#FFFFFF" stroke={ink} strokeWidth={1.4} />
+					<path d={`M${-r * 0.5} ${-r * 0.6}C${-r * 0.3} ${-r * 0.2} ${-r * 0.3} ${r * 0.2} ${-r * 0.5} ${r * 0.6}`} fill="none" stroke="#2F6FAE" strokeWidth={1.6} />
+					<path d={`M${r * 0.5} ${-r * 0.6}C${r * 0.3} ${-r * 0.2} ${r * 0.3} ${r * 0.2} ${r * 0.5} ${r * 0.6}`} fill="none" stroke="#2F6FAE" strokeWidth={1.6} />
+				</>
+			);
 		case "hockey":
 			// A hockey ball is small and plain; drawn a little smaller than other balls.
 			return (

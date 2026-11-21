@@ -1,5 +1,5 @@
 import { memo, ReactNode } from "react";
-import { BASEBALL_INFIELD, fieldLayout, Sport, SPORT_INFO } from "../../model/sports";
+import { BASEBALL_INFIELD, fieldLayout, Sport, SPORT_INFO, YARD } from "../../model/sports";
 import { PitchSettings } from "../../model/types";
 
 /** Colors of each playing surface: inside the lines, around them, and the lines. */
@@ -59,6 +59,9 @@ export const SURFACES: Record<
 	volleyball: { floor: "#C98D63", outside: "#3F6A8E", line: "#FFFFFF" },
 	// Fair grass, darker grass outside it, and infield dirt ("key").
 	baseball: { floor: "#3A7A4C", outside: "#2C5F3D", line: "#FFFFFF", lineOpacity: 0.9, key: "#A0704A" },
+	// Grass, with the end zones a shade darker ("key").
+	americanfootball: { floor: "#3A7A4C", outside: "#2C5F3D", line: "#FFFFFF", lineOpacity: 0.9, key: "#2F6A41" },
+	rugby: { floor: "#2D6A48", outside: "#2D6A48", line: "#FFFFFF", stripes: true },
 };
 
 /** Line width on the board, whatever the sport's scale. */
@@ -323,6 +326,73 @@ function hockey({ L, W, lw, colors }: Draw) {
 	);
 }
 
+/**
+ * American football: end zones, a line every 5 yards, hash marks and sideline
+ * marks every yard, and the goalposts on each end line.
+ */
+function americanfootball({ L, W, lw, colors }: Draw) {
+	const yd = YARD;
+	const goal = 10 * yd;
+	const cy = W / 2;
+	// NFL hash marks: 70 ft 9 in in from each sideline; every mark is 2 ft long.
+	const hash = (70 + 9 / 12) / 3 * yd;
+	const mark = (2 / 3) * yd;
+	let ticks = "";
+	for (let y = 1; y < 100; y++) {
+		if (y % 5 === 0) continue;
+		const x = goal + y * yd;
+		ticks += `M${x} ${lw * 2}v${mark}M${x} ${W - lw * 2}v${-mark}M${x} ${hash}v${mark}M${x} ${W - hash}v${-mark}`;
+	}
+	return (
+		<>
+			<rect x={0} y={0} width={goal} height={W} fill={colors.key} stroke="none" />
+			<rect x={L - goal} y={0} width={goal} height={W} fill={colors.key} stroke="none" />
+			{Array.from({ length: 21 }, (_, k) => (
+				<line key={k} x1={goal + k * 5 * yd} y1={0} x2={goal + k * 5 * yd} y2={W} strokeWidth={k === 0 || k === 20 ? lw * 1.6 : lw} />
+			))}
+			<path d={ticks} />
+			{bothEnds(
+				L,
+				// Goalposts seen from above: the crossbar over the end line, 18 ft 6 in wide.
+				<line x1={0} y1={cy - 2.82} x2={0} y2={cy + 2.82} stroke="#F2C230" strokeOpacity={1} strokeWidth={lw * 2.2} />,
+			)}
+		</>
+	);
+}
+
+/**
+ * Rugby union (and sevens): in-goal areas, try lines, the 22 m lines and
+ * halfway, the dashed 10 m, 5 m and 15 m lines, and the H posts on each try line.
+ */
+function rugby({ L, W, lw }: Draw) {
+	const tryLine = 10;
+	const cy = W / 2;
+	const dash = `${lw * 5} ${lw * 5}`;
+	return (
+		<>
+			<line x1={L / 2} y1={0} x2={L / 2} y2={W} />
+			<line x1={L / 2 - 10} y1={0} x2={L / 2 - 10} y2={W} strokeDasharray={dash} />
+			<line x1={L / 2 + 10} y1={0} x2={L / 2 + 10} y2={W} strokeDasharray={dash} />
+			<line x1={tryLine + 5} y1={5} x2={tryLine + 5} y2={W - 5} strokeDasharray={dash} />
+			<line x1={L - tryLine - 5} y1={5} x2={L - tryLine - 5} y2={W - 5} strokeDasharray={dash} />
+			{[5, 15, W - 15, W - 5].map((y) => (
+				<line key={y} x1={tryLine} y1={y} x2={L - tryLine} y2={y} strokeDasharray={dash} />
+			))}
+			{bothEnds(
+				L,
+				<>
+					<line x1={tryLine} y1={0} x2={tryLine} y2={W} />
+					<line x1={tryLine + 22} y1={0} x2={tryLine + 22} y2={W} />
+					{/* The posts, 5.6 m apart, and the crossbar between them. */}
+					<line x1={tryLine} y1={cy - 2.8} x2={tryLine} y2={cy + 2.8} strokeWidth={lw * 2.2} />
+					<circle cx={tryLine} cy={cy - 2.8} r={lw * 1.6} fill="#FFFFFF" />
+					<circle cx={tryLine} cy={cy + 2.8} r={lw * 1.6} fill="#FFFFFF" />
+				</>,
+			)}
+		</>
+	);
+}
+
 const ICE_RED = "#C8102E";
 const ICE_BLUE = "#2456A6";
 
@@ -471,6 +541,8 @@ const MARKINGS: Record<Sport, (d: Draw) => ReactNode> = {
 	handball,
 	icehockey,
 	hockey,
+	americanfootball,
+	rugby,
 };
 
 const STRIPE_COUNT = 10;
