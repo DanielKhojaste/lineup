@@ -87,6 +87,8 @@ interface LibraryContextValue {
 	deletePlan: (id: string) => Promise<void>;
 	/** Put a plan in these folders (none, one or several). */
 	setPlanFolders: (id: string, folders: string[]) => Promise<void>;
+	/** Plans from shared files; sessionIds: sessions that got a new id here. */
+	addPlans: (plans: Plan[], sessionIds?: Map<string, string>) => Promise<Plan[]>;
 	/** Sessions on dates, in date order. */
 	calendar: CalendarEntry[];
 	/** Seasons and their phases, drawn as the timeline above the calendar. */
@@ -605,6 +607,29 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 				];
 				if (newFolders.length)
 					await writeIndex([...indexRef.current.folders, ...newFolders]);
+				return added;
+			},
+
+			addPlans: async (incoming, sessionIds) => {
+				const ids = new Set(plansRef.current.map((p) => p.id));
+				const added: Plan[] = [];
+				for (const plan of incoming) {
+					const copy: Plan = {
+						...plan,
+						id: ids.has(plan.id) ? newId() : plan.id,
+						topics: plan.topics.map((week) => ({
+							...week,
+							sessionIds: week.sessionIds.map((id) => sessionIds?.get(id) ?? id),
+						})),
+					};
+					ids.add(copy.id);
+					await savePlan(copy);
+					added.push(copy);
+				}
+				const newFolders = [
+					...new Set(added.flatMap((p) => p.meta.folders).filter((f) => !indexRef.current.folders.includes(f))),
+				];
+				if (newFolders.length) await writeIndex([...indexRef.current.folders, ...newFolders]);
 				return added;
 			},
 

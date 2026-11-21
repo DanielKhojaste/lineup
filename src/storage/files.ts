@@ -6,6 +6,8 @@ import {
 	parseBoard,
 } from "../model/file";
 import { encodeSharedSession, parseSharedSession, SharedSession } from "../model/sessionFile";
+import { encodeSharedPlan, parseSharedPlan, SharedPlan } from "../model/planFile";
+import { Plan, PLAN_EXTENSION } from "../model/plan";
 import {
 	Session,
 	SESSION_EXTENSION,
@@ -92,6 +94,16 @@ export function exportBoardFile(board: Board) {
 		FILE_EXTENSION,
 		"Lineup board",
 		encodeBoardFile(board),
+	);
+}
+
+/** Save a plan to share, with every session it uses and their drills inside. */
+export function exportPlanDocument(plan: Plan, sessions: Session[], drills: Board[]) {
+	return saveFile(
+		fileNameFor(plan.meta.title, PLAN_EXTENSION, "Untitled plan"),
+		PLAN_EXTENSION,
+		"Lineup plan",
+		encodeSharedPlan(plan, sessions, drills),
 	);
 }
 
@@ -253,16 +265,12 @@ export function exportPng(board: Board, png: Uint8Array) {
 }
 
 /**
- * Let the user pick boards (`.lineup`) and sessions (`.lineup-session`) and
- * read them. Files that fail to open are reported, not thrown.
+ * Let the user pick boards (`.lineup`), sessions (`.lineup-session`) and
+ * plans (`.lineup-plan`) and read them. Files that fail to open are reported, not thrown.
  */
-export async function pickLibraryFiles(): Promise<{
-	boards: Board[];
-	sessions: SharedSession[];
-	problems: string[];
-}> {
+export async function pickLibraryFiles(): Promise<LibraryFiles> {
 	const files: { name: string; bytes: Uint8Array }[] = [];
-	const extensions = [FILE_EXTENSION, SESSION_EXTENSION];
+	const extensions = [FILE_EXTENSION, SESSION_EXTENSION, PLAN_EXTENSION];
 
 	if (isTauri()) {
 		const { open } = await import("@tauri-apps/plugin-dialog");
@@ -270,9 +278,10 @@ export async function pickLibraryFiles(): Promise<{
 		const picked = await open({
 			multiple: true,
 			filters: [
-				{ name: "Lineup boards and sessions", extensions },
+				{ name: "Lineup boards, sessions and plans", extensions },
 				{ name: "Lineup board", extensions: [FILE_EXTENSION] },
 				{ name: "Lineup session", extensions: [SESSION_EXTENSION] },
+				{ name: "Lineup plan", extensions: [PLAN_EXTENSION] },
 			],
 		});
 		const paths =
@@ -301,50 +310,51 @@ export async function pickLibraryFiles(): Promise<{
 	return readLibraryFiles(files);
 }
 
-/** Files dropped on the app (from the computer): the board and session files among them. */
-export async function droppedLibraryFiles(list: FileList | File[]): Promise<{
-	boards: Board[];
-	sessions: SharedSession[];
-	problems: string[];
-}> {
+/** Files dropped on the app (from the computer): the board, session and plan files among them. */
+export async function droppedLibraryFiles(list: FileList | File[]): Promise<LibraryFiles> {
 	const files: { name: string; bytes: Uint8Array }[] = [];
 	const skipped: string[] = [];
 	for (const file of [...list]) {
-		if (!/\.(lineup|lineup-session)$/i.test(file.name)) skipped.push(file.name);
+		if (!/\.(lineup|lineup-session|lineup-plan)$/i.test(file.name)) skipped.push(file.name);
 		else files.push({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
 	}
 	const read = readLibraryFiles(files);
 	return {
 		...read,
-		problems: [...read.problems, ...skipped.map((n) => `${n}: not a Lineup board or session`)],
+		problems: [...read.problems, ...skipped.map((n) => `${n}: not a Lineup board, session or plan`)],
 	};
 }
 
-/** Boards and sessions from files' bytes. Files that fail to open are reported, not thrown. */
-export function readLibraryFiles(files: { name: string; bytes: Uint8Array }[]): {
+export interface LibraryFiles {
 	boards: Board[];
 	sessions: SharedSession[];
+	plans: SharedPlan[];
 	problems: string[];
-} {
+}
+
+/** Boards, sessions and plans from files' bytes. Files that fail to open are reported, not thrown. */
+export function readLibraryFiles(files: { name: string; bytes: Uint8Array }[]): LibraryFiles {
 	const boards: Board[] = [];
 	const sessions: SharedSession[] = [];
+	const plans: SharedPlan[] = [];
 	const problems: string[] = [];
 	for (const { name, bytes } of files) {
 		try {
 			const doc = readLibraryDocument(bytes);
 			if (doc.kind === "session") sessions.push(doc);
+			else if (doc.kind === "plan") plans.push(doc);
 			else boards.push(doc.board);
 		} catch (error) {
 			problems.push(`${name}: ${(error as Error).message}`);
 		}
 	}
-	return { boards, sessions, problems };
+	return { boards, sessions, plans, problems };
 }
 
-/** A board or a session from a file's bytes, told apart by what's inside rather than the file name. */
+/** A board, session or plan from a file's bytes, told apart by what's inside rather than the file name. */
 export function readLibraryDocument(
 	bytes: Uint8Array,
-): { kind: "board"; board: Board } | ({ kind: "session" } & SharedSession) {
+): { kind: "board"; board: Board } | ({ kind: "session" } & SharedSession) | ({ kind: "plan" } & SharedPlan) {
 	const text = decodeDocumentText(bytes);
 	let docType: unknown;
 	try {
@@ -352,7 +362,7 @@ export function readLibraryDocument(
 	} catch {
 		docType = undefined;
 	}
-	return docType === "session"
-		? { kind: "session", ...parseSharedSession(text) }
-		: { kind: "board", board: parseBoard(text) };
+	if (docType === "session") return { kind: "session", ...parseSharedSession(text) };
+	if (docType === "plan") return { kind: "plan", ...parseSharedPlan(text) };
+	return { kind: "board", board: parseBoard(text) };
 }

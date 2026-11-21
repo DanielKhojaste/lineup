@@ -10,6 +10,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- **Share a plan as one file** (a plan's ⋯ › Export › Plan file): the `.lineup-plan` carries every session the plan uses and every drill in them. Importing it (Import, or drop it on the library) adds the plan, its sessions and drills; ones you already have (the same session or drill) aren't added again
 - **Export each step as a PNG** (a play's Export menu): one picture per step, step 1 being the starting position, together in one .zip ("Third-man run - step 1.png"…)
 - A warning under Teams when two teams on the board have kits that look alike ("Home and Riverside look alike on the board. Try another kit color."); only teams with players count
 - Sync sends up to 50 changes per request, so the first sync of a big library is quick (it falls back to one at a time on a database without the new `push_items`)

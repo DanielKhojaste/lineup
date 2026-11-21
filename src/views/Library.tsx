@@ -17,6 +17,7 @@ import { TEXT_LIMITS, truncate } from "../utils/text";
 import { BOARD_TYPE_LABELS } from "../model/board";
 import { Session, sessionTitle } from "../model/session";
 import { drillsOf, sameDrill } from "../model/sessionFile";
+import { contentsOf, sameSession } from "../model/planFile";
 import { isSport, pitchLabel, Sport, SPORT_INFO, SPORTS } from "../model/sports";
 import { SportChips } from "../components/ui/PickerFilters";
 import ColorSwatches from "../components/calendar/ColorSwatches";
@@ -28,6 +29,7 @@ import {
 	exportPng,
 	exportSessionDocument,
 	pickLibraryFiles,
+	exportPlanDocument,
 	droppedLibraryFiles,
 } from "../storage/files";
 import { useSessionExport } from "../export/useSessionExport";
@@ -462,6 +464,20 @@ export default function Library() {
 		},
 		folderSubmenu(plan.meta.folders, (f) => library.setPlanFolders(plan.id, f)),
 		"separator",
+		{
+			label: "Export",
+			submenu: [
+				{
+					label: "Plan file (.lineup-plan)",
+					onSelect: () =>
+						run(() => {
+							const { sessions: inside, drills } = contentsOf(plan, library.getSession, library.getBoard);
+							return exportPlanDocument(plan, inside, drills);
+						}, "Export failed"),
+				},
+			],
+		},
+		"separator",
 		{ label: "Delete…", danger: true, onSelect: () => setDeletingPlan(plan) },
 	];
 	const openSession = (id: string) => navigate(`/session/${id}`);
@@ -738,8 +754,8 @@ export default function Library() {
 	/** Import from picked or dropped files. */
 	const importFrom = (read: () => Promise<Awaited<ReturnType<typeof pickLibraryFiles>>>) =>
 		run(async () => {
-			const { boards, sessions, problems } = await read();
-			if (!boards.length && !sessions.length && !problems.length) return;
+			const { boards, sessions, plans, problems } = await read();
+			if (!boards.length && !sessions.length && !plans.length && !problems.length) return;
 			// Everything imported is marked, so it shows under "Imported" and not
 			// in "Not in a folder". Boards and sessions picked here land in the
 			// folder being viewed; the drills inside a session stay out of folders.
@@ -756,7 +772,7 @@ export default function Library() {
 			const sourceIds = boards.map((b) => b.id);
 			const boardIds = new Map<string, string>();
 			let alreadyHad = 0;
-			for (const { drills } of sessions)
+			for (const { drills } of [...sessions, ...plans])
 				for (const drill of drills) {
 					if (sourceIds.includes(drill.id) || boardIds.has(drill.id)) continue;
 					// The same drill is already here (the coach's own, or imported before): use it.
@@ -776,6 +792,34 @@ export default function Library() {
 				sessions.map((s) => imported(s.session)),
 				boardIds,
 			);
+			// A plan's sessions: one already here (the same session) is used, not added again.
+			const sessionIds = new Map<string, string>();
+			const planSessions: Session[] = [];
+			for (const { sessions: inside } of plans)
+				for (const s of inside) {
+					if (sessionIds.has(s.id) || planSessions.some((x) => x.id === s.id)) continue;
+					const existing = library.getSession(s.id);
+					if (existing && sameSession(existing, s)) {
+						sessionIds.set(s.id, s.id);
+						continue;
+					}
+					planSessions.push(s);
+				}
+			const addedPlanSessions = await library.addSessions(
+				planSessions.map((s) => imported(s, [])),
+				boardIds,
+			);
+			planSessions.forEach((s, i) => sessionIds.set(s.id, addedPlanSessions[i].id));
+			const addedPlans = await library.addPlans(
+				plans.map(({ plan }) => ({
+					...plan,
+					meta: {
+						...plan.meta,
+						folders: plan.meta.folders.length ? plan.meta.folders : currentFolder ? [currentFolder] : [],
+					},
+				})),
+				sessionIds,
+			);
 
 			const known = new Set([
 				...library.boards.map((b) => b.id),
@@ -794,10 +838,12 @@ export default function Library() {
 				`${n} ${word}${n === 1 ? "" : "s"}`;
 			const done = [
 				addedBoards.length && plural(addedBoards.length, "board"),
-				addedSessions.length && plural(addedSessions.length, "session"),
+				addedSessions.length + addedPlanSessions.length &&
+					plural(addedSessions.length + addedPlanSessions.length, "session"),
+				addedPlans.length && plural(addedPlans.length, "plan"),
 			].filter(Boolean);
 			const parts = [];
-			if (done.length) parts.push(`Imported ${done.join(" and ")}.`);
+			if (done.length) parts.push(`Imported ${done.length > 1 ? `${done.slice(0, -1).join(", ")} and ${done.at(-1)}` : done[0]}.`);
 			if (alreadyHad)
 				parts.push(
 					alreadyHad === 1
