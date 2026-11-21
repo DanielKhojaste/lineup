@@ -24,6 +24,8 @@ Everything is stored as files on your computer, and the app works without an acc
 
 ## Features
 
+How to use everything below: the **[user guide](docs/user-guide.md)**.
+
 ### Any team sport
 
 - Soccer, futsal, basketball, volleyball, handball, ice hockey and field hockey, each drawn to scale with its own markings
