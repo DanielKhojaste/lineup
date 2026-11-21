@@ -1,9 +1,12 @@
 name: Desktop builds
 
 # Builds the installers for Windows, macOS and Linux on GitHub's machines, so
-# the app can be tried on a computer you don't own. Run it from the Actions tab
-# ("Run workflow", pick a branch), or it runs by itself when a version tag is
-# pushed. The installers are attached to the run as downloads ("Artifacts").
+# the app can be tried on a computer you don't own. It runs by itself only when
+# a version tag is pushed (a release, from main), or by hand from the Actions
+# tab ("Run workflow", pick a branch). Each run costs Actions minutes on a
+# private repo, the Mac build most of all (minutes count 10 times): for
+# testing, build Windows on your own computer instead (`npm run tauri build`).
+# The installers are attached to the run as downloads ("Artifacts").
 on:
   workflow_dispatch:
   push:
@@ -30,6 +33,8 @@ jobs:
             os: ubuntu-22.04
             args: ""
     runs-on: ${{ matrix.os }}
+    # A stuck build stops here instead of using up minutes.
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repo

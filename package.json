@@ -11,7 +11,8 @@
 		"tauri": "tauri",
 		"test": "vitest run",
 		"version:sync": "node scripts/sync-version.mjs",
-		"version:check": "node scripts/sync-version.mjs --check"
+		"version:check": "node scripts/sync-version.mjs --check",
+		"check": "npm run version:check && tsc --noEmit -p . && vitest run && vite build"
 	},
 	"dependencies": {
 		"@fontsource/ibm-plex-mono": "^5.1.1",
