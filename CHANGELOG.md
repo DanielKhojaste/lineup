@@ -42,6 +42,11 @@ This project adheres to semantic versioning (0.x during early development).
 
 ---
 
+### Security
+
+- A content security policy in the desktop app: only Lineup's own code runs, pictures and fonts come only from the app itself, and the only server it can talk to is Lineup Cloud. Checked with board and session exports (PDF, PNG), playing, the session preview, the calendar, plans and signing in
+
+
 ## [0.9.0] - 2026-11-18
 
 ### Added
