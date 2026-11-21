@@ -10,6 +10,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- Tests that open the files saved by earlier versions (boards from v0.6.0 and v0.7.0, a session from v0.8.1, a plan, calendar, library index, session and boards from v0.9.0), so a change can't stop old files opening
 - **Account** (Settings › Account) for Lineup Cloud: create an account with an email and password, sign in, sign out (this computer only), and forgot password with a code sent by email. Plain messages for wrong passwords, accounts that already exist, expired codes and no internet. Shows the subscription the server has on file. The cloud code only loads for people who use it; nothing is sent anywhere otherwise
 - Account: change your password (asks for the current one) and remove your account (asks for the password; the boards on this computer stay)
 - **Baseball**: a full field (home plate at the bottom, foul lines to the poles at 99 m, the fence 122 m out in center field) or the **infield** up close (the diamond, the mound, the infield dirt), a baseball with its seams, and baseball topics (Hitting, Pitching, Base running, Cutoffs and relays…). Its team letters are BS, and basketball's become BK
