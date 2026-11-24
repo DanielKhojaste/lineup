@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { boardStepsToZip, boardToPng } from "../../export/png";
+import { boardAtStep } from "../../model/animation";
 import { useEditor } from "../../state/EditorContext";
 import { SaveStatus } from "../../state/useAutosave";
 import { exportBoardFile, exportPng, exportStepPictures } from "../../storage/files";
@@ -118,9 +119,19 @@ export default function TopBar({
 				button={<Icon name="download" size={18} />}
 				items={[
 					{
-						label: "Export PNG image",
+						// A board with steps: the step on screen, as it stands there.
+						label:
+							state.board.steps.length > 0
+								? `Export PNG image (step ${state.step + 1})`
+								: "Export PNG image",
 						onSelect: exportWith(async () =>
-							exportPng(state.board, await boardToPng(state.board)),
+							state.board.steps.length > 0
+								? exportPng(
+										state.board,
+										await boardToPng(boardAtStep(state.board, state.step)),
+										state.step + 1,
+									)
+								: exportPng(state.board, await boardToPng(state.board)),
 						),
 					},
 					...(state.board.steps.length > 0

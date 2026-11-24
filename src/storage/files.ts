@@ -265,9 +265,10 @@ export function exportStepPictures(board: Board, zip: Uint8Array) {
 	);
 }
 
-export function exportPng(board: Board, png: Uint8Array) {
+/** Save a picture of a board. `step` (from 1) goes in the file name for a board with steps. */
+export function exportPng(board: Board, png: Uint8Array, step?: number) {
 	return saveFile(
-		fileNameFor(board.meta.title, "png"),
+		fileNameFor(step ? `${board.meta.title} - step ${step}` : board.meta.title, "png"),
 		"png",
 		"PNG image",
 		png,
