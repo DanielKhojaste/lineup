@@ -1,4 +1,6 @@
 import { BOARD_TYPE_LABELS } from "../../model/board";
+import { progressionBoard, progressionsOf } from "../../model/progressions";
+import { getPreviewChoice } from "../../preview/designs";
 import { focusView } from "../../model/focusView";
 import {
 	blockStages,
@@ -201,6 +203,7 @@ function blockName(block: SessionBlock, stage: string): string {
 
 /** The summary: each drill beside its diagram, the other blocks as short rows. */
 function SummaryBlocks({ session, getBoard, ink, times, stages }: PartsProps) {
+	const design = getPreviewChoice("progressions");
 	return (
 		<>
 			{session.blocks.map((block, i) => {
@@ -233,7 +236,11 @@ function SummaryBlocks({ session, getBoard, ink, times, stages }: PartsProps) {
 				const board = getBoard(block.boardId);
 				const notes = board?.notes;
 				const points = notes?.coachingPoints.filter(Boolean) ?? [];
-				const variations = notes?.variations.filter(Boolean) ?? [];
+				// (Preview) Drawn progressions get pictures; in design B a drawn line isn't listed again.
+				const progressions = board ? progressionsOf(board) : [];
+				const variations = (notes?.variations.filter(Boolean) ?? []).filter(
+					(v) => design === "tabs" || !progressions.some((p) => p.title === v),
+				);
 				const mini = (
 					[
 						["Players", notes?.players],
@@ -275,9 +282,25 @@ function SummaryBlocks({ session, getBoard, ink, times, stages }: PartsProps) {
 									)}
 								</ul>
 							)}
+														{board && progressions.length > 0 && (
+								<div className="sheet__then">
+									{progressions.map((p) => {
+										const pb = progressionBoard(board, p);
+										return (
+											<div key={p.id} className="sheet__then-item">
+												<BoardPreview board={pb} view={focusView(pb)} ink={ink} />
+												<span>
+													Then: {p.title}
+													{p.duration && ` (${p.duration})`}
+												</span>
+											</div>
+										);
+									})}
+								</div>
+							)}
 							{variations.length > 0 && (
 								<>
-									<div className="sheet__label">Progressions</div>
+									<div className="sheet__label">{design === "tabs" ? "Variations" : "Progressions"}</div>
 									<ul className="sheet__list">
 										{variations.slice(0, SUMMARY_POINTS).map((v, j) => (
 											<li key={j}>{v}</li>
@@ -308,6 +331,7 @@ function SummaryBlocks({ session, getBoard, ink, times, stages }: PartsProps) {
  * notes. Same style as the summary.
  */
 function DetailsPages({ session, getBoard, ink, times, stages }: PartsProps) {
+	const design = getPreviewChoice("progressions");
 	const drills = session.blocks.map((b, i) => ({ b, i })).filter(({ b }) => b.kind === "drill");
 	const pageOf = new Map(drills.map(({ b }, n) => [b.id, n + 2]));
 	return (
@@ -354,7 +378,11 @@ function DetailsPages({ session, getBoard, ink, times, stages }: PartsProps) {
 				const board = getBoard(block.boardId);
 				const notes = board?.notes;
 				const points = notes?.coachingPoints.filter(Boolean) ?? [];
-				const variations = notes?.variations.filter(Boolean) ?? [];
+				// (Preview) Drawn progressions get pictures; in design B a drawn line isn't listed again.
+				const progressions = board ? progressionsOf(board) : [];
+				const variations = (notes?.variations.filter(Boolean) ?? []).filter(
+					(v) => design === "tabs" || !progressions.some((p) => p.title === v),
+				);
 				const mini = (
 					[
 						["Players", notes?.players],
@@ -398,9 +426,25 @@ function DetailsPages({ session, getBoard, ink, times, stages }: PartsProps) {
 										<p className="sheet__text">{notes.description}</p>
 									</>
 								)}
+																{board && progressions.length > 0 && (
+									<div className="sheet__then">
+										{progressions.map((p) => {
+											const pb = progressionBoard(board, p);
+											return (
+												<div key={p.id} className="sheet__then-item">
+													<BoardPreview board={pb} view={focusView(pb)} ink={ink} />
+													<span>
+														Then: {p.title}
+														{p.duration && ` (${p.duration})`}
+													</span>
+												</div>
+											);
+										})}
+									</div>
+								)}
 								{variations.length > 0 && (
 									<>
-										<div className="sheet__label">Progressions</div>
+										<div className="sheet__label">{design === "tabs" ? "Variations" : "Progressions"}</div>
 										<ul className="sheet__list">
 											{variations.map((v, j) => (
 												<li key={j}>{v}</li>

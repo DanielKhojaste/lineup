@@ -16,6 +16,7 @@ import {
 } from "../model/drawings";
 import { Board, LineDrawing, PlayerNode, Point } from "../model/types";
 import {
+	canonicalBoard,
 	createEditorState,
 	EditorAction,
 	EditorState,
@@ -768,5 +769,43 @@ describe("shirt numbers", () => {
 		expect(parseShirtNumber("07")).toBe(7);
 		expect(parseShirtNumber("23a")).toBe(23);
 		expect(parseShirtNumber("")).toBeUndefined();
+	});
+});
+
+describe("(preview) progressions drawn as boards", () => {
+	const start = () => {
+		const board = createBoard("Rondo", { sport: "soccer", variant: "full" });
+		board.nodes.push(createPlayer(0.3, 0.3, "home"));
+		return createEditorState(board);
+	};
+
+	it("a new progression copies the tab on screen and opens it", () => {
+		const s = editorReducer(start(), { type: "addProgression", title: "Progression 1", from: "tab" });
+		expect(s.tab).toBe(0);
+		expect(s.board.nodes).toHaveLength(1);
+		expect(canonicalBoard(s).progressions).toHaveLength(1);
+	});
+
+	it("saves the drill's own content on top, whatever tab is open", () => {
+		let s = editorReducer(start(), { type: "addProgression", title: "P1", from: "tab" });
+		const id = s.board.nodes[0].id;
+		s = editorReducer(s, { type: "updateNodes", ids: [id], patch: { x: 0.6 } });
+		const saved = canonicalBoard(s);
+		expect(saved.nodes[0].x).toBeCloseTo(0.3);
+		expect(saved.progressions?.[0].nodes[0].x).toBeCloseTo(0.6);
+		s = editorReducer(s, { type: "openTab", index: -1 });
+		expect(s.board.nodes[0].x).toBeCloseTo(0.3);
+		expect(s.board.progressions?.[0].nodes[0].x).toBeCloseTo(0.6);
+	});
+
+	it("design B: drawing a line names the progression after it, and renaming the line renames it", () => {
+		let s = editorReducer(start(), { type: "addLine", text: "Two touches" });
+		s = editorReducer(s, { type: "addProgression", title: "Two touches", from: "drill" });
+		s = editorReducer(s, { type: "openTab", index: -1 });
+		s = editorReducer(s, { type: "editLine", line: 0, text: "Two touches max" });
+		expect(s.board.progressions?.[0].title).toBe("Two touches max");
+		s = editorReducer(s, { type: "removeLine", line: 0 });
+		expect(s.board.progressions).toHaveLength(0);
+		expect(s.board.notes.variations).toHaveLength(0);
 	});
 });

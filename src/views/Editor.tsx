@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Board from "../components/board/Board";
 import BoardOnly, { Peek } from "../components/shell/BoardOnly";
 import ChangeFieldDialog from "../components/shell/ChangeFieldDialog";
+import ProgressionBar from "../components/board/ProgressionBar";
 import Loader from "../components/Loader";
 import SettingsDialog from "../components/shell/SettingsDialog";
 import SidePanel from "../components/shell/SidePanel";
 import ToolRail from "../components/shell/ToolRail";
 import TopBar from "../components/shell/TopBar";
 import { Board as BoardDoc } from "../model/types";
+import { canonicalBoard } from "../state/editor";
 import { EditorProvider, useEditor } from "../state/EditorContext";
 import { useLibrary } from "../state/LibraryContext";
 import { useAutosave } from "../state/useAutosave";
@@ -22,7 +24,9 @@ function EditorLayout() {
 	// Opened from a session: the back button goes back to it.
 	const from = (useLocation().state as { from?: string } | null)?.from;
 	const [settingsOpen, setSettingsOpen] = useState(false);
-	const { status, flush } = useAutosave(state.board, library.saveBoard);
+	// (Preview) Saved with the drill's own content on top, whatever tab is open.
+	const saved = useMemo(() => canonicalBoard(state), [state.board, state.drill, state.tab]);
+	const { status, flush } = useAutosave(saved, library.saveBoard);
 	useShortcuts(!settingsOpen && !fieldDialogOpen);
 	// "Board only": the menus are hidden and the board takes the whole window;
 	// the arrows on its edges show one menu at a time over it. Off whenever a
@@ -82,7 +86,10 @@ function EditorLayout() {
 			<h1 className="visually-hidden">{state.board.meta.title}</h1>
 			<div className="editor__body" role="main">
 				<ToolRail />
-				<Board />
+				<div className="editor__center">
+					<ProgressionBar />
+					<Board />
+				</div>
 				<SidePanel />
 				{boardOnly && (
 					<BoardOnly peek={peek} onPeek={setPeek} onExit={toggleBoardOnly} />

@@ -11,6 +11,7 @@ import {
 	nextShirtNumber,
 } from "../model/board";
 import { boardAtStep, createStep, pruneSteps } from "../model/animation";
+import { contentOf, newProgression, progressionsOf, TabContent } from "../model/progressions";
 import { clampToBounds, fieldBounds, isSideways } from "../model/sports";
 import {
 	DEFAULT_TOOL_STYLES,
@@ -76,6 +77,13 @@ export interface EditorState {
 	 * step n. Moving markers on a step records where they go in that step.
 	 */
 	step: number;
+	/**
+	 * (Preview) Which tab is on the board: -1 for the drill, else a progression.
+	 * On a progression, `board` holds that progression's markers, drawings and
+	 * steps (everything else is the drill's), and `drill` keeps the drill's own.
+	 */
+	tab: number;
+	drill: TabContent | null;
 }
 
 export interface NodePatch {
@@ -157,7 +165,19 @@ export type EditorAction =
 	| { type: "deleteStep"; step: number }
 	| { type: "setStepDuration"; step: number; duration: number }
 	/** Set (or with null, remove) where a marker goes in the current step. */
-	| { type: "setMove"; id: string; move: Move | null };
+	| { type: "setMove"; id: string; move: Move | null }
+	// (Preview) Progressions drawn as boards.
+	| { type: "openTab"; index: number }
+	| { type: "addProgression"; title: string; from: "tab" | "drill" }
+	| {
+			type: "updateProgression";
+			index: number;
+			patch: { title?: string; note?: string; duration?: string };
+	  }
+	| { type: "removeProgression"; index: number }
+	| { type: "editLine"; line: number; text: string }
+	| { type: "addLine"; text: string }
+	| { type: "removeLine"; line: number };
 
 export function createEditorState(board: Board = createBoard()): EditorState {
 	return {
@@ -169,7 +189,112 @@ export function createEditorState(board: Board = createBoard()): EditorState {
 		toolStyles: structuredClone(DEFAULT_TOOL_STYLES),
 		gestureBase: null,
 		step: 0,
+		tab: -1,
+		drill: null,
 	};
+}
+
+/**
+ * (Preview) The board as it's saved: the drill's own content at the top, and
+ * the progression on screen (if any) back in its place in the list.
+ */
+export function canonicalBoard(state: EditorState): Board {
+	const { board, tab, drill } = state;
+	if (tab < 0 || !drill) return board;
+	return {
+		...board,
+		...drill,
+		progressions: progressionsOf(board).map((p, i) => (i === tab ? { ...p, ...contentOf(board) } : p)),
+	};
+}
+
+/** (Preview) Show a tab of a saved board. Its own history, so undo stays on the tab. */
+function openTab(state: EditorState, saved: Board, index: number): EditorState {
+	const progression = progressionsOf(saved)[index];
+	const fresh = { past: [], future: [], selection: [], step: 0, gestureBase: null };
+	if (!progression) return { ...state, ...fresh, board: saved, tab: -1, drill: null };
+	return {
+		...state,
+		...fresh,
+		board: { ...saved, ...contentOf(progression) },
+		tab: index,
+		drill: contentOf(saved),
+	};
+}
+
+/**
+ * (Preview) Change the list of progressions. On the drill it's an ordinary,
+ * undoable change; on a progression, the board is saved, changed and opened
+ * again on `open` (a progression's index, or -1 for the drill).
+ */
+function restructure(state: EditorState, change: (saved: Board) => Board, open: number): EditorState {
+	if (state.tab < 0 && open < 0) return commit(state, change(state.board));
+	return openTab(state, change(canonicalBoard(state)), open);
+}
+
+function progressionAction(state: EditorState, action: EditorAction): EditorState | null {
+	const board = state.board;
+	const list = progressionsOf(board);
+	switch (action.type) {
+		case "openTab":
+			if (action.index === state.tab) return state;
+			return openTab(state, canonicalBoard(state), action.index);
+		case "addProgression": {
+			const saved = canonicalBoard(state);
+			const from = action.from === "tab" ? contentOf(board) : contentOf(saved);
+			const next = { ...saved, progressions: [...progressionsOf(saved), newProgression(action.title, from)] };
+			return openTab(state, next, progressionsOf(next).length - 1);
+		}
+		case "updateProgression": {
+			if (!list[action.index]) return state;
+			const progressions = list.map((p, i) => (i === action.index ? { ...p, ...action.patch } : p));
+			return commit(state, { ...board, progressions });
+		}
+		case "removeProgression": {
+			if (!list[action.index]) return state;
+			const open = state.tab === action.index ? -1 : state.tab > action.index ? state.tab - 1 : state.tab;
+			return restructure(
+				state,
+				(saved) => ({ ...saved, progressions: progressionsOf(saved).filter((_, i) => i !== action.index) }),
+				open,
+			);
+		}
+		case "editLine": {
+			const old = board.notes.variations[action.line];
+			if (old === undefined || old === action.text) return state;
+			const variations = board.notes.variations.map((v, i) => (i === action.line ? action.text : v));
+			// A drawn line keeps its drawing: the progression is renamed with it.
+			const progressions = list.map((p) => (p.title === old ? { ...p, title: action.text } : p));
+			return commit(state, {
+				...board,
+				notes: { ...board.notes, variations },
+				...(board.progressions ? { progressions } : {}),
+			});
+		}
+		case "addLine":
+			if (!action.text.trim()) return state;
+			return commit(state, {
+				...board,
+				notes: { ...board.notes, variations: [...board.notes.variations, action.text.trim()] },
+			});
+		case "removeLine": {
+			const text = board.notes.variations[action.line];
+			if (text === undefined) return state;
+			const drawn = list.findIndex((p) => p.title === text);
+			const open = drawn < 0 ? state.tab : state.tab === drawn ? -1 : state.tab > drawn ? state.tab - 1 : state.tab;
+			return restructure(
+				state,
+				(saved) => ({
+					...saved,
+					notes: { ...saved.notes, variations: saved.notes.variations.filter((_, i) => i !== action.line) },
+					progressions: progressionsOf(saved).filter((_, i) => i !== drawn),
+				}),
+				open,
+			);
+		}
+		default:
+			return null;
+	}
 }
 
 function has<T extends object>(patch: T, key: keyof T): boolean {
@@ -875,6 +1000,10 @@ function reduce(state: EditorState, action: EditorAction): EditorState {
 			steps[state.step - 1] = { ...current, moves };
 			return commit(state, { ...board, steps });
 		}
+
+		default:
+			// (Preview) Progression actions are handled before this.
+			return state;
 	}
 }
 
@@ -886,7 +1015,7 @@ export function editorReducer(
 	state: EditorState,
 	action: EditorAction,
 ): EditorState {
-	const next = reduce(state, action);
+	const next = progressionAction(state, action) ?? reduce(state, action);
 	return next.step > next.board.steps.length
 		? { ...next, step: next.board.steps.length }
 		: next;

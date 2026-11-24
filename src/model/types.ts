@@ -206,6 +206,22 @@ export interface PitchSettings {
 	sideways?: boolean;
 }
 
+/**
+ * A progression (or variation) of a drill drawn as a board of its own: the
+ * drill's field, teams and display, with its own markers, drawings and steps.
+ */
+export interface Progression {
+	id: string;
+	title: string;
+	/** What changes from the drill. */
+	note: string;
+	/** How long it runs, as typed ("6 min"). */
+	duration: string;
+	nodes: BoardNode[];
+	drawings: Drawing[];
+	steps: Step[];
+}
+
 export interface Board {
 	schemaVersion: typeof SCHEMA_VERSION;
 	id: string;
@@ -226,6 +242,8 @@ export interface Board {
 	 * each step moves some markers on from where the previous step left them.
 	 */
 	steps: Step[];
+	/** (Preview) Progressions drawn as boards, in order. */
+	progressions?: Progression[];
 }
 
 /** Where a marker goes in one step of an animation. */

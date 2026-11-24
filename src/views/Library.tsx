@@ -21,6 +21,8 @@ import { drillsOf, namesake, sameBoardContent, sameDrill } from "../model/sessio
 import { contentsOf, sameSession } from "../model/planFile";
 import { isSport, pitchLabel, Sport, SPORT_INFO, SPORTS } from "../model/sports";
 import { activeSport, SportChips } from "../components/ui/PickerFilters";
+import { usePreviewChoice } from "../preview/designs";
+import { progressionsOf } from "../model/progressions";
 import ColorSwatches from "../components/calendar/ColorSwatches";
 import { Board, PitchSettings } from "../model/types";
 import { allFolders, useLibrary } from "../state/LibraryContext";
@@ -105,6 +107,9 @@ function matches(board: Board, query: string): boolean {
 		notes.ageGroup,
 		notes.description,
 		...notes.coachingPoints,
+		...notes.variations,
+		// (Preview) Drawn progressions are found by their name too.
+		...progressionsOf(board).map((p) => p.title),
 	]
 		.join(" ")
 		.toLowerCase()
@@ -149,6 +154,16 @@ function BoardCard({
 		`Edited ${relativeTime(board.meta.updatedAt)}`,
 	].filter(Boolean);
 	const { openMenu } = useContextMenu();
+	// (Preview) How many progressions the drill has, in each design's words.
+	const design = usePreviewChoice("progressions");
+	const drawn = progressionsOf(board).length;
+	const textOnly = board.notes.variations.filter((v) => v.trim() && !progressionsOf(board).some((p) => p.title === v)).length;
+	const progressionChip =
+		drawn === 0
+			? null
+			: design === "tabs"
+				? `+${drawn} progression${drawn === 1 ? "" : "s"}`
+				: `${drawn} drawn${textOnly ? ` · ${textOnly} text` : ""}`;
 	return (
 		<article
 			data-card={`b:${board.id}`}
@@ -163,7 +178,10 @@ function BoardCard({
 				title={board.meta.title}
 			>
 				{selection.selecting && <CardCheck checked={selection.selected} />}
-				<BoardPreview board={board} className="board-card__preview" decorative />
+				<span className="board-card__picture">
+					<BoardPreview board={board} className="board-card__preview" decorative />
+					{progressionChip && <span className="board-card__chip">{progressionChip}</span>}
+				</span>
 				<span className="board-card__title">{board.meta.title}</span>
 				<span className="board-card__meta">{details.join(" · ")}</span>
 			</button>

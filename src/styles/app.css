@@ -6987,3 +6987,282 @@ div.plan-outline__week {
 	font-weight: 600;
 	pointer-events: none;
 }
+/* ----------------------- Preview branch: design switch ----------------------- */
+
+.design-switcher {
+	position: fixed;
+	left: 12px;
+	bottom: 12px;
+	z-index: 900;
+	max-width: 360px;
+	border: 1px solid var(--accent);
+	border-radius: 10px;
+	background: var(--raised);
+	box-shadow: 0 12px 36px rgb(0 0 0 / 0.35);
+	font-size: 12px;
+}
+
+.design-switcher__body {
+	/* Scrolls inside rather than growing over the sidebar in a small window. */
+	max-height: min(60vh, 520px);
+	overflow-y: auto;
+}
+
+.design-switcher__head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	padding: 7px 10px;
+	border: 0;
+	background: none;
+	color: var(--accent-text);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.design-switcher__head svg:last-child {
+	margin-left: auto;
+}
+
+.design-switcher__body {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 2px 10px 10px;
+}
+
+.design-switcher__row {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.design-switcher__label {
+	color: var(--text-muted);
+	font-weight: 600;
+}
+
+.design-switcher p {
+	margin: 0;
+}
+
+/* (Preview branch) Session summary B: Duration and Time on each block. */
+
+/* ------------------- Preview branch: progressions as boards ------------------- */
+
+.editor__center {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	background: var(--board-bg);
+}
+
+.link-button--danger {
+	color: var(--danger);
+}
+
+/* A: a tab for the drill and one for each progression, above the field. */
+.progression-tabs {
+	display: flex;
+	align-items: flex-end;
+	gap: 4px;
+	padding: 8px 18px 0;
+	border-bottom: 1px solid var(--border);
+	overflow-x: auto;
+}
+
+.progression-tabs__tab {
+	display: flex;
+	align-items: center;
+	border: 1px solid transparent;
+	border-bottom: 0;
+	border-radius: 7px 7px 0 0;
+}
+
+.progression-tabs__tab.is-active {
+	background: var(--surface);
+	border-color: var(--border);
+	box-shadow: inset 0 2px 0 var(--accent);
+	margin-bottom: -1px;
+	padding-bottom: 1px;
+}
+
+.progression-tabs__button {
+	padding: 7px 12px;
+	color: var(--text-muted);
+	font-size: 13px;
+	white-space: nowrap;
+	max-width: 220px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.progression-tabs__tab.is-active .progression-tabs__button,
+.progression-tabs__button:hover {
+	color: var(--text);
+}
+
+.progression-tabs__remove {
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	margin-right: 6px;
+	border-radius: 4px;
+	color: var(--text-muted);
+}
+
+.progression-tabs__remove:hover {
+	background: var(--hover);
+	color: var(--danger);
+}
+
+.progression-tabs__add {
+	padding: 7px 12px;
+	color: var(--accent-text);
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.progression-tabs__add:hover {
+	color: var(--text);
+}
+
+/* B: on a progression, the way back to its drill. */
+.progression-crumbs {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 18px;
+	border-bottom: 1px solid var(--border);
+	font-size: 13px;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.progression-crumbs__back {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 8px 3px 4px;
+	border-radius: 6px;
+	color: var(--accent-text);
+	font-weight: 600;
+}
+
+.progression-crumbs__back:hover {
+	background: var(--accent-soft);
+}
+
+.progression-crumbs__sep {
+	color: var(--text-muted);
+}
+
+.progression-crumbs__here {
+	font-weight: 600;
+}
+
+.progression-crumbs .muted {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* B: the drill's list, drawn lines with their picture. */
+.progression-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.progression-list__item {
+	display: flex;
+	gap: 8px;
+	padding: 6px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-small);
+	background: var(--sunken);
+}
+
+.progression-list__thumb {
+	flex: 0 0 84px;
+	padding: 0;
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.progression-list__thumb svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.progression-list__body {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.progression-list__text {
+	font-size: 13px;
+}
+
+.progression-list__actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.progression-list__add .field__input {
+	width: 100%;
+}
+
+.board-card__picture {
+	position: relative;
+	display: block;
+}
+
+.board-card__chip {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: color-mix(in srgb, var(--surface) 88%, transparent);
+	color: var(--text);
+	font-size: 11.5px;
+	font-weight: 500;
+}
+
+/* On the session sheet: each drawn progression's picture, after the drill. */
+.sheet__then {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	gap: 8px;
+	margin: 8px 0 4px;
+	padding-top: 8px;
+	border-top: 1px dashed #cfd5da;
+}
+
+.sheet__then-item {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	font-size: 0.85em;
+}
+
+.sheet__then-item svg {
+	width: 100%;
+	height: auto;
+	border-radius: 3px;
+}

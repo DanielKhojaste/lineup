@@ -6,6 +6,8 @@ import { allFolders, useLibrary } from "../../state/LibraryContext";
 import { Icon } from "../Icon";
 import { BoardInput, BoardTextarea, Section } from "../ui/fields";
 import StagePicker from "../ui/StagePicker";
+import { usePreviewChoice } from "../../preview/designs";
+import { ProgressionList, ProgressionNotes } from "./ProgressionNotes";
 import { truncate } from "../../utils/text";
 
 const DETAIL_FIELDS: {
@@ -213,9 +215,12 @@ function NoteList({
 
 export default function NotesPanel() {
 	const { state, dispatch } = useEditor();
+	const design = usePreviewChoice("progressions");
 	const notes = state.board.notes;
 	const update = (patch: Partial<DrillNotes>) =>
 		dispatch({ type: "updateNotes", patch });
+	// (Preview) On a progression, its own notes.
+	if (state.tab >= 0) return <ProgressionNotes />;
 
 	return (
 		<div className="panel-body">
@@ -255,13 +260,17 @@ export default function NotesPanel() {
 				itemLabel="Coaching point"
 				addLabel="+ Add point"
 			/>
-			<NoteList
-				field="variations"
-				title="Variations and progressions"
-				itemLabel="Variation"
-				addLabel="+ Add a variation"
-				placeholder="e.g., Two touches only; add a second defender"
-			/>
+			{design === "list" ? (
+				<ProgressionList />
+			) : (
+				<NoteList
+					field="variations"
+					title="Other variations (text only)"
+					itemLabel="Variation"
+					addLabel="+ Add a variation"
+					placeholder="e.g., Two touches only; add a second defender"
+				/>
+			)}
 		</div>
 	);
 }

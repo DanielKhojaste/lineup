@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { boardStepsToZip, boardToPng } from "../../export/png";
 import { boardAtStep } from "../../model/animation";
+import { canonicalBoard } from "../../state/editor";
 import { useEditor } from "../../state/EditorContext";
 import { SaveStatus } from "../../state/useAutosave";
 import { exportBoardFile, exportPng, exportStepPictures } from "../../storage/files";
@@ -150,7 +151,8 @@ export default function TopBar({
 						: []),
 					{
 						label: "Export .lineup file",
-						onSelect: exportWith(() => exportBoardFile(state.board)),
+						// (Preview) The whole drill, with its progressions, whatever tab is open.
+						onSelect: exportWith(() => exportBoardFile(canonicalBoard(state))),
 					},
 				]}
 			/>

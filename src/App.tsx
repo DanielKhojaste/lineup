@@ -1,3 +1,4 @@
+import DesignSwitcher from "./preview/DesignSwitcher";
 import { ContextMenuProvider } from "./components/ui/ContextMenu";
 import ViewManager from "./router/ViewManager";
 import UpdateNotice from "./components/shell/UpdateNotice";
@@ -39,6 +40,7 @@ function App() {
 				<LibraryProvider>
 					<ViewManager />
 					<UpdateNotice />
+					<DesignSwitcher />
 				</LibraryProvider>
 			</ContextMenuProvider>
 		</ThemeProvider>

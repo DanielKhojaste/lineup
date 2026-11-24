@@ -10,6 +10,7 @@ import {
 	Move,
 	Point,
 	SCHEMA_VERSION,
+	Progression,
 	Step,
 	ShirtNumber,
 	TeamStyle,
@@ -370,7 +371,28 @@ export function parseBoard(text: string): Board {
 			? raw.drawings.map(cleanDrawing).filter((d): d is Drawing => d !== null)
 			: [],
 		steps: cleanSteps(raw.steps, new Set(nodes.map((n) => n.id))),
+		...cleanProgressions(raw.progressions),
 	};
+}
+
+/** (Preview) A drill's progressions drawn as boards: each cleaned like a board's own content. */
+function cleanProgressions(raw: unknown): { progressions?: Progression[] } {
+	if (!Array.isArray(raw)) return {};
+	const progressions = raw.filter(isObject).map((p, i): Progression => {
+		const nodes = Array.isArray(p.nodes) ? p.nodes.map(cleanNode).filter((n): n is BoardNode => n !== null) : [];
+		return {
+			id: isStr(p.id) ? p.id : `progression-${i + 1}`,
+			title: isStr(p.title) && p.title.trim() ? p.title : `Progression ${i + 1}`,
+			note: isStr(p.note) ? p.note : "",
+			duration: isStr(p.duration) ? p.duration : "",
+			nodes,
+			drawings: Array.isArray(p.drawings)
+				? p.drawings.map(cleanDrawing).filter((d): d is Drawing => d !== null)
+				: [],
+			steps: cleanSteps(p.steps, new Set(nodes.map((n) => n.id))),
+		};
+	});
+	return progressions.length ? { progressions } : {};
 }
 
 /** Names Windows keeps for devices, with or without an extension ("CON", "com1.txt"). */
