@@ -928,7 +928,7 @@ export default function Board() {
 				onDoubleClick={onDoubleClick}
 				onContextMenu={onContextMenu}
 			>
-				<Pitch pitch={board.pitch} />
+				<Pitch pitch={board.pitch} yardNumbers={board.display.yardNumbers} />
 				<g className="board__drawings">
 					{underMarkers.map((d) => (
 						<DrawingShape key={d.id} drawing={d} />

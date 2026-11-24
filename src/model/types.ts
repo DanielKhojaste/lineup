@@ -191,11 +191,19 @@ export interface BoardDisplay {
 	playerScale: number;
 	/** Size of cones, balls, mannequins and poles, 1 = normal. Goals keep their real size. */
 	equipmentScale: number;
+	/** American football: the yard numbers (10, 20… 50) painted on the field. */
+	yardNumbers?: boolean;
 }
 
 export interface PitchSettings {
 	sport: Sport;
 	variant: FieldVariant;
+	/**
+	 * A half field turned on its side: the goal (or net) on the right and the
+	 * sidelines along the top and bottom, instead of the goal at the top.
+	 * Not for baseball, whose half field is the infield.
+	 */
+	sideways?: boolean;
 }
 
 export interface Board {

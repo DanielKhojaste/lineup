@@ -255,3 +255,19 @@ describe("folders", () => {
 		expect(parseBoard(JSON.stringify(raw)).meta.folders).toEqual(["Drills", "Rondos"]);
 	});
 });
+
+describe("field options in files", () => {
+	it("keeps a sideways half field and yard numbers", () => {
+		const board = createBoard("Slant", { sport: "americanfootball", variant: "half", sideways: true });
+		board.display.yardNumbers = true;
+		const back = parseBoard(serializeBoard(board));
+		expect(back.pitch.sideways).toBe(true);
+		expect(back.display.yardNumbers).toBe(true);
+	});
+
+	it("leaves them out when they're off, so older files read the same", () => {
+		const back = parseBoard(serializeBoard(createBoard("Plain", { sport: "soccer", variant: "full", sideways: true })));
+		expect(back.pitch.sideways).toBeUndefined();
+		expect(back.display.yardNumbers).toBeUndefined();
+	});
+});

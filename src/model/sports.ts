@@ -179,6 +179,13 @@ export interface FieldLayout {
 	across: number;
 	down: number;
 	half: boolean;
+	/** A half field on its side (goal on the right), not turned. */
+	sideways: boolean;
+}
+
+/** Whether a field is a half field shown on its side. */
+export function isSideways(pitch: PitchSettings): boolean {
+	return pitch.variant === "half" && !!pitch.sideways && pitch.sport !== "baseball";
 }
 
 export function fieldLayout(pitch: PitchSettings): FieldLayout {
@@ -187,8 +194,20 @@ export function fieldLayout(pitch: PitchSettings): FieldLayout {
 	const { ends, sides } = info.margin;
 	// A half field shows one end to a little past halfway (one end margin's worth).
 	const infield = half && pitch.sport === "baseball";
-	const across = infield ? BASEBALL_INFIELD.across : half ? info.width + sides * 2 : info.length + ends * 2;
-	const down = infield ? BASEBALL_INFIELD.down : half ? info.length / 2 + ends * 2 : info.width + sides * 2;
+	const sideways = isSideways(pitch);
+	const turned = half && !sideways;
+	const across = infield
+		? BASEBALL_INFIELD.across
+		: turned
+			? info.width + sides * 2
+			: sideways
+				? info.length / 2 + ends * 2
+				: info.length + ends * 2;
+	const down = infield
+		? BASEBALL_INFIELD.down
+		: turned
+			? info.length / 2 + ends * 2
+			: info.width + sides * 2;
 	const scale = Math.min(BOARD_WIDTH / across, BOARD_HEIGHT / down);
 	return {
 		scale,
@@ -197,6 +216,7 @@ export function fieldLayout(pitch: PitchSettings): FieldLayout {
 		across,
 		down,
 		half,
+		sideways,
 	};
 }
 
@@ -257,6 +277,6 @@ export function pitchLabel(pitch: PitchSettings): string {
 	const info = SPORT_INFO[pitch.sport];
 	if (pitch.sport === "baseball") return pitch.variant === "half" ? "Baseball, infield" : "Baseball";
 	return pitch.variant === "half"
-		? `${info.name}, half ${info.surface}`
+		? `${info.name}, half ${info.surface}${isSideways(pitch) ? " on its side" : ""}`
 		: info.name;
 }

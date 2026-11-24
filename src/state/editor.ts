@@ -11,7 +11,7 @@ import {
 	nextShirtNumber,
 } from "../model/board";
 import { boardAtStep, createStep, pruneSteps } from "../model/animation";
-import { clampToBounds, fieldBounds } from "../model/sports";
+import { clampToBounds, fieldBounds, isSideways } from "../model/sports";
 import {
 	DEFAULT_TOOL_STYLES,
 	DrawTool,
@@ -529,7 +529,7 @@ function reduce(state: EditorState, action: EditorAction): EditorState {
 			const at = clampToBounds(action.x, action.y, fieldBounds(board.pitch));
 			let node = createForTool(action.tool, at.x, at.y, board.nodes);
 			// On a half field the goal end is at the top, so goals face down (or up).
-			if (node.kind === "goal" && board.pitch.variant === "half") {
+			if (node.kind === "goal" && board.pitch.variant === "half" && !isSideways(board.pitch)) {
 				node = { ...node, rotation: node.y < 0.5 ? 90 : 270 };
 			}
 			return {
@@ -730,7 +730,8 @@ function reduce(state: EditorState, action: EditorAction): EditorState {
 			const pitch = { ...board.pitch, ...action.patch };
 			const samePitch =
 				pitch.sport === board.pitch.sport &&
-				pitch.variant === board.pitch.variant;
+				pitch.variant === board.pitch.variant &&
+				isSideways(pitch) === isSideways(board.pitch);
 			if (action.blank) {
 				const empty =
 					!board.nodes.length && !board.drawings.length && !board.steps.length;

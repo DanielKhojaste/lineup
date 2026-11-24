@@ -53,7 +53,7 @@ function BoardPreview({
 			aria-label={decorative ? undefined : `Preview of ${board.meta.title}`}
 		>
 			{children}
-			<Pitch pitch={board.pitch} ink={ink} />
+			<Pitch pitch={board.pitch} ink={ink} yardNumbers={board.display.yardNumbers} />
 			{drawings
 				.filter((d) => d.kind !== "text")
 				.map((d) => (

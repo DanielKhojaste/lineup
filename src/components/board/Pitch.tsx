@@ -74,6 +74,10 @@ interface Draw {
 	/** Line width in meters. */
 	lw: number;
 	colors: (typeof SURFACES)[Sport];
+	/** American football: paint the yard numbers. */
+	numbers?: boolean;
+	/** The field is drawn mirrored (a half field turned so its goal is on top). */
+	mirrored?: boolean;
 }
 
 /** Arc of radius r around (cx, cy) between two angles in degrees (0 = +x, clockwise). */
@@ -330,7 +334,7 @@ function hockey({ L, W, lw, colors }: Draw) {
  * American football: end zones, a line every 5 yards, hash marks and sideline
  * marks every yard, and the goalposts on each end line.
  */
-function americanfootball({ L, W, lw, colors }: Draw) {
+function americanfootball({ L, W, lw, colors, numbers, mirrored }: Draw) {
 	const yd = YARD;
 	const goal = 10 * yd;
 	const cy = W / 2;
@@ -351,6 +355,7 @@ function americanfootball({ L, W, lw, colors }: Draw) {
 				<line key={k} x1={goal + k * 5 * yd} y1={0} x2={goal + k * 5 * yd} y2={W} strokeWidth={k === 0 || k === 20 ? lw * 1.6 : lw} />
 			))}
 			<path d={ticks} />
+			{numbers && yardNumbers(L, W, colors, mirrored)}
 			{bothEnds(
 				L,
 				// Goalposts seen from above: the crossbar over the end line, 18 ft 6 in wide.
@@ -358,6 +363,71 @@ function americanfootball({ L, W, lw, colors }: Draw) {
 			)}
 		</>
 	);
+}
+
+/**
+ * The yard numbers, every 10 yards from 10 to 50 and back, 8 yards in from
+ * each sideline (their middle; NFL numbers are 2 yards tall with their tops 9
+ * yards in). They read from the nearer sideline, with an arrow beside each
+ * (but the 50) pointing to the nearer goal line.
+ */
+function yardNumbers(L: number, W: number, colors: Draw["colors"], mirrored?: boolean) {
+	const yd = YARD;
+	const goal = 10 * yd;
+	const size = 2 * yd;
+	const fromSide = 8 * yd;
+	const opacity = colors.lineOpacity ?? 0.85;
+	const marks = [];
+	for (let k = 1; k <= 9; k++) {
+		const x = goal + k * 10 * yd;
+		const label = String((k <= 5 ? k : 10 - k) * 10);
+		for (const [y, near] of [
+			[fromSide, "top"],
+			[W - fromSide, "bottom"],
+		] as const) {
+			// Turned so the bottom of the digits faces the nearer sideline, as
+			// seen on the board: on a mirrored (turned) half field, the top
+			// sideline is on the left.
+			const turn = mirrored ? (near === "top" ? 90 : -90) : near === "top" ? 180 : 0;
+			marks.push(
+				<text
+					key={`${k}-${near}`}
+					transform={`translate(${x} ${y})${mirrored ? " matrix(0 1 1 0 0 0)" : ""} rotate(${turn})`}
+					textAnchor="middle"
+					dominantBaseline="central"
+					fontSize={size}
+					fontWeight={700}
+					fontFamily="Arial, Helvetica, sans-serif"
+					letterSpacing={size * 0.4}
+					// The spacing also follows the last digit: shift back so the yard line runs between them.
+					dx={size * 0.2}
+					fill={colors.line}
+					fillOpacity={opacity}
+					stroke="none"
+				>
+					{label}
+				</text>,
+			);
+			if (k !== 5) {
+				// A small triangle on the goal side of the number, pointing at that goal.
+				const dir = k < 5 ? -1 : 1;
+				const tip = x + dir * 2.75 * yd;
+				const back = x + dir * 2.15 * yd;
+				// Level with the top of the digits (the side away from the sideline).
+				const off = (near === "top" ? 1 : -1) * 0.45 * yd;
+				marks.push(
+					<path
+						key={`${k}-${near}-arrow`}
+						d={`M${tip} ${y + off}L${back} ${y + off - 0.3 * yd}L${back} ${y + off + 0.3 * yd}Z`}
+						fill={colors.line}
+						fillOpacity={opacity}
+						stroke="none"
+					/>,
+				);
+			}
+		}
+	}
+	return <g className="pitch__numbers">{marks}</g>;
 }
 
 /**
@@ -554,21 +624,36 @@ const STRIPE_COUNT = 10;
 /** A light pitch for printing: white, with soft green lines (the ink saver). */
 const INK_SAVER = { floor: "#FFFFFF", outside: "#FFFFFF", line: "#93BBA0", stripes: false } as const;
 
-function Pitch({ pitch, ink = false }: { pitch: PitchSettings; ink?: boolean }) {
+function Pitch({
+	pitch,
+	ink = false,
+	yardNumbers: numbers = false,
+}: {
+	pitch: PitchSettings;
+	ink?: boolean;
+	/** American football: paint the yard numbers. */
+	yardNumbers?: boolean;
+}) {
 	const info = SPORT_INFO[pitch.sport];
 	const colors = ink ? { ...SURFACES[pitch.sport], ...INK_SAVER } : SURFACES[pitch.sport];
 	const layout = fieldLayout(pitch);
-	const { scale: s, half } = layout;
+	const { scale: s, half, sideways } = layout;
 	const L = info.length;
 	const W = info.width;
 	const { ends: me, sides: ms } = info.margin;
 	const lw = LINE_UNITS / s;
 	// A half volleyball court is drawn with the net at the top (the half from the
 	// net to the end line); other half fields put their goal end at the top.
-	const netOnTop = half && pitch.sport === "volleyball";
-	// Meters → board units. A half field swaps its axes (a mirror rather than a
-	// turn, which is the same for a symmetric field) so its top end is on top.
-	const toBoard = half
+	const netOnTop = half && !sideways && pitch.sport === "volleyball";
+	// A half field turned so its end is on top (the usual half field).
+	const turned = half && !sideways;
+	// Meters → board units. A turned half field swaps its axes (a mirror rather
+	// than a turn, which is the same for a symmetric field) so its top end is on
+	// top. A sideways half field shows the far half (from just before halfway to
+	// the right-hand end) as it is; for volleyball, the net is on its left.
+	const toBoard = sideways
+		? `translate(${layout.x} ${layout.y + ms * s}) scale(${s}) translate(${-(L / 2 - me)} 0)`
+		: turned
 		? `translate(${layout.x + ms * s} ${
 				layout.y + me * s
 		  }) scale(${s}) matrix(0 1 1 0 0 0)${
@@ -576,12 +661,13 @@ function Pitch({ pitch, ink = false }: { pitch: PitchSettings; ink?: boolean }) 
 		  }`
 		: `translate(${layout.x + me * s} ${layout.y + ms * s}) scale(${s})`;
 	// On a half field, only one end shows, to just past halfway.
-	const shown = netOnTop
+	const shown =
+		netOnTop || sideways
 		? { x: L / 2 - me, y: -ms, w: L / 2 + me * 2, h: W + ms * 2 }
 		: half
 		  ? { x: -me, y: -ms, w: L / 2 + me * 2, h: W + ms * 2 }
 		  : { x: -me, y: -ms, w: L + me * 2, h: W + ms * 2 };
-	const clipId = `pitch-clip-${pitch.sport}-${pitch.variant}`;
+	const clipId = `pitch-clip-${pitch.sport}-${pitch.variant}${sideways ? "-sideways" : ""}`;
 	if (pitch.sport === "baseball") {
 		// The infield up close: the area around the diamond, home plate at the bottom.
 		const area = half
@@ -659,7 +745,7 @@ function Pitch({ pitch, ink = false }: { pitch: PitchSettings; ink?: boolean }) 
 						strokeWidth={lw}
 					>
 						<rect x={0} y={0} width={L} height={W} rx={colors.corner} />
-						{MARKINGS[pitch.sport]({ L, W, lw, colors })}
+						{MARKINGS[pitch.sport]({ L, W, lw, colors, numbers, mirrored: turned })}
 					</g>
 				</g>
 			</g>

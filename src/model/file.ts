@@ -354,6 +354,7 @@ export function parseBoard(text: string): Board {
 		display: {
 			...fresh.display,
 			showLabels: display.showLabels !== false,
+			...(display.yardNumbers === true ? { yardNumbers: true } : {}),
 			playerScale: scaleOr1(display.playerScale),
 			equipmentScale: scaleOr1(display.equipmentScale),
 		},
@@ -362,6 +363,7 @@ export function parseBoard(text: string): Board {
 		pitch: {
 			sport: isSport(pitch.sport) ? pitch.sport : "soccer",
 			variant: pitch.variant === "half" ? "half" : "full",
+			...(pitch.variant === "half" && pitch.sideways === true ? { sideways: true } : {}),
 		},
 		nodes,
 		drawings: Array.isArray(raw.drawings)

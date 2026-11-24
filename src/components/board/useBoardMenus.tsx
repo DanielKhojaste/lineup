@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ROTATE_STEP } from "../../model/board";
 import { LINE_TOOLS, LineTool } from "../../model/drawings";
-import { ballName, SPORT_INFO } from "../../model/sports";
+import { ballName, isSideways, SPORT_INFO } from "../../model/sports";
 import { BoardNode, Drawing, Point, TeamId } from "../../model/types";
 import { useEditor } from "../../state/EditorContext";
 import { allItems, PlaceTool } from "../../state/editor";
@@ -291,12 +291,43 @@ export function useBoardMenus({
 				label: "Change sport / field",
 				onSelect: () => setFieldDialogOpen(true),
 			},
+			...(board.pitch.sport === "americanfootball"
+				? [
+						{
+							label: "Yard numbers",
+							checked: !!board.display.yardNumbers,
+							onSelect: () =>
+								dispatch({
+									type: "updateDisplay",
+									patch: { yardNumbers: !board.display.yardNumbers },
+								}),
+						},
+					]
+				: []),
 			{
 				label: "Field",
-				submenu: (["full", "half"] as const).map((variant) => ({
-					label: variant === "full" ? `Full ${sport.surface}` : `Half ${sport.surface}`,
-					checked: board.pitch.variant === variant,
-					onSelect: () => dispatch({ type: "updatePitch", patch: { variant } }),
+				// Full, half (its end at the top), and (not for baseball's
+				// infield) half on its side with the goal on the right.
+				submenu: [
+					{ variant: "full" as const, sideways: false, label: `Full ${sport.surface}` },
+					{
+						variant: "half" as const,
+						sideways: false,
+						label: board.pitch.sport === "baseball" ? "Infield" : `Half ${sport.surface}`,
+					},
+					...(board.pitch.sport === "baseball"
+						? []
+						: [{ variant: "half" as const, sideways: true, label: `Half ${sport.surface}, on its side` }]),
+				].map((option) => ({
+					label: option.label,
+					checked:
+						board.pitch.variant === option.variant &&
+						(option.variant === "full" || isSideways(board.pitch) === option.sideways),
+					onSelect: () =>
+						dispatch({
+							type: "updatePitch",
+							patch: { variant: option.variant, sideways: option.sideways || undefined },
+						}),
 				})),
 			},
 			"separator",

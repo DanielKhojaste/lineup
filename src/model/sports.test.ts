@@ -3,7 +3,7 @@ import { createEditorState, editorReducer } from "../state/editor";
 import { createBoard } from "./board";
 import { parseBoard, serializeBoard } from "./file";
 import { BOARD_HEIGHT, BOARD_WIDTH } from "./pitch";
-import { fieldBounds, fieldLayout, goalSize, SPORTS } from "./sports";
+import { fieldBounds, fieldLayout, goalSize, isSideways, SPORTS } from "./sports";
 
 describe("sports", () => {
 	it("draws a full soccer pitch exactly as before (10 units per meter)", () => {
@@ -118,5 +118,21 @@ describe("sports", () => {
 		});
 		const b = fieldBounds({ sport: "volleyball", variant: "full" });
 		expect(state.board.nodes[0].y).toBeCloseTo(b.minY);
+	});
+});
+
+describe("half fields on their side", () => {
+	it("lie across the board: half the length wide, the full width tall", () => {
+		const up = fieldLayout({ sport: "soccer", variant: "half" });
+		const side = fieldLayout({ sport: "soccer", variant: "half", sideways: true });
+		expect(side.sideways).toBe(true);
+		expect(side.across).toBeCloseTo(up.down);
+		expect(side.down).toBeCloseTo(up.across);
+	});
+
+	it("only for half fields, and never baseball's infield", () => {
+		expect(isSideways({ sport: "soccer", variant: "full", sideways: true })).toBe(false);
+		expect(isSideways({ sport: "baseball", variant: "half", sideways: true })).toBe(false);
+		expect(isSideways({ sport: "rugby", variant: "half", sideways: true })).toBe(true);
 	});
 });
