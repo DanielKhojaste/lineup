@@ -81,3 +81,14 @@ export function sameDrill(a: Board, b: Board): boolean {
 	};
 	return stableJson(content(a)) === stableJson(content(b));
 }
+
+/** The same board, whatever its id: what it shows and says is identical. */
+export function sameBoardContent(a: Board, b: Board): boolean {
+	return sameDrill({ ...a, id: "" }, { ...b, id: "" });
+}
+
+/** A board in the library with the same name (any case) and sport as this one. */
+export function namesake(library: Board[], board: Board): Board | undefined {
+	const name = board.meta.title.trim().toLowerCase();
+	return library.find((b) => b.pitch.sport === board.pitch.sport && b.meta.title.trim().toLowerCase() === name);
+}

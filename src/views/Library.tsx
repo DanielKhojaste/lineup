@@ -12,11 +12,12 @@ import CardMenuButton from "../components/library/CardMenuButton";
 import SessionCard from "../components/library/SessionCard";
 import { CardCheck, CardSelection } from "../components/library/CardSelection";
 import SportPickerDialog from "../components/library/SportPickerDialog";
+import ImportDuplicatesDialog, { Duplicate, DuplicateChoice } from "../components/library/ImportDuplicatesDialog";
 import { getPreferences } from "../state/preferences";
 import { TEXT_LIMITS, truncate } from "../utils/text";
 import { BOARD_TYPE_LABELS } from "../model/board";
 import { Session, sessionTitle } from "../model/session";
-import { drillsOf, sameDrill } from "../model/sessionFile";
+import { drillsOf, namesake, sameBoardContent, sameDrill } from "../model/sessionFile";
 import { contentsOf, sameSession } from "../model/planFile";
 import { isSport, pitchLabel, Sport, SPORT_INFO, SPORTS } from "../model/sports";
 import { activeSport, SportChips } from "../components/ui/PickerFilters";
@@ -751,6 +752,14 @@ export default function Library() {
 	const [dropping, setDropping] = useState(false);
 	const dragDepth = useRef(0);
 
+	// Boards being imported that clash with ones here, waiting for the coach's pick.
+	const [duplicates, setDuplicates] = useState<{
+		items: Duplicate[];
+		resolve: (choices: DuplicateChoice[] | null) => void;
+	} | null>(null);
+	const askAboutDuplicates = (items: Duplicate[]) =>
+		new Promise<DuplicateChoice[] | null>((resolve) => setDuplicates({ items, resolve }));
+
 	/** Import boards and sessions; a session's drills can come in the same batch. */
 	const importFiles = () => importFrom(pickLibraryFiles);
 	/** Import from picked or dropped files. */
@@ -770,13 +779,13 @@ export default function Library() {
 						: [],
 			): T => ({ ...doc, meta: { ...doc.meta, folders, imported: true } });
 
-			const toAdd: Board[] = boards.map((b) => imported(b));
-			const sourceIds = boards.map((b) => b.id);
+			// The boards picked, then the drills inside sessions and plans that aren't here yet.
+			const incoming: Board[] = boards.map((b) => imported(b));
 			const boardIds = new Map<string, string>();
 			let alreadyHad = 0;
 			for (const { drills } of [...sessions, ...plans])
 				for (const drill of drills) {
-					if (sourceIds.includes(drill.id) || boardIds.has(drill.id)) continue;
+					if (incoming.some((b) => b.id === drill.id) || boardIds.has(drill.id)) continue;
 					// The same drill is already here (the coach's own, or imported before): use it.
 					const existing = library.getBoard(drill.id);
 					if (existing && sameDrill(existing, drill)) {
@@ -784,12 +793,50 @@ export default function Library() {
 						alreadyHad++;
 						continue;
 					}
-					toAdd.push(imported(drill, []));
-					sourceIds.push(drill.id);
+					incoming.push(imported(drill, []));
 				}
+			// A board with the same name and sport as one already here: the very same
+			// board is skipped; a different one is the coach's call.
+			const toAdd: Board[] = [];
+			const duplicates: Duplicate[] = [];
+			for (const board of incoming) {
+				const existing = namesake(library.boards, board);
+				if (!existing) toAdd.push(board);
+				else if (sameBoardContent(existing, board)) {
+					boardIds.set(board.id, existing.id);
+					alreadyHad++;
+				} else duplicates.push({ existing, incoming: board });
+			}
+			let keptMine = 0;
+			let replaced = 0;
+			if (duplicates.length) {
+				const choices = await askAboutDuplicates(duplicates);
+				if (!choices) return;
+				for (const [i, { existing, incoming: board }] of duplicates.entries()) {
+					if (choices[i] === "both") {
+						toAdd.push(board);
+						continue;
+					}
+					if (choices[i] === "theirs") {
+						// In place of the library's: same id (sessions using it follow), same folders.
+						await library.saveBoard({
+							...board,
+							id: existing.id,
+							meta: {
+								...board.meta,
+								folders: existing.meta.folders,
+								createdAt: existing.meta.createdAt,
+								imported: existing.meta.imported,
+							},
+						});
+						replaced++;
+					} else keptMine++;
+					boardIds.set(board.id, existing.id);
+				}
+			}
 			const addedBoards = await library.addBoards(toAdd);
 			// A drill that needed a new id keeps its place in the sessions imported with it.
-			sourceIds.forEach((id, i) => boardIds.set(id, addedBoards[i].id));
+			toAdd.forEach((b, i) => boardIds.set(b.id, addedBoards[i].id));
 			const addedSessions = await library.addSessions(
 				sessions.map((s) => imported(s.session)),
 				boardIds,
@@ -846,6 +893,18 @@ export default function Library() {
 			].filter(Boolean);
 			const parts = [];
 			if (done.length) parts.push(`Imported ${done.length > 1 ? `${done.slice(0, -1).join(", ")} and ${done.at(-1)}` : done[0]}.`);
+			if (keptMine)
+				parts.push(
+					keptMine === 1
+						? "Kept your version of 1 board."
+						: `Kept your version of ${keptMine} boards.`,
+				);
+			if (replaced)
+				parts.push(
+					replaced === 1
+						? "Replaced 1 board with the imported one."
+						: `Replaced ${replaced} boards with the imported ones.`,
+				);
 			if (alreadyHad)
 				parts.push(
 					alreadyHad === 1
@@ -1654,6 +1713,15 @@ export default function Library() {
 				}
 				onClose={() => setDeletingSession(null)}
 			/>
+			{duplicates && (
+				<ImportDuplicatesDialog
+					items={duplicates.items}
+					onDone={(choices) => {
+						duplicates.resolve(choices);
+						setDuplicates(null);
+					}}
+				/>
+			)}
 			<SportPickerDialog
 				open={askingSport}
 				title="New session: which sport?"

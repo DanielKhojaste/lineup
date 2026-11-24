@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createBoard } from "./board";
+import { createBoard, createPlayer } from "./board";
 import { decodeDocumentText } from "./file";
 import { createSession, Session } from "./session";
 import {
 	drillsOf,
 	encodeSharedSession,
 	parseSharedSession,
+	namesake,
+	sameBoardContent,
 	sameDrill,
 } from "./sessionFile";
 
@@ -52,5 +54,27 @@ describe("shared session files", () => {
 		expect(sameDrill(drill, filed)).toBe(true);
 		const edited = { ...drill, meta: { ...drill.meta, title: "Rondo 5v2" } };
 		expect(sameDrill(drill, edited)).toBe(false);
+	});
+});
+
+describe("importing a board that's already in the library", () => {
+	const mine = createBoard("Rondo 4 v 2", { sport: "soccer", variant: "full" });
+
+	it("finds a board with the same name (any case) and sport", () => {
+		const incoming = { ...mine, id: "other", meta: { ...mine.meta, title: " rondo 4 V 2 " } };
+		expect(namesake([mine], incoming)).toBe(mine);
+	});
+
+	it("doesn't match another sport or another name", () => {
+		const futsal = createBoard("Rondo 4 v 2", { sport: "futsal", variant: "full" });
+		const other = createBoard("Rondo 5 v 2", { sport: "soccer", variant: "full" });
+		expect(namesake([mine], futsal)).toBeUndefined();
+		expect(namesake([mine], other)).toBeUndefined();
+	});
+
+	it("tells the very same board (any id) from a changed one", () => {
+		expect(sameBoardContent(mine, { ...mine, id: "copy" })).toBe(true);
+		const moved = { ...mine, id: "copy", nodes: [createPlayer(0.5, 0.5, "home")] };
+		expect(sameBoardContent(mine, moved)).toBe(false);
 	});
 });

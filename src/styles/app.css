@@ -5339,6 +5339,123 @@ option:disabled {
 
 /* --------------------------- Choosing a session ---------------------------- */
 
+/* Import: boards with the same name and sport as ones already in the library. */
+.dialog--duplicates {
+	width: min(820px, calc(100vw - 48px));
+}
+
+.duplicates__all {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.duplicates__list {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	max-height: min(58vh, 640px);
+	margin: 0;
+	padding: 0 4px 0 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.duplicates__item {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 170px;
+	align-items: stretch;
+	gap: 10px;
+	padding: 12px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--sunken);
+}
+
+.duplicates__head {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.duplicates__head h3 {
+	font-size: 14px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The two pictures sit in the item's grid, beside the choice. */
+.duplicates__pair {
+	display: contents;
+}
+
+.duplicates__choice {
+	flex-direction: column;
+	justify-content: center;
+}
+
+.duplicates__choice .segmented__item {
+	flex: 0 0 auto;
+	padding-block: 8px;
+}
+
+@media (max-width: 720px) {
+	.duplicates__item {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.duplicates__choice {
+		grid-column: 1 / -1;
+		flex-direction: row;
+	}
+}
+
+.duplicates__side {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	padding: 8px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-small);
+	background: var(--surface);
+	color: var(--text);
+	text-align: left;
+	opacity: 0.45;
+	transition: opacity 0.15s, box-shadow 0.15s;
+}
+
+.duplicates__side:hover {
+	opacity: 0.75;
+}
+
+.duplicates__side.is-kept {
+	opacity: 1;
+	box-shadow: inset 0 0 0 1px var(--accent);
+	border-color: var(--accent);
+}
+
+.duplicates__thumb {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 3 / 2;
+	border-radius: 4px;
+}
+
+.duplicates__label {
+	font-weight: 600;
+	font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.duplicates__side {
+		transition: none;
+	}
+}
+
 .dialog--picker {
 	width: min(1040px, calc(100vw - 48px));
 }
