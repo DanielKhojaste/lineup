@@ -34,6 +34,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Changed
 
+- Filter chips only for what's there: a sport with nothing on the page, or a kind of board a practice's sport has none of, gets no chip, and a row with only one choice isn't shown (library, Add from library, the calendar's Attach windows)
 - North American spelling everywhere: color, center, meters, gray, favorite, defense, canceled, organize… (in the app, the topic suggestions, the docs and the code). Saved files are unchanged and still open
 - **Focus is the secondary color** in every theme: the keyboard focus outline, and the outline of the box being typed in (text boxes, the search, topic boxes, the speed and team boxes, the custom color), and a library card whose button has focus. A test checks every focus style
 - The custom color picker (folders, calendar items, calendar colors) saves once it's closed, not on every move while picking

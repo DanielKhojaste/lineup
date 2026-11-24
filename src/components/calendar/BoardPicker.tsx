@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Sport } from "../../model/sports";
 import { Board } from "../../model/types";
-import { FolderPick, inFolder, PickerFolders, SportChips } from "../ui/PickerFilters";
+import { activeSport, FolderPick, inFolder, PickerFolders, SportChips } from "../ui/PickerFilters";
 import { useLibrary } from "../../state/LibraryContext";
 import BoardPreview from "../board/BoardPreview";
 import { Icon } from "../Icon";
@@ -26,7 +26,9 @@ export default function BoardPicker({
 }) {
 	const library = useLibrary();
 	const [query, setQuery] = useState("");
-	const [sport, setSportState] = useState<Sport | "all">(initialSport);
+	const [picked, setSportState] = useState<Sport | "all">(initialSport);
+	// A sport the list has nothing of isn't offered, so it shows everything instead.
+	const sport = activeSport(picked, library.boards.map((b) => b.pitch.sport));
 	const setSport = (s: Sport | "all") => {
 		setSportState(s);
 		onSportChange?.(s);

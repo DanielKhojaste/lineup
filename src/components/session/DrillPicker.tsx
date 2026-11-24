@@ -77,10 +77,13 @@ export default function DrillPicker() {
 		[library],
 	);
 
-	const shown = library.boards
-		.filter((b) => type === "all" || b.meta.type === type)
-		// A session is for one sport: only its boards can go in.
-		.filter((b) => b.pitch.sport === sport)
+	// A session is for one sport: only its boards can go in.
+	const ofSport = library.boards.filter((b) => b.pitch.sport === sport);
+	// A chip for each kind of board this sport has; with none of a kind, no chip.
+	const types = BOARD_TYPES.filter((t) => ofSport.some((b) => b.meta.type === t));
+	const shownType = type !== "all" && types.includes(type) ? type : "all";
+	const shown = ofSport
+		.filter((b) => shownType === "all" || b.meta.type === shownType)
 		.filter((b) => matches(b, query.trim()))
 		.sort((a, b) => a.meta.title.localeCompare(b.meta.title));
 
@@ -144,19 +147,21 @@ export default function DrillPicker() {
 						onChange={(e) => setQuery(e.target.value)}
 					/>
 				</label>
-				<div className="filter-chips" role="group" aria-label="Board type">
-					{(["all", ...BOARD_TYPES] as const).map((t) => (
-						<button
-							key={t}
-							type="button"
-							className={`filter-chip${type === t ? " is-active" : ""}`}
-							aria-pressed={type === t}
-							onClick={() => setType(t)}
-						>
-							{t === "all" ? "All" : BOARD_TYPE_LABELS[t].many}
-						</button>
-					))}
-				</div>
+				{types.length > 1 && (
+					<div className="filter-chips" role="group" aria-label="Board type">
+						{(["all", ...types] as const).map((t) => (
+							<button
+								key={t}
+								type="button"
+								className={`filter-chip${shownType === t ? " is-active" : ""}`}
+								aria-pressed={shownType === t}
+								onClick={() => setType(t)}
+							>
+								{t === "all" ? "All" : BOARD_TYPE_LABELS[t].many}
+							</button>
+						))}
+					</div>
+				)}
 			</div>
 			<ul className="drill-picker__list">
 				{shown.map((board) => {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Session, sessionTitle } from "../../model/session";
 import { Sport } from "../../model/sports";
-import { FolderPick, inFolder, PickerFolders, SportChips } from "../ui/PickerFilters";
+import { activeSport, FolderPick, inFolder, PickerFolders, SportChips } from "../ui/PickerFilters";
 import { useLibrary } from "../../state/LibraryContext";
 import SessionCard from "../library/SessionCard";
 import { Icon } from "../Icon";
@@ -32,7 +32,9 @@ export default function SessionPicker({
 }) {
 	const library = useLibrary();
 	const [query, setQuery] = useState("");
-	const [sport, setSportState] = useState<Sport | "all">(initialSport);
+	const [picked, setSportState] = useState<Sport | "all">(initialSport);
+	// A sport the list has nothing of isn't offered, so it shows everything instead.
+	const sport = activeSport(picked, library.sessions.map((s) => s.header.sport));
 	const setSport = (s: Sport | "all") => {
 		setSportState(s);
 		onSportChange?.(s);

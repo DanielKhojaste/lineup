@@ -19,7 +19,7 @@ import { Session, sessionTitle } from "../model/session";
 import { drillsOf, sameDrill } from "../model/sessionFile";
 import { contentsOf, sameSession } from "../model/planFile";
 import { isSport, pitchLabel, Sport, SPORT_INFO, SPORTS } from "../model/sports";
-import { SportChips } from "../components/ui/PickerFilters";
+import { activeSport, SportChips } from "../components/ui/PickerFilters";
 import ColorSwatches from "../components/calendar/ColorSwatches";
 import { Board, PitchSettings } from "../model/types";
 import { allFolders, useLibrary } from "../state/LibraryContext";
@@ -223,7 +223,19 @@ export default function Library() {
 	// Boards, Sessions and Plans have a sport filter (kept when moving between them).
 	const [sport, setSport] = useState<Sport | "all">(remembered.sport);
 	const sportFiltered = view.kind === "all" || view.kind === "sessions" || view.kind === "plans";
-	const sportOk = (s: Sport | "") => !sportFiltered || sport === "all" || s === sport;
+	// The sport of everything on this page, for the sport chips.
+	const pageSports: Sport[] =
+		view.kind === "all"
+			? library.boards.map((b) => b.pitch.sport)
+			: view.kind === "sessions"
+				? library.sessions.map((x) => x.header.sport)
+				: view.kind === "plans"
+					? library.plans.flatMap((p) => (p.sport ? [p.sport] : []))
+					: [];
+
+	// A sport this page has nothing of has no chip, so it can't stay picked: show everything.
+	const shownSport = activeSport(sport, pageSports);
+	const sportOk = (s: Sport | "") => !sportFiltered || shownSport === "all" || s === shownSport;
 	/** Each view starts with every type showing. */
 	const setView = (next: View) => {
 		setViewState(next);
@@ -354,7 +366,7 @@ export default function Library() {
 					b.meta.updatedAt.localeCompare(a.meta.updatedAt),
 			  );
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [library.boards, view, query, sort, type, sport]);
+	}, [library.boards, view, query, sort, type, shownSport]);
 
 	// Sessions show in their own view, and next to boards in folders and sports.
 	const shownSessions = useMemo(() => {
@@ -369,7 +381,7 @@ export default function Library() {
 					b.meta.updatedAt.localeCompare(a.meta.updatedAt),
 			  );
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [library.sessions, view, query, sort, type, sport]);
+	}, [library.sessions, view, query, sort, type, shownSport]);
 
 	// Plans have their own view.
 	const shownPlans = useMemo(() => {
@@ -387,7 +399,7 @@ export default function Library() {
 			? [...found].sort((a, b) => a.meta.title.localeCompare(b.meta.title))
 			: [...found].sort((a, b) => b.meta.updatedAt.localeCompare(a.meta.updatedAt));
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [library.plans, view, query, sort, sport]);
+	}, [library.plans, view, query, sort, shownSport]);
 
 	// Boards and sessions together in one grid, in the order picked in Sort
 	// (not sessions first and boards after).
@@ -419,16 +431,6 @@ export default function Library() {
 
 	// How many boards this view has, for the Boards chip.
 	const boardsInView = library.boards.filter((b) => boardInView(b, view)).length;
-	// The sport of everything on this page, for the sport chips.
-	const pageSports: Sport[] =
-		view.kind === "all"
-			? library.boards.map((b) => b.pitch.sport)
-			: view.kind === "sessions"
-				? library.sessions.map((x) => x.header.sport)
-				: view.kind === "plans"
-					? library.plans.flatMap((p) => (p.sport ? [p.sport] : []))
-					: [];
-
 	// The sidebar lists the sports the library has boards or sessions for.
 	const sportsInLibrary = SPORTS.filter(
 		(s) =>
@@ -1349,7 +1351,7 @@ export default function Library() {
 					)}
 
 					{sportFiltered && new Set(pageSports).size > 0 && (
-						<SportChips value={sport} onChange={setSport} sports={pageSports} />
+						<SportChips value={shownSport} onChange={setSport} sports={pageSports} />
 					)}
 					{!sportFiltered && boardsInView > 0 && sessionsInView > 0 && (
 						<div className="filter-chips" role="group" aria-label="Show">

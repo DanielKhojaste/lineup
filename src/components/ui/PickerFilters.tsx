@@ -1,7 +1,18 @@
 import { Sport, SPORT_INFO, SPORTS } from "../../model/sports";
 import { Icon } from "../Icon";
 
-/** "All sports" and a chip per sport with how many there are (a sport with none can't be picked). */
+/**
+ * The sport a list is narrowed to: the one picked, or all of them when nothing
+ * in the list is of that sport (its chip isn't shown, so it can't stay picked).
+ */
+export function activeSport(picked: Sport | "all", sports: Sport[]): Sport | "all" {
+	return picked !== "all" && sports.includes(picked) ? picked : "all";
+}
+
+/**
+ * "All sports" and a chip for each sport the list has, with how many. Sports
+ * with none get no chip, and a list of one sport gets no chips at all.
+ */
 export function SportChips({
 	value,
 	onChange,
@@ -13,24 +24,26 @@ export function SportChips({
 	sports: Sport[];
 }) {
 	const countOf = (s: Sport) => sports.filter((x) => x === s).length;
+	const active = activeSport(value, sports);
+	// One sport (or none): nothing to narrow down.
+	if (new Set(sports).size < 2) return null;
 	return (
 		<div className="filter-chips" role="group" aria-label="Sport">
 			<button
 				type="button"
-				className={`filter-chip${value === "all" ? " is-active" : ""}`}
-				aria-pressed={value === "all"}
+				className={`filter-chip${active === "all" ? " is-active" : ""}`}
+				aria-pressed={active === "all"}
 				onClick={() => onChange("all")}
 			>
 				All sports
 				<span className="filter-chip__count">{sports.length}</span>
 			</button>
-			{SPORTS.map((s) => (
+			{SPORTS.filter((s) => countOf(s) > 0).map((s) => (
 				<button
 					key={s}
 					type="button"
-					className={`filter-chip${value === s ? " is-active" : ""}`}
-					aria-pressed={value === s}
-					disabled={!countOf(s) && value !== s}
+					className={`filter-chip${active === s ? " is-active" : ""}`}
+					aria-pressed={active === s}
 					onClick={() => onChange(s)}
 				>
 					{SPORT_INFO[s].name}
