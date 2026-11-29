@@ -33,3 +33,4 @@ notes/
 # Layout tests (npm run test:layout)
 test-results/
 playwright-report/
+dist-demo
