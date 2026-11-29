@@ -3,15 +3,32 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Lineup: try the board</title>
+		<title>Lineup: a play on the board</title>
 		<style>
+			:root {
+				--site-bg: #16191c;
+			}
 			html,
 			body,
 			#root {
 				height: 100%;
 				margin: 0;
-				background: #111315;
+				background: var(--site-bg);
 				overflow: hidden;
+			}
+			/* Only the board: no animation bar, no hints, the page's own background. */
+			.site-board,
+			.site-board .editor__body,
+			.site-board .board {
+				height: 100%;
+				background: var(--site-bg) !important;
+			}
+			.site-board .board {
+				padding: 12px !important;
+			}
+			.site-board .animation-bar,
+			.site-board .board__hint {
+				display: none !important;
 			}
 		</style>
 	</head>
