@@ -1,13 +1,16 @@
-// The board on the website: Lineup's own board, without the tools, running an
-// example play for each sport. It plays on its own and starts over; the page
-// around it (in a frame) picks the sport and pauses it. Pausing or grabbing a
-// player stops it, so the visitor can move things around. Nothing is saved.
+// The board on the website: Lineup's own board, without the tools, in a page
+// the site shows in a frame. Two kinds:
+//   play       an example play for the sport. It plays once on its own and
+//              stops; "replay" plays it again. Nothing can be moved.
+//   formation  both teams lined up for the sport, nothing animated. Visitors
+//              drag the players around; "reset" lines them up again.
+// Nothing is saved.
 //
 // The page talks to it with postMessage:
-//   to the board:   { lineup: "sport", sport }  { lineup: "play" }  { lineup: "pause" }
-//   from the board: { lineup: "state", sport, playing }
-// The first sport and the background can also be set in the address:
-//   index.html?sport=basketball&bg=%2316191c
+//   to the board:   { lineup: "sport", sport }  { lineup: "replay" }  { lineup: "reset" }
+//   from the board: { lineup: "state", sport, mode, playing }
+// The address sets the kind, the first sport and the background:
+//   index.html?mode=formation&sport=basketball&bg=%2316191c
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
@@ -18,7 +21,7 @@ import Board from "../src/components/board/Board";
 import { ContextMenuProvider } from "../src/components/ui/ContextMenu";
 import { decodeBoardFile } from "../src/model/file";
 import { Board as BoardData } from "../src/model/types";
-import { EditorProvider, useEditor } from "../src/state/EditorContext";
+import { EditorProvider } from "../src/state/EditorContext";
 import { PlaybackProvider, usePlayback } from "../src/state/PlaybackContext";
 import "../src/styles/app.css";
 import { ThemeProvider } from "../src/theme/ThemeProvider";
@@ -31,7 +34,8 @@ import handball from "../examples/handball-crossing-in-the-back-court.lineup?url
 import icehockey from "../examples/icehockey-breakout-up-the-boards.lineup?url";
 import rugby from "../examples/rugby-2v1-draw-and-pass.lineup?url";
 import soccer from "../examples/soccer-overlapping-full-back.lineup?url";
-import volleyball from "../examples/volleyball-serve-receive.lineup?url";
+import volleyball from "../examples/volleyball-side-out.lineup?url";
+import { FORMATIONS } from "./formations";
 
 const PLAYS: Record<string, string> = {
 	soccer,
@@ -46,59 +50,40 @@ const PLAYS: Record<string, string> = {
 	rugby,
 };
 
-/** How long the finished play stays on the board before it starts over. */
-const HOLD_MS = 1400;
+type Mode = "play" | "formation";
 
 const params = new URLSearchParams(location.search);
+const mode: Mode = params.get("mode") === "formation" ? "formation" : "play";
 const background = params.get("bg");
 if (background && /^#[0-9a-f]{3,8}$/i.test(background))
 	document.documentElement.style.setProperty("--site-bg", background);
+document.documentElement.dataset.mode = mode;
 
 function tell(message: Record<string, unknown>) {
-	if (window.parent !== window) window.parent.postMessage({ lineup: "state", ...message }, "*");
+	if (window.parent !== window) window.parent.postMessage({ lineup: "state", mode, ...message }, "*");
 }
 
-/** Plays the board on its own, over and over, until the visitor takes over. */
-function Autoplay({ sport }: { sport: string }) {
-	const { state } = useEditor();
+/** Plays the board once, a moment after it opens, and again on "replay". */
+function PlayOnce({ sport }: { sport: string }) {
 	const playback = usePlayback();
-	// The visitor paused or grabbed something: no more starting over by itself.
-	const [held, setHeld] = useState(false);
 	const playRef = useRef(playback.play);
 	playRef.current = playback.play;
-	const pauseRef = useRef(playback.pause);
-	pauseRef.current = playback.pause;
+	const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-	// Start, and start over after each run, unless held.
 	useEffect(() => {
-		if (held || playback.playing) return;
-		const wait = playback.time === null && state.step >= state.board.steps.length ? HOLD_MS : 500;
-		const timer = window.setTimeout(() => playRef.current(), wait);
+		if (still) return;
+		const timer = window.setTimeout(() => playRef.current(), 700);
 		return () => window.clearTimeout(timer);
-	}, [held, playback.playing, playback.time, state.step, state.board.steps.length]);
+	}, [still]);
 
-	useEffect(() => tell({ sport, playing: !held }), [sport, held]);
+	useEffect(() => tell({ sport, playing: playback.playing }), [sport, playback.playing]);
 
 	useEffect(() => {
 		const onMessage = (e: MessageEvent) => {
-			const data = e.data as { lineup?: string };
-			if (data?.lineup === "pause") {
-				setHeld(true);
-				pauseRef.current();
-			} else if (data?.lineup === "play") {
-				setHeld(false);
-				playRef.current();
-			}
+			if ((e.data as { lineup?: string })?.lineup === "replay") playRef.current();
 		};
 		window.addEventListener("message", onMessage);
-		// Grabbing anything on the board takes over from the autoplay.
-		const onPointer = () => setHeld(true);
-		const board = document.querySelector(".site-board");
-		board?.addEventListener("pointerdown", onPointer, { capture: true });
-		return () => {
-			window.removeEventListener("message", onMessage);
-			board?.removeEventListener("pointerdown", onPointer, { capture: true });
-		};
+		return () => window.removeEventListener("message", onMessage);
 	}, []);
 
 	return null;
@@ -109,12 +94,15 @@ function SiteBoard() {
 		const first = params.get("sport") ?? "soccer";
 		return first in PLAYS ? first : "soccer";
 	});
-	const [board, setBoard] = useState<{ sport: string; data: BoardData } | null>(null);
+	// Bumped by "reset", to line the formation up again.
+	const [round, setRound] = useState(0);
+	const [board, setBoard] = useState<{ key: string; sport: string; data: BoardData } | null>(null);
 
 	useEffect(() => {
 		const onMessage = (e: MessageEvent) => {
 			const data = e.data as { lineup?: string; sport?: string };
 			if (data?.lineup === "sport" && data.sport && data.sport in PLAYS) setSport(data.sport);
+			if (data?.lineup === "reset") setRound((r) => r + 1);
 		};
 		window.addEventListener("message", onMessage);
 		return () => window.removeEventListener("message", onMessage);
@@ -122,31 +110,40 @@ function SiteBoard() {
 
 	useEffect(() => {
 		let gone = false;
-		void fetch(PLAYS[sport])
-			.then((r) => r.arrayBuffer())
-			.then((b) => {
-				if (gone) return;
-				const data = decodeBoardFile(new Uint8Array(b));
-				// A small frame on a web page: bigger markers than in the app's window.
-				data.display = { ...data.display, playerScale: 1.35, equipmentScale: 1.3 };
-				setBoard({ sport, data });
-			});
+		const key = `${sport}-${round}`;
+		const show = (data: BoardData) => {
+			if (gone) return;
+			// A small frame on a web page: bigger markers than in the app's window,
+			// except where eleven a side stand close together.
+			const crowded = mode === "formation" && (sport === "americanfootball" || sport === "rugby");
+			data.display = { ...data.display, playerScale: crowded ? 0.95 : 1.35, equipmentScale: 1.3 };
+			setBoard({ key, sport, data });
+		};
+		if (mode === "formation") {
+			show(FORMATIONS[sport]());
+			tell({ sport, playing: false });
+		} else
+			void fetch(PLAYS[sport])
+				.then((r) => r.arrayBuffer())
+				.then((b) => {
+					show(decodeBoardFile(new Uint8Array(b)));
+				});
 		return () => {
 			gone = true;
 		};
-	}, [sport]);
+	}, [sport, round]);
 
 	if (!board) return null;
 	return (
-		// A fresh editor for each sport, so nothing carries over from the last one.
-		<EditorProvider key={board.sport} board={board.data}>
+		// A fresh editor for each board, so nothing carries over from the last one.
+		<EditorProvider key={board.key} board={board.data}>
 			<PlaybackProvider>
-				<div className="editor site-board">
+				<div className={`editor site-board site-board--${mode}`}>
 					<div className="editor__body">
 						<Board />
 					</div>
 				</div>
-				<Autoplay sport={board.sport} />
+				{mode === "play" && <PlayOnce sport={board.sport} />}
 			</PlaybackProvider>
 		</EditorProvider>
 	);
