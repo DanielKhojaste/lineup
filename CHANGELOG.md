@@ -10,6 +10,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- An animated volleyball example in `examples/` (`volleyball-side-out.lineup`): the libero passes the serve to the setter, a high set to the left antenna, and the outside hitter spikes cross-court past the block
 - American football: yard numbers (10 to 50 and back, with the arrows), from right-click › Yard numbers; they read from the nearer sideline however the field is shown
 - Half fields on their side: right-click the board › Field › "Half field, on its side" shows the half with its goal (or net) on the right and the sidelines top and bottom. Not for baseball, whose half field is the infield
 - Importing a board with the same name and sport as one you have: the very same board is skipped, and a different one asks first, with pictures of both: keep yours, use the imported one in its place (sessions using yours follow), or keep both. "For all" sets every one at once; closing the window cancels the import

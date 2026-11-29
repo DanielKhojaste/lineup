@@ -722,6 +722,74 @@ const pickAndRoll = board("basketball", "Pick and roll", (b) => {
 	});
 });
 
+// ------------------------------------------------------------ Volleyball ---
+
+const sideOut = board("volleyball", "Side-out: pass, set, spike", (b) => {
+	const at = on("volleyball");
+	const libero = createPlayer(...at(3, 4.5), "home", { number: 7, label: "L" });
+	const outside = createPlayer(...at(3.6, 1.6), "home", { number: 4, label: "OH" });
+	const opposite = createPlayer(...at(3.6, 7.4), "home", { number: 2, label: "OPP" });
+	const setter = createPlayer(...at(7.6, 6.6), "home", { number: 3, label: "S" });
+	const middle = createPlayer(...at(7.4, 4.2), "home", { number: 5, label: "MB" });
+	const server = createPlayer(...at(19.6, 6.8), "away", { number: 9, label: "S" });
+	const blocker = createPlayer(...at(10.2, 4.4), "away", { number: 12, label: "MB" });
+	const rightSide = createPlayer(...at(10.2, 1.8), "away", { number: 8, label: "OPP" });
+	const digger = createPlayer(...at(15, 6.2), "away", { number: 1, label: "L" });
+	const ball = createBall(...at(19.1, 6.9));
+	b.nodes.push(libero, outside, opposite, setter, middle, server, blocker, rightSide, digger, ball);
+	b.drawings.push(
+		arrow("pass", at(18.8, 6.8), at(3.6, 4.6)),
+		arrow("pass", at(3.6, 4.4), at(7.4, 6)),
+		arrow("pass", at(7.6, 5.8), at(8.4, 1.8)),
+		arrow("run", at(4, 1.8), at(8, 1.9)),
+		arrow("pass", at(8.6, 1.9), at(15.4, 7)),
+	);
+	b.steps = [
+		// The serve, deep to the libero.
+		step(1, 1.1, [
+			[ball, at(3.5, 4.7), [at(11, 5.6)]],
+			[libero, at(3.1, 4.6)],
+			[digger, at(14.8, 5.2)],
+		]),
+		// The pass up to the setter; the outside hitter backs off to start her run.
+		step(2, 1.0, [
+			[ball, at(7.7, 5.9), [at(5.8, 5.3)]],
+			[setter, at(7.9, 6.1)],
+			[outside, at(4.4, 1.2)],
+			[middle, at(8.2, 4.4)],
+		]),
+		// A high set to the left antenna; she approaches, the block comes across.
+		step(3, 1.1, [
+			[ball, at(8.5, 1.9), [at(8.2, 3.8)]],
+			[outside, at(8, 1.9), [at(6, 1.4)]],
+			[rightSide, at(9.9, 1.9)],
+			[blocker, at(9.9, 2.6)],
+			[digger, at(13.8, 3.6)],
+		]),
+		// The spike, cross-court past the block.
+		step(4, 0.5, [[ball, at(15.6, 7.2)]]),
+	];
+	b.meta.type = "play";
+	b.meta.tags = ["Side-out", "Serve receive", "Attack"];
+	notes(b, {
+		stage: "Activity",
+		category: "Serve receive",
+		ageGroup: "U14 and up",
+		duration: "15 min",
+		players: "6 v 4 and a server",
+		area: "Full court",
+		description:
+			"The side-out in three touches. The libero passes the serve up to the setter at the right of the net, the setter sets high to the left antenna, and the outside hitter, who backed off the net to start her run, spikes cross-court past the block.",
+		coachingPoints: [
+			"Pass high and a step off the net, so the setter can set anything",
+			"Hitter: back off early, then a full four-step approach",
+			"Setter: face the left antenna before the ball arrives",
+			"Hit cross-court when the block closes the line",
+		],
+		variations: ["Set the middle for a quick attack", "Set the opposite at the right antenna"],
+	});
+});
+
 // ----------------------------------------------------------------- Files ---
 
 const files: [string, Board][] = [
@@ -735,6 +803,7 @@ const files: [string, Board][] = [
 	["americanfootball-slant-flat.lineup", slantFlat],
 	["rugby-2v1-draw-and-pass.lineup", twoOnOne],
 	["basketball-pick-and-roll.lineup", pickAndRoll],
+	["volleyball-side-out.lineup", sideOut],
 ];
 for (const [name, b] of files)
 	writeFileSync(`examples/${name}`, encodeBoardFile(b));
