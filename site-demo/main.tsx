@@ -58,6 +58,15 @@ const background = params.get("bg");
 if (background && /^#[0-9a-f]{3,8}$/i.test(background))
 	document.documentElement.style.setProperty("--site-bg", background);
 document.documentElement.dataset.mode = mode;
+// No right-click menu: on the website, the board is for watching and dragging.
+window.addEventListener(
+	"contextmenu",
+	(e) => {
+		e.preventDefault();
+		e.stopPropagation();
+	},
+	true,
+);
 
 function tell(message: Record<string, unknown>) {
 	if (window.parent !== window) window.parent.postMessage({ lineup: "state", mode, ...message }, "*");
