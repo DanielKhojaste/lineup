@@ -20,5 +20,7 @@ export default defineConfig({
 		url: "http://localhost:1420",
 		reuseExistingServer: true,
 		timeout: 60_000,
+		// The account and sync tests need Lineup Cloud in the app.
+		env: { VITE_LINEUP_CLOUD: "on" },
 	},
 });

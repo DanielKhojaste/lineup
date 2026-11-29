@@ -7,7 +7,7 @@
  */
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useSyncExternalStore } from "react";
-import { CLOUD } from "./config";
+import { CLOUD, CLOUD_IN_APP } from "./config";
 
 export interface Subscription {
 	status: "trialing" | "active" | "past_due" | "paused" | "canceled";
@@ -87,6 +87,11 @@ let started = false;
 function start() {
 	if (started) return;
 	started = true;
+	// Lineup Cloud not in this build: nobody is signed in, nothing is loaded.
+	if (!CLOUD_IN_APP) {
+		set({ status: "signedOut" });
+		return;
+	}
 	let saved = false;
 	try {
 		saved = localStorage.getItem(CLOUD.storageKey) !== null;

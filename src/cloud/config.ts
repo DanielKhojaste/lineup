@@ -16,6 +16,14 @@ export const CLOUD = {
 	storageKey: "lineup.cloud.auth",
 };
 
+/**
+ * Whether Lineup Cloud shows in the app (Settings › Account, sign-in, sync).
+ * Off until it launches: email from your own domain, the privacy policy and
+ * terms. Turn it on for testing with VITE_LINEUP_CLOUD=on in .env.local.
+ */
+export const CLOUD_IN_APP: boolean =
+	(import.meta.env.VITE_LINEUP_CLOUD as string | undefined) === "on" || false;
+
 /** Same as the minimum set in Supabase (Authentication › Email). */
 export const MIN_PASSWORD = 8;
 /** Supabase stops reading passwords after 72 characters. */

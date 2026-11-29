@@ -18,6 +18,7 @@ import ThemeEffectControls from "./ThemeEffectControls";
 import { INTERFACE_SCALES } from "../../config/sizes";
 import { scaleLabel } from "../../app/interfaceScale";
 import ThemeActions from "./ThemeActions";
+import { CLOUD_IN_APP } from "../../cloud/config";
 import AccountSettings from "./AccountSettings";
 import ThemeDropdown from "./ThemeDropdown";
 import { Keys } from "../ui/Keys";
@@ -137,7 +138,7 @@ export default function SettingsDialog({
 					</button>
 				</header>
 
-				<AccountSettings />
+				{CLOUD_IN_APP && <AccountSettings />}
 
 				<section className="dialog__section">
 					<h3>New boards</h3>
