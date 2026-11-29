@@ -4949,9 +4949,16 @@ input.plan-topic__title {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 3px;
+	min-width: 0;
+	max-width: 100%;
 }
 
+/* A very long topic (one long word) ends in "…" instead of widening the day. */
 .calendar__topic {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	padding: 1px 6px;
 	border-radius: 999px;
 	background: var(--accent-soft);
