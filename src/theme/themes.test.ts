@@ -112,6 +112,10 @@ describe("theme files", () => {
 			"touchline",
 			"plum-night",
 			"soft-day",
+			"pitch-night",
+			"pitch-day",
+			"harbor-night",
+			"harbor-day",
 		]);
 	});
 

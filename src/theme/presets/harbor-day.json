@@ -1,0 +1,20 @@
+{
+	"name": "Harbor Day",
+	"order": 16,
+	"mode": "light",
+	"accent": "#E8643C",
+	"secondary": "#1E8F84",
+	"pair": "harbor-night",
+	"tokens": {
+		"bg": "#E2E8EE",
+		"surface": "#EFF3F6",
+		"sunken": "#E6EBF0",
+		"raised": "#E5EAF0",
+		"hover": "#D8DFE6",
+		"border": "#C6D0DA",
+		"border-strong": "#A0ADBA",
+		"text": "#1F2731",
+		"text-muted": "#51606F",
+		"board-bg": "#D5DDE5"
+	}
+}

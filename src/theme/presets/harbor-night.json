@@ -1,0 +1,20 @@
+{
+	"name": "Harbor Night",
+	"order": 15,
+	"mode": "dark",
+	"accent": "#FF8A65",
+	"secondary": "#2BB3A3",
+	"pair": "harbor-day",
+	"tokens": {
+		"bg": "#0D131A",
+		"surface": "#131B24",
+		"sunken": "#090E14",
+		"raised": "#1A2430",
+		"hover": "#212D3B",
+		"border": "#253242",
+		"border-strong": "#394A5E",
+		"text": "#E8EEF4",
+		"text-muted": "#A0AEBD",
+		"board-bg": "#090E14"
+	}
+}

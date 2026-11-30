@@ -1,0 +1,20 @@
+{
+	"name": "Pitch Night",
+	"order": 13,
+	"mode": "dark",
+	"accent": "#F2C230",
+	"secondary": "#277A4C",
+	"pair": "pitch-day",
+	"tokens": {
+		"bg": "#0E1511",
+		"surface": "#141D18",
+		"sunken": "#0A100C",
+		"raised": "#1B2620",
+		"hover": "#223029",
+		"border": "#26342C",
+		"border-strong": "#3A4C41",
+		"text": "#EAF1EC",
+		"text-muted": "#A3B5AA",
+		"board-bg": "#0A100C"
+	}
+}

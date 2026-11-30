@@ -1,0 +1,20 @@
+{
+	"name": "Pitch Day",
+	"order": 14,
+	"mode": "light",
+	"accent": "#D9A400",
+	"secondary": "#2E7D50",
+	"pair": "pitch-night",
+	"tokens": {
+		"bg": "#E3EAE5",
+		"surface": "#F0F4F1",
+		"sunken": "#E7EDE9",
+		"raised": "#E6ECE8",
+		"hover": "#DAE3DD",
+		"border": "#C8D3CC",
+		"border-strong": "#A3B2A8",
+		"text": "#1F2A23",
+		"text-muted": "#52625A",
+		"board-bg": "#D6E0D9"
+	}
+}
