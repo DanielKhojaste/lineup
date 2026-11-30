@@ -2,7 +2,7 @@ import { isSport, SPORT_INFO, SPORTS } from "../model/sports";
 import TeamField from "../components/ui/TeamField";
 import TimeField from "../components/ui/TimeField";
 import { SURFACES } from "../components/board/Pitch";
-import React, { PointerEvent as ReactPointerEvent, useMemo, useState } from "react";
+import React, { PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import PlanToCalendarDialog from "../components/plan/PlanToCalendarDialog";
@@ -225,17 +225,61 @@ function KindMark({ kind }: { kind: CalendarEntry["kind"] }) {
 const KIND_NAME: Record<CalendarEntry["kind"], string> = { session: "Practice", match: "Match", event: "Event" };
 
 /** Preview, the even month (B): an item as one line, its shape, time and name. */
-function EntryLine({ entry, title, done }: { entry: CalendarEntry; title: string; done: boolean }) {
+function EntryLine({
+	entry,
+	title,
+	done,
+	showSession,
+	onOpenSession,
+}: {
+	entry: CalendarEntry;
+	title: string;
+	done: boolean;
+	/** The header's Sessions switch is on: the session under the line. */
+	showSession: boolean;
+	onOpenSession: (id: string) => void;
+}) {
+	const library = useLibrary();
+	const session = showSession ? library.getSession(entry.sessionId) : undefined;
+	const drills = session ? session.blocks.filter((b): b is Extract<typeof b, { kind: "drill" }> => b.kind === "drill") : [];
 	return (
-		<span className="entry-line">
-			<KindMark kind={entry.kind} />
-			<span className="visually-hidden">{KIND_NAME[entry.kind]}: </span>
-			{done && <Icon name="check" size={10} />}
-			{entry.time && <b className="entry-line__time">{showTime(entry.time, uses12Hours())}</b>}
-			<span className="entry-line__title">{title}</span>
+		<span className="entry-line-wrap">
+			<span className="entry-line">
+				<KindMark kind={entry.kind} />
+				<span className="visually-hidden">{KIND_NAME[entry.kind]}: </span>
+				{done && <Icon name="check" size={10} />}
+				{entry.time && <b className="entry-line__time">{showTime(entry.time, uses12Hours())}</b>}
+				<span className="entry-line__title">{title}</span>
+			</span>
+			{session && (
+				<span
+					className="entry-line__session"
+					onPointerDown={(ev) => ev.stopPropagation()}
+					onClick={(ev) => {
+						ev.stopPropagation();
+						onOpenSession(session.id);
+					}}
+					title="Open the session's preview"
+				>
+					{drills.slice(0, 2).map((d) => {
+						const board = library.getBoard(d.boardId);
+						return board ? (
+							<BoardPreview key={d.id} board={board} className="entry-line__thumb" />
+						) : (
+							<span key={d.id} className="entry-line__thumb" />
+						);
+					})}
+					<span className="entry-line__session-name">{session.meta.title}</span>
+				</span>
+			)}
 		</span>
 	);
 }
+
+/** Preview, the even month: how tall an item is (px), with its session under it or not. */
+const LINE_HEIGHT = 21;
+const LINE_SESSION_HEIGHT = 44;
+const MORE_HEIGHT = 20;
 
 /**
  * Preview, an item (calendar item mockups 1 to 3): the time and the name, no
@@ -288,7 +332,7 @@ function EntryCardNew({
 			</span>
 			<span className="calendar__entry-title entry-new__title">{title}</span>
 			{variant === "switch" && week && meta && <span className="entry-new__meta">{meta}</span>}
-			{variant === "switch" && week && showSessions && session && (
+			{variant === "switch" && showSessions && session && (
 				<span className="entry-new__session" onPointerDown={hold} onClick={open} title="Open the session's preview">
 					{drills.length > 0 && (
 						<span className="entry-new__thumbs">
@@ -411,6 +455,23 @@ export default function Calendar() {
 	const monthLayout = usePreviewChoice("month");
 	const itemVariant = usePreviewChoice("item");
 	const evenMonth = mode === "month" && monthLayout === "even";
+	// The even month's days are all the same height: how many pixels a day has
+	// for its items, measured, so a full day shows what fits and "+N more".
+	const gridRef = useRef<HTMLDivElement>(null);
+	const [dayRoom, setDayRoom] = useState(0);
+	useEffect(() => {
+		const grid = gridRef.current;
+		if (!grid || !evenMonth) return;
+		const measure = () => {
+			const day = grid.querySelector<HTMLElement>(".calendar__day");
+			const date = grid.querySelector<HTMLElement>(".calendar__date");
+			if (day) setDayRoom(day.clientHeight - (date?.offsetHeight ?? 22) - 14);
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(grid);
+		return () => observer.disconnect();
+	}, [evenMonth]);
 	const [showSessions, setShowSessionsState] = useState(() => {
 		try {
 			return localStorage.getItem("lineup.calendarSessions") !== "0";
@@ -654,7 +715,7 @@ export default function Calendar() {
 							Today
 						</button>
 						<span className="topbar__spacer" />
-						{itemVariant === "switch" && mode === "week" && (
+						{itemVariant === "switch" && (
 							<button
 								type="button"
 								className={`button button--small calendar__sessions${showSessions ? " is-on" : ""}`}
@@ -681,7 +742,7 @@ export default function Calendar() {
 							))}
 						</div>
 					</div>
-					<div className={`calendar__grid calendar__grid--${mode}`} role="group" aria-label={title}>
+					<div ref={gridRef} className={`calendar__grid calendar__grid--${mode}`} role="group" aria-label={title}>
 						{WEEKDAYS.map((d) => (
 							<div key={d} className="calendar__weekday">
 								{d}
@@ -691,8 +752,22 @@ export default function Calendar() {
 							const iso = toISODate(day);
 							const all = sortEntries(byDay.get(iso) ?? []);
 							// A busy day shows the first few and "+N more", which lists the whole day.
-							const list =
+							let list =
 								mode === "month" && !evenMonth && all.length > DAY_LIMIT ? all.slice(0, DAY_LIMIT - 1) : all;
+							if (evenMonth && dayRoom > 0) {
+								const height = (e: CalendarEntry) =>
+									itemVariant === "switch" && showSessions && library.getSession(e.sessionId)
+										? LINE_SESSION_HEIGHT
+										: LINE_HEIGHT;
+								const total = all.reduce((sum, e) => sum + height(e), 0);
+								if (total > dayRoom) {
+									// What fits above the "+N more" line (at least one item).
+									let used = MORE_HEIGHT;
+									let n = 0;
+									while (n < all.length && used + height(all[n]) <= dayRoom) used += height(all[n++]);
+									list = all.slice(0, Math.max(1, n));
+								}
+							}
 							const outside = mode === "month" && day.getMonth() !== month.month;
 							return (
 								<div
@@ -765,7 +840,13 @@ export default function Calendar() {
 												/>
 											)}
 											{evenMonth ? (
-												<EntryLine entry={e} title={entryTitle(e)} done={e.kind === "session" && statusOf(e, today) === "done"} />
+												<EntryLine
+													entry={e}
+													title={entryTitle(e)}
+													done={e.kind === "session" && statusOf(e, today) === "done"}
+													showSession={itemVariant === "switch" && showSessions}
+													onOpenSession={openSession}
+												/>
 											) : itemVariant !== "current" ? (
 												<EntryCardNew
 													entry={e}

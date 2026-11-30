@@ -10,7 +10,7 @@ export const PREVIEW_CHOICES = {
 	month: {
 		label: "Calendar: the month",
 		options: [
-			["even", "B · Even grid: one line per item, a busy day scrolls"],
+			["even", "B · Even grid: one line per item, \"+N more\" when a day is full"],
 			["current", "Now: cards, then \"+N more\""],
 		],
 	},
@@ -26,6 +26,7 @@ export const PREVIEW_CHOICES = {
 		label: "Calendar: item colors",
 		options: [
 			["solid", "Solid color, white text (site design 2b)"],
+			["bright", "A brighter tint, the color down the side"],
 			["tinted", "Now: tinted"],
 		],
 	},

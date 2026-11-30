@@ -7085,8 +7085,8 @@ div.plan-outline__week {
 	fill: none;
 }
 
-/* B · the even month: every week the same height, filling the window; a busy
-   day scrolls inside its box instead of "+N more". */
+/* B · the even month: every week the same height, filling the window; a full
+   day shows what fits, then "+N more", which lists the whole day. */
 [data-design-month="even"] .calendar__grid--month {
 	grid-auto-rows: minmax(64px, 1fr);
 	min-height: 0;
@@ -7095,13 +7095,58 @@ div.plan-outline__week {
 [data-design-month="even"] .calendar__grid--month .calendar__day {
 	min-height: 0;
 	gap: 2px;
-	overflow-y: auto;
-	scrollbar-width: thin;
+	overflow: hidden;
+}
+
+[data-design-month="even"] .calendar__grid--month .calendar__day-more {
+	flex: none;
 }
 
 [data-design-month="even"] .calendar__grid--month .calendar__entry {
 	flex: none;
 	padding: 2px 6px;
+}
+
+/* A line, and with the Sessions switch on, its session under it. */
+.entry-line-wrap {
+	display: grid;
+	gap: 3px;
+	flex: 1;
+	min-width: 0;
+}
+
+.entry-line__session {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	padding: 2px 4px 2px 2px;
+	border-radius: 4px;
+	background: color-mix(in srgb, #000 18%, transparent);
+	font-size: 11px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.entry-line__session:hover {
+	background: color-mix(in srgb, #000 28%, transparent);
+}
+
+.entry-line__thumb {
+	display: block;
+	flex: none;
+	width: 24px;
+	height: 16px;
+	overflow: hidden;
+	border-radius: 2px;
+	background: color-mix(in srgb, #000 20%, transparent);
+}
+
+.entry-line__session-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .entry-line {
@@ -7321,10 +7366,36 @@ div.plan-outline__week {
 	--entry-on: var(--on-accent);
 }
 
+/* Practices that ran stay solid too, a step back, with their ✓. */
 [data-design-look="solid"] .calendar__entry--done {
-	--entry-bg: var(--raised);
-	--entry-ink: var(--text-muted);
-	--entry-strip: color-mix(in srgb, var(--entry-kind) 60%, var(--raised));
+	opacity: 0.8;
+}
+
+/* A brighter tint: more of the item's color behind it, the full color down
+   its side and in its shape, and the theme's own text. */
+[data-design-look="bright"] .calendar__entry {
+	--entry-bg: color-mix(in srgb, var(--entry-kind) 34%, var(--surface));
+	--entry-ink: var(--text);
+	--entry-strip: var(--entry-kind);
+	box-shadow: inset 4px 0 0 var(--entry-strip);
+}
+
+[data-design-look="bright"] .calendar__entry:hover {
+	box-shadow:
+		inset 4px 0 0 var(--entry-strip),
+		inset 0 0 0 1.5px color-mix(in srgb, var(--entry-ink) 60%, transparent);
+}
+
+[data-design-look="bright"] .calendar__entry--done {
+	--entry-bg: color-mix(in srgb, var(--entry-kind) 20%, var(--surface));
+}
+
+[data-design-look="bright"] .calendar__entry .kind-mark {
+	color: color-mix(in srgb, var(--entry-kind) 75%, var(--text));
+}
+
+[data-design-look="bright"] .calendar__entry .entry-card__kind {
+	color: color-mix(in srgb, var(--entry-kind) 55%, var(--text));
 }
 
 [data-design-look="solid"] .calendar__entry .entry-card__kind,
