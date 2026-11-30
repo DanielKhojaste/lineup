@@ -8,6 +8,7 @@
 //
 // The page talks to it with postMessage:
 //   to the board:   { lineup: "sport", sport }  { lineup: "replay" }  { lineup: "reset" }
+//                   { lineup: "bg", color: "#2d6a48" }
 //   from the board: { lineup: "state", sport, mode, playing }
 // The address sets the kind, the first sport and the background:
 //   index.html?mode=formation&sport=basketball&bg=%2316191c
@@ -54,9 +55,16 @@ type Mode = "play" | "formation";
 
 const params = new URLSearchParams(location.search);
 const mode: Mode = params.get("mode") === "formation" ? "formation" : "play";
-const background = params.get("bg");
-if (background && /^#[0-9a-f]{3,8}$/i.test(background))
-	document.documentElement.style.setProperty("--site-bg", background);
+/** The color around the field: the page's own, so the frame doesn't show. */
+function setBackground(color: string | null | undefined) {
+	if (color && /^#[0-9a-f]{3,8}$/i.test(color)) document.documentElement.style.setProperty("--site-bg", color);
+}
+setBackground(params.get("bg"));
+// The page can change it later too, when its own background changes.
+window.addEventListener("message", (e) => {
+	const data = e.data as { lineup?: string; color?: string };
+	if (data?.lineup === "bg") setBackground(data.color);
+});
 document.documentElement.dataset.mode = mode;
 // No right-click menu: on the website, the board is for watching and dragging.
 window.addEventListener(
