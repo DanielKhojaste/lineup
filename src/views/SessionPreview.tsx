@@ -224,7 +224,7 @@ export default function SessionPreview() {
 
 	const stageOf = (boardId: string) => {
 		const board = library.getBoard(boardId);
-		return board ? board.notes.category : "";
+		return board ? board.notes.stage : "";
 	};
 	const stages = useMemo(() => (session ? blockStages(session, stageOf) : []), [session]); // eslint-disable-line react-hooks/exhaustive-deps
 	const times = useMemo(() => (session ? blockTimes(session) : []), [session]);

@@ -53,6 +53,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Fixed
 
+- Session preview: each drill is called by its part of the session ("Activity 1", "Warm-up 1"), like everywhere else, not by its category ("Attack 1", "Possession 1")
 - Accessibility (checked with axe on every screen, in dark and light themes): library cards are named by what they show; the calendar no longer claims to be a keyboard grid; every screen has a main area and a page heading for screen readers; headings in order; the sport button reads "Sport, Soccer"; the highlighted drill in the session preview and calendar item types are readable (4.5:1 contrast) in light themes
 - Exported session PDFs: a page no longer starts with a line across its top; it starts just below the line of the drill or row it begins with (printing still can, as the browser decides where printed pages break)
 - One focus ring at a time: a library card opened by keyboard shows only the card's outline (its button no longer adds a second ring); a card's ⋯ button shows its own. Checked by tabbing through every screen
