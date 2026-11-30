@@ -110,6 +110,8 @@ describe("theme files", () => {
 			"giedi-prime",
 			"lime-studio",
 			"touchline",
+			"plum-night",
+			"soft-day",
 		]);
 	});
 

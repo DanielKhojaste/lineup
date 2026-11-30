@@ -19,6 +19,7 @@ import { findTheme, loadUserThemeFiles, useUserThemes } from "./userThemes";
 import { usePreferences } from "../state/preferences";
 import ThemeEffectLayer from "./ThemeEffectLayer";
 import { effectColors } from "./effects";
+import { usePreviewChoice } from "../preview/designs";
 
 const STORAGE_KEY = "lineup.theme";
 /** The Lineup theme used most recently, to go back to when a theme of yours is deleted. */
@@ -91,6 +92,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 		}
 	}, [theme.preset]);
 
+	// Preview branch: the theme colors to compare (Designs to compare).
+	const palette = usePreviewChoice("palette");
 	useEffect(() => {
 		const root = document.documentElement;
 		const tokens =
@@ -102,7 +105,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 		}
 		root.dataset.theme = theme.mode;
 		root.style.colorScheme = theme.mode;
-	}, [theme]);
+	}, [theme, palette]);
 
 	const value = useMemo<ThemeContextValue>(
 		() => ({

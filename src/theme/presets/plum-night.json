@@ -1,0 +1,23 @@
+{
+	"name": "Plum Night",
+	"order": 11,
+	"mode": "dark",
+	"accent": "#FDB20B",
+	"secondary": "#2C0055",
+	"pair": "soft-day",
+	"tokens": {
+		"bg": "#120E19",
+		"surface": "#1C1726",
+		"sunken": "#0E0B14",
+		"raised": "#251E33",
+		"hover": "#2F2640",
+		"border": "#362D47",
+		"border-strong": "#4A3F60",
+		"text": "#F2EEF7",
+		"text-muted": "#A69DB6",
+		"board-bg": "#0E0B14",
+		"chip-bg": "rgba(118, 89, 145, 0.35)",
+		"chip-border": "#9E80C8",
+		"chip-text": "#F1EAFB"
+	}
+}

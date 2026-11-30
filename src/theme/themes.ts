@@ -1,4 +1,5 @@
-import { contrast, isHexColor, mix, normalizeHex, readableOn } from "./color";
+import { getPreviewChoice } from "../preview/designs";
+import { contrast, isHexColor, luminance, mix, normalizeHex, readableOn } from "./color";
 
 export type ThemeMode = "dark" | "light";
 
@@ -192,6 +193,103 @@ const BASE: Record<ThemeMode, Record<string, string>> = {
 	},
 };
 
+/*
+ * Preview (preview/themes): revised theme colors, to compare with the ones
+ * above in Designs to compare. Dark themes take a little of their own
+ * secondary color into their panels (Amber Night turns a plum night, like
+ * site design 2b's calendar) instead of the same gray for all; light themes
+ * lose the pure white and the near-black text that make them glare. Gray
+ * text is a little lighter on dark themes, so it reads.
+ */
+export type ThemePalette = "revised" | "current";
+
+/** The palette picked in Designs to compare; the current one outside the app (tests). */
+export function currentPalette(): ThemePalette {
+	if (typeof window === "undefined") return "current";
+	return getPreviewChoice("palette") === "revised" ? "revised" : "current";
+}
+
+/**
+ * The revised panels: each step's lightness (%), and the most color it may
+ * take from the theme's secondary (saturation, %). The hue is the secondary's.
+ * Amber Night (a deep purple secondary) comes out like site design 2b.
+ */
+const REVISED: Record<ThemeMode, Record<string, [number, number]>> = {
+	dark: {
+		bg: [7.5, 28],
+		surface: [12, 25],
+		sunken: [5.5, 26],
+		raised: [16, 25],
+		hover: [20, 24],
+		border: [23, 22],
+		"border-strong": [32, 18],
+		text: [95, 30],
+		"text-muted": [68, 14],
+		"board-bg": [5.5, 26],
+	},
+	light: {
+		bg: [90, 14],
+		surface: [95, 12],
+		sunken: [92.5, 12],
+		raised: [92, 12],
+		hover: [88, 13],
+		border: [82, 12],
+		"border-strong": [68, 10],
+		text: [16, 15],
+		"text-muted": [38, 10],
+		"board-bg": [86, 12],
+	},
+};
+
+function hueAndSaturation(hex: string): [number, number] {
+	const n = parseInt(normalizeHex(hex).slice(1), 16);
+	const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
+	const max = Math.max(r, g, b);
+	const min = Math.min(r, g, b);
+	const l = (max + min) / 2;
+	if (max === min) return [0, 0];
+	const d = max - min;
+	const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+	const h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) * 60 : max === g ? ((b - r) / d + 2) * 60 : ((r - g) / d + 4) * 60;
+	return [h, s * 100];
+}
+
+function hslHex(h: number, s: number, l: number): string {
+	const sat = s / 100;
+	const light = l / 100;
+	const k = (n: number) => (n + h / 30) % 12;
+	const a = sat * Math.min(light, 1 - light);
+	const f = (n: number) => light - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+	return `#${[f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+}
+
+function revisedBase(mode: ThemeMode, secondary: string): Record<string, string> {
+	const base = { ...BASE[mode] };
+	const [hue, saturation] = hueAndSaturation(secondary);
+	for (const [key, [lightness, most]] of Object.entries(REVISED[mode]))
+		base[key] = hslHex(hue, Math.min(saturation, most), lightness);
+	return base;
+}
+
+/**
+ * The revised palette, for a theme with its own panel colors (Dune, Fremen…):
+ * on dark, gray text lifted a little toward the text so it reads, and edges a
+ * touch clearer; on light, no pure white panels.
+ */
+function revisedLift(base: Record<string, string>, mode: ThemeMode): Record<string, string> {
+	const next = { ...base };
+	if (mode === "dark") {
+		if (isHexColor(next["text-muted"]) && isHexColor(next.text)) next["text-muted"] = mix(next["text-muted"], next.text, 0.18);
+		if (isHexColor(next.border) && isHexColor(next.text)) next.border = mix(next.border, next.text, 0.05);
+	} else {
+		for (const key of ["surface", "raised", "sunken"])
+			if (isHexColor(next[key]) && isHexColor(next.bg) && luminance(next[key]) > 0.9)
+				next[key] = mix(next[key], next.bg, 0.4);
+		if (isHexColor(next.text) && luminance(next.text) < 0.02) next.text = mix(next.text, "#5A6470", 0.25);
+	}
+	return next;
+}
+
 /**
  * The secondary as it's shown. On a dark theme, a secondary too dark to see
  * against the panels (like a deep purple) is mixed with white until it reads;
@@ -221,13 +319,16 @@ export function themeTokens(
 	extras: Pick<ThemePreset, "tokens" | "chips"> | undefined = settings.preset === "custom"
 		? undefined
 		: findPreset(settings.preset),
+	palette: ThemePalette = currentPalette(),
 ): Record<string, string> {
 	// A theme file's own backgrounds and text (Dune's sand, say) come first, so
 	// every color made below is made from them.
-	const base = { ...BASE[settings.mode] };
+	const revised = palette === "revised";
+	let base = revised ? revisedBase(settings.mode, settings.secondary) : { ...BASE[settings.mode] };
 	for (const key of Object.keys(base))
 		if (extras?.tokens?.[key] && isHexColor(extras.tokens[key]))
 			base[key] = normalizeHex(extras.tokens[key]);
+	if (revised) base = revisedLift(base, settings.mode);
 	const accent = normalizeHex(settings.accent);
 	const surface = base.surface;
 	const secondary = shownSecondary(settings.secondary, settings.mode, surface);
@@ -272,7 +373,13 @@ export function themeTokens(
 		// secondary color (readable on the panels), so it's seen in every theme.
 		focus: towardsText(secondary),
 		...extras?.tokens,
+		// The revised palette's lift wins over a file's own panel colors (preview).
+		...(revised ? pick(base, Object.keys(BASE[settings.mode])) : {}),
 	};
+}
+
+function pick(from: Record<string, string>, keys: string[]): Record<string, string> {
+	return Object.fromEntries(keys.filter((k) => k in from).map((k) => [k, from[k]]));
 }
 
 export function sanitizeTheme(value: unknown): ThemeSettings {

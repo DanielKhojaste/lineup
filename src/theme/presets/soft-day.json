@@ -1,0 +1,20 @@
+{
+	"name": "Soft Day",
+	"order": 12,
+	"mode": "light",
+	"accent": "#E89F0C",
+	"secondary": "#5B3C88",
+	"pair": "plum-night",
+	"tokens": {
+		"bg": "#E6E9ED",
+		"surface": "#F1F3F5",
+		"sunken": "#E9ECEF",
+		"raised": "#E8EBEE",
+		"hover": "#DDE1E6",
+		"border": "#CBD2D9",
+		"border-strong": "#A7B0BB",
+		"text": "#242B33",
+		"text-muted": "#57616D",
+		"board-bg": "#D8DDE3"
+	}
+}
