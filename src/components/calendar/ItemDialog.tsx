@@ -187,6 +187,13 @@ export default function ItemDialog({
 					</span>
 					{session && (
 						<div className="picked-session">
+							{/* Clicking the session (not Change… or ×) opens its preview. */}
+							<button
+								type="button"
+								className="picked-session__open"
+								title="Preview the session"
+								onClick={() => onPreviewSession(session.id)}
+							>
 							<span className="picked-session__strip" aria-hidden="true">
 								{sessionBoardIds(session)
 									.map(library.getBoard)
@@ -204,6 +211,7 @@ export default function ItemDialog({
 										.join(" · ")}
 								</span>
 							</span>
+							</button>
 							<button type="button" className="button button--small" onClick={() => setPicking("session")}>
 								Change…
 							</button>

@@ -230,14 +230,12 @@ function EntryLine({
 	title,
 	done,
 	showSession,
-	onOpenSession,
 }: {
 	entry: CalendarEntry;
 	title: string;
 	done: boolean;
 	/** The header's Sessions switch is on: the session under the line. */
 	showSession: boolean;
-	onOpenSession: (id: string) => void;
 }) {
 	const library = useLibrary();
 	const session = showSession ? library.getSession(entry.sessionId) : undefined;
@@ -252,15 +250,7 @@ function EntryLine({
 				<span className="entry-line__title">{title}</span>
 			</span>
 			{session && (
-				<span
-					className="entry-line__session"
-					onPointerDown={(ev) => ev.stopPropagation()}
-					onClick={(ev) => {
-						ev.stopPropagation();
-						onOpenSession(session.id);
-					}}
-					title="Open the session's preview"
-				>
+				<span className="entry-line__session">
 					{drills.slice(0, 2).map((d) => {
 						const board = library.getBoard(d.boardId);
 						return board ? (
@@ -286,7 +276,8 @@ const MORE_HEIGHT = 20;
  * PRACTICE label. "switch": the team and place, and the session as a small
  * preview when the header's Sessions switch is on. "line": the session as one
  * quiet line (only when the item has its own name; otherwise the name is the
- * session's). Clicking the session opens its preview.
+ * session's). The session shows what's in it; clicking it does what clicking
+ * the item does (the item's window has the session's preview).
  */
 function EntryCardNew({
 	entry,
@@ -295,7 +286,6 @@ function EntryCardNew({
 	variant,
 	showSessions,
 	week,
-	onOpenSession,
 }: {
 	entry: CalendarEntry;
 	title: string;
@@ -303,7 +293,6 @@ function EntryCardNew({
 	variant: "switch" | "line";
 	showSessions: boolean;
 	week: boolean;
-	onOpenSession: (id: string) => void;
 }) {
 	const library = useLibrary();
 	const session = library.getSession(entry.sessionId);
@@ -315,12 +304,6 @@ function EntryCardNew({
 	const minutes = session ? totalMinutes(session) : 0;
 	// The item has a name of its own, so the session's name would be new information.
 	const named = entry.kind !== "session" || entry.label.trim() !== "";
-	const open = (ev: React.MouseEvent) => {
-		ev.stopPropagation();
-		if (session) onOpenSession(session.id);
-	};
-	// Not the start of dragging the item.
-	const hold = (ev: React.PointerEvent) => ev.stopPropagation();
 	return (
 		<span className="entry-new">
 			<span className="entry-new__top">
@@ -333,7 +316,7 @@ function EntryCardNew({
 			<span className="calendar__entry-title entry-new__title">{title}</span>
 			{variant === "switch" && week && meta && <span className="entry-new__meta">{meta}</span>}
 			{variant === "switch" && showSessions && session && (
-				<span className="entry-new__session" onPointerDown={hold} onClick={open} title="Open the session's preview">
+				<span className="entry-new__session">
 					{drills.length > 0 && (
 						<span className="entry-new__thumbs">
 							{drills.slice(0, 3).map((d) => {
@@ -357,7 +340,7 @@ function EntryCardNew({
 				</span>
 			)}
 			{variant === "line" && session && named && (
-				<span className="entry-new__line" onPointerDown={hold} onClick={open} title="Open the session's preview">
+				<span className="entry-new__line">
 					<svg viewBox="0 0 12 12" aria-hidden="true">
 						<rect x="1.5" y="2.5" width="9" height="7" rx="1.2" />
 						<path d="M5 4.5 L7.5 6 L5 7.5 Z" />
@@ -845,7 +828,6 @@ export default function Calendar() {
 													title={entryTitle(e)}
 													done={e.kind === "session" && statusOf(e, today) === "done"}
 													showSession={itemVariant === "switch" && showSessions}
-													onOpenSession={openSession}
 												/>
 											) : itemVariant !== "current" ? (
 												<EntryCardNew
@@ -855,7 +837,6 @@ export default function Calendar() {
 													variant={itemVariant}
 													showSessions={showSessions}
 													week={mode === "week"}
-													onOpenSession={openSession}
 												/>
 											) : (
 												<>
