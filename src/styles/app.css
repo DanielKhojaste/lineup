@@ -7112,6 +7112,14 @@ div.plan-outline__week {
 	fill: none;
 }
 
+.kind-mark--cone {
+	width: 12px;
+	height: 12px;
+	fill: none;
+	stroke-width: 2.6;
+	stroke-linecap: round;
+}
+
 /* B · the even month: every week the same height, filling the window; a full
    day shows what fits, then "+N more", which lists the whole day. */
 [data-design-month="even"] .calendar__grid--month {

@@ -4,7 +4,7 @@ import TimeField from "../components/ui/TimeField";
 import { SURFACES } from "../components/board/Pitch";
 import React, { PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Icon } from "../components/Icon";
+import { Icon, ICONS } from "../components/Icon";
 import PlanToCalendarDialog from "../components/plan/PlanToCalendarDialog";
 import { ContextMenuEntry, useContextMenu } from "../components/ui/ContextMenu";
 import { ConfirmDialog, Modal } from "../components/ui/Dialog";
@@ -209,11 +209,16 @@ function EntryCard({ entry, title, done }: { entry: CalendarEntry; title: string
 
 /** Preview (preview/calendar): a shape for each kind, in place of the PRACTICE / MATCH / EVENT label. */
 function KindMark({ kind }: { kind: CalendarEntry["kind"] }) {
+	// A practice is the board's cone (the one in the tool rail).
+	if (kind === "session")
+		return (
+			<svg className="kind-mark kind-mark--cone" viewBox="0 0 24 24" aria-hidden="true">
+				<path d={ICONS.cone} />
+			</svg>
+		);
 	return (
 		<svg className="kind-mark" viewBox="0 0 12 12" aria-hidden="true">
-			{kind === "session" ? (
-				<path d="M2 10.5 L6 2 L10 10.5 Z" />
-			) : kind === "match" ? (
+			{kind === "match" ? (
 				<path className="kind-mark__flag" d="M3 11 V1.5 M3 2 H9.5 L8 4.25 L9.5 6.5 H3" />
 			) : (
 				<circle cx="6" cy="6" r="4" />
