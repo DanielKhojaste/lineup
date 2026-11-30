@@ -41,6 +41,7 @@ import { Board } from "../model/types";
 import BoardPreview from "../components/board/BoardPreview";
 import SessionPicker from "../components/session/SessionPicker";
 import { useLibrary } from "../state/LibraryContext";
+import { usePreviewChoice } from "../preview/designs";
 
 
 const STATUS_LABEL: Record<EntryStatus, string> = {
@@ -206,6 +207,138 @@ function EntryCard({ entry, title, done }: { entry: CalendarEntry; title: string
 	);
 }
 
+/** Preview (preview/calendar): a shape for each kind, in place of the PRACTICE / MATCH / EVENT label. */
+function KindMark({ kind }: { kind: CalendarEntry["kind"] }) {
+	return (
+		<svg className="kind-mark" viewBox="0 0 12 12" aria-hidden="true">
+			{kind === "session" ? (
+				<path d="M2 10.5 L6 2 L10 10.5 Z" />
+			) : kind === "match" ? (
+				<path className="kind-mark__flag" d="M3 11 V1.5 M3 2 H9.5 L8 4.25 L9.5 6.5 H3" />
+			) : (
+				<circle cx="6" cy="6" r="4" />
+			)}
+		</svg>
+	);
+}
+
+const KIND_NAME: Record<CalendarEntry["kind"], string> = { session: "Practice", match: "Match", event: "Event" };
+
+/** Preview, the even month (B): an item as one line, its shape, time and name. */
+function EntryLine({ entry, title, done }: { entry: CalendarEntry; title: string; done: boolean }) {
+	return (
+		<span className="entry-line">
+			<KindMark kind={entry.kind} />
+			<span className="visually-hidden">{KIND_NAME[entry.kind]}: </span>
+			{done && <Icon name="check" size={10} />}
+			{entry.time && <b className="entry-line__time">{showTime(entry.time, uses12Hours())}</b>}
+			<span className="entry-line__title">{title}</span>
+		</span>
+	);
+}
+
+/**
+ * Preview, an item (calendar item mockups 1 to 3): the time and the name, no
+ * PRACTICE label. "switch": the team and place, and the session as a small
+ * preview when the header's Sessions switch is on. "line": the session as one
+ * quiet line (only when the item has its own name; otherwise the name is the
+ * session's). Clicking the session opens its preview.
+ */
+function EntryCardNew({
+	entry,
+	title,
+	done,
+	variant,
+	showSessions,
+	week,
+	onOpenSession,
+}: {
+	entry: CalendarEntry;
+	title: string;
+	done: boolean;
+	variant: "switch" | "line";
+	showSessions: boolean;
+	week: boolean;
+	onOpenSession: (id: string) => void;
+}) {
+	const library = useLibrary();
+	const session = library.getSession(entry.sessionId);
+	const time = entry.time ? showTime(entry.time, uses12Hours()) : "TBD";
+	const top = [time, entry.kind === "match" ? (entry.away ? "Away" : "Home") : ""].filter(Boolean).join(" · ");
+	const team = entry.team || session?.header.team || "";
+	const meta = [team, entry.location].filter(Boolean).join(", ");
+	const drills = session ? session.blocks.filter((b): b is Extract<typeof b, { kind: "drill" }> => b.kind === "drill") : [];
+	const minutes = session ? totalMinutes(session) : 0;
+	// The item has a name of its own, so the session's name would be new information.
+	const named = entry.kind !== "session" || entry.label.trim() !== "";
+	const open = (ev: React.MouseEvent) => {
+		ev.stopPropagation();
+		if (session) onOpenSession(session.id);
+	};
+	// Not the start of dragging the item.
+	const hold = (ev: React.PointerEvent) => ev.stopPropagation();
+	return (
+		<span className="entry-new">
+			<span className="entry-new__top">
+				<KindMark kind={entry.kind} />
+				<span className="visually-hidden">{KIND_NAME[entry.kind]}: </span>
+				{done && <Icon name="check" size={10} />}
+				<span>{top}</span>
+				{variant === "line" && week && team && <span className="entry-new__team">{team}</span>}
+			</span>
+			<span className="calendar__entry-title entry-new__title">{title}</span>
+			{variant === "switch" && week && meta && <span className="entry-new__meta">{meta}</span>}
+			{variant === "switch" && week && showSessions && session && (
+				<span className="entry-new__session" onPointerDown={hold} onClick={open} title="Open the session's preview">
+					{drills.length > 0 && (
+						<span className="entry-new__thumbs">
+							{drills.slice(0, 3).map((d) => {
+								const board = library.getBoard(d.boardId);
+								return board ? (
+									<BoardPreview key={d.id} board={board} className="entry-new__thumb" />
+								) : (
+									<span key={d.id} className="entry-new__thumb" />
+								);
+							})}
+						</span>
+					)}
+					<span className="entry-new__session-text">
+						<b>{session.meta.title}</b>
+						<small>
+							{[`${drills.length} drill${drills.length === 1 ? "" : "s"}`, minutes ? formatMinutes(minutes) : ""]
+								.filter(Boolean)
+								.join(", ")}
+						</small>
+					</span>
+				</span>
+			)}
+			{variant === "line" && session && named && (
+				<span className="entry-new__line" onPointerDown={hold} onClick={open} title="Open the session's preview">
+					<svg viewBox="0 0 12 12" aria-hidden="true">
+						<rect x="1.5" y="2.5" width="9" height="7" rx="1.2" />
+						<path d="M5 4.5 L7.5 6 L5 7.5 Z" />
+					</svg>
+					<span>{session.meta.title}</span>
+				</span>
+			)}
+		</span>
+	);
+}
+
+/** Preview, solid items: dark or light text, whichever reads on the item's color. */
+function inkOn(color: string): string {
+	const m = /^#?([0-9a-f]{6})$/i.exec(color.trim());
+	if (!m) return "#ffffff";
+	const n = parseInt(m[1], 16);
+	const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+		const c = v / 255;
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	});
+	const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	// White on anything darker than a mid tone; near-black on the lighter ones.
+	return lum > 0.4 ? "#16191c" : "#ffffff";
+}
+
 function weekTitle(first: Date, last: Date): string {
 	const mon = (d: Date) => d.toLocaleDateString(undefined, { month: "short" });
 	const start = first.getMonth() === last.getMonth() ? `${first.getDate()}` : `${first.getDate()} ${mon(first)}`;
@@ -218,7 +351,7 @@ export default function Calendar() {
 	/** The color an item is drawn in, as a CSS custom property (none: its kind's default in CSS). */
 	const colorStyle = (e: CalendarEntry) => {
 		const c = entryColor(e, calendarColors);
-		return c ? ({ "--entry-kind": c } as React.CSSProperties) : undefined;
+		return c ? ({ "--entry-kind": c, "--entry-on": inkOn(c) } as React.CSSProperties) : undefined;
 	};
 	const navigate = useNavigate();
 	const { openMenu } = useContextMenu();
@@ -274,6 +407,25 @@ export default function Calendar() {
 		e.seriesId ? library.calendar.filter((x) => x.seriesId === e.seriesId).length : 1;
 	// How many items a day shows in the month view before "+N more".
 	const DAY_LIMIT = 4;
+	// Preview branch: the calendar designs to compare.
+	const monthLayout = usePreviewChoice("month");
+	const itemVariant = usePreviewChoice("item");
+	const evenMonth = mode === "month" && monthLayout === "even";
+	const [showSessions, setShowSessionsState] = useState(() => {
+		try {
+			return localStorage.getItem("lineup.calendarSessions") !== "0";
+		} catch {
+			return true;
+		}
+	});
+	const setShowSessions = (on: boolean) => {
+		setShowSessionsState(on);
+		try {
+			localStorage.setItem("lineup.calendarSessions", on ? "1" : "0");
+		} catch {
+			// Only while the app is open.
+		}
+	};
 	const [showDay, setShowDay] = useState<string | null>(null);
 	// Several sports on one calendar: each session shows its sport's color,
 	// and the sports can be shown one at a time.
@@ -502,6 +654,18 @@ export default function Calendar() {
 							Today
 						</button>
 						<span className="topbar__spacer" />
+						{itemVariant === "switch" && mode === "week" && (
+							<button
+								type="button"
+								className={`button button--small calendar__sessions${showSessions ? " is-on" : ""}`}
+								aria-pressed={showSessions}
+								title={showSessions ? "Hide each practice's session" : "Show each practice's session"}
+								onClick={() => setShowSessions(!showSessions)}
+							>
+								Sessions
+								<span className="calendar__sessions-switch" aria-hidden="true" />
+							</button>
+						)}
 						<div className="segmented" role="radiogroup" aria-label="Show">
 							{(["month", "week"] as const).map((m) => (
 								<button
@@ -528,7 +692,7 @@ export default function Calendar() {
 							const all = sortEntries(byDay.get(iso) ?? []);
 							// A busy day shows the first few and "+N more", which lists the whole day.
 							const list =
-								mode === "month" && all.length > DAY_LIMIT ? all.slice(0, DAY_LIMIT - 1) : all;
+								mode === "month" && !evenMonth && all.length > DAY_LIMIT ? all.slice(0, DAY_LIMIT - 1) : all;
 							const outside = mode === "month" && day.getMonth() !== month.month;
 							return (
 								<div
@@ -600,23 +764,39 @@ export default function Calendar() {
 													title={SPORT_INFO[sportOf(e)!].name}
 												/>
 											)}
-											<EntryCard entry={e} title={entryTitle(e)} done={e.kind === "session" && statusOf(e, today) === "done"} />
-											{mode === "week" &&
-												(e.kind === "session" && library.getSession(e.sessionId) ? (
-													<WeekEntryDetails entry={e} />
-												) : (
-													<span className="calendar__entry-meta">
-														{[
-															e.kind === "match" ? (e.away ? "Away" : "Home") : "",
-															e.kind === "match" && library.getBoard(e.boardId) ? "Formation" : "",
-															e.kind !== "session" && library.getSession(e.sessionId) ? library.getSession(e.sessionId)!.meta.title : "",
-															e.team,
-															e.location,
-														]
-															.filter(Boolean)
-															.join(" · ")}
-													</span>
-												))}
+											{evenMonth ? (
+												<EntryLine entry={e} title={entryTitle(e)} done={e.kind === "session" && statusOf(e, today) === "done"} />
+											) : itemVariant !== "current" ? (
+												<EntryCardNew
+													entry={e}
+													title={entryTitle(e)}
+													done={e.kind === "session" && statusOf(e, today) === "done"}
+													variant={itemVariant}
+													showSessions={showSessions}
+													week={mode === "week"}
+													onOpenSession={openSession}
+												/>
+											) : (
+												<>
+													<EntryCard entry={e} title={entryTitle(e)} done={e.kind === "session" && statusOf(e, today) === "done"} />
+													{mode === "week" &&
+														(e.kind === "session" && library.getSession(e.sessionId) ? (
+															<WeekEntryDetails entry={e} />
+														) : (
+															<span className="calendar__entry-meta">
+																{[
+																	e.kind === "match" ? (e.away ? "Away" : "Home") : "",
+																	e.kind === "match" && library.getBoard(e.boardId) ? "Formation" : "",
+																	e.kind !== "session" && library.getSession(e.sessionId) ? library.getSession(e.sessionId)!.meta.title : "",
+																	e.team,
+																	e.location,
+																]
+																	.filter(Boolean)
+																	.join(" · ")}
+															</span>
+														))}
+												</>
+											)}
 										</button>
 									))}
 									{list.length < all.length && (

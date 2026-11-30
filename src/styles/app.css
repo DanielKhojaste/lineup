@@ -6994,3 +6994,343 @@ div.plan-outline__week {
 	font-weight: 600;
 	pointer-events: none;
 }
+
+/* ----------------------- Preview branch: design switch ----------------------- */
+
+.design-switcher {
+	position: fixed;
+	left: 12px;
+	bottom: 12px;
+	z-index: 900;
+	max-width: 360px;
+	border: 1px solid var(--accent);
+	border-radius: 10px;
+	background: var(--raised);
+	box-shadow: 0 12px 36px rgb(0 0 0 / 0.35);
+	font-size: 12px;
+}
+
+.design-switcher__body {
+	/* Scrolls inside rather than growing over the sidebar in a small window. */
+	max-height: min(60vh, 520px);
+	overflow-y: auto;
+}
+
+.design-switcher__head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	padding: 7px 10px;
+	border: 0;
+	background: none;
+	color: var(--accent-text);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.design-switcher__head svg:last-child {
+	margin-left: auto;
+}
+
+.design-switcher__body {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 2px 10px 10px;
+}
+
+.design-switcher__row {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.design-switcher__label {
+	color: var(--text-muted);
+	font-weight: 600;
+}
+
+.design-switcher p {
+	margin: 0;
+}
+
+/* (Preview branch) Session summary B: Duration and Time on each block. */
+.sheet__when-b {
+	display: inline-flex;
+	gap: 12px;
+}
+
+.sheet__when-b b {
+	margin-right: 3px;
+	color: var(--sheet-ink, #1d2329);
+	font-weight: 600;
+}
+
+/* ------------------- Preview branch: the calendar to compare ------------------- */
+
+/* A shape for each kind (practice, match, event) instead of the label. */
+.kind-mark {
+	flex: none;
+	width: 10px;
+	height: 10px;
+	fill: currentColor;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linejoin: round;
+}
+
+.kind-mark__flag {
+	fill: none;
+}
+
+/* B · the even month: every week the same height, filling the window; a busy
+   day scrolls inside its box instead of "+N more". */
+[data-design-month="even"] .calendar__grid--month {
+	grid-auto-rows: minmax(64px, 1fr);
+	min-height: 0;
+}
+
+[data-design-month="even"] .calendar__grid--month .calendar__day {
+	min-height: 0;
+	gap: 2px;
+	overflow-y: auto;
+	scrollbar-width: thin;
+}
+
+[data-design-month="even"] .calendar__grid--month .calendar__entry {
+	flex: none;
+	padding: 2px 6px;
+}
+
+.entry-line {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
+}
+
+.entry-line__time {
+	flex: none;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.entry-line__title {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Items 1 to 3: time and name, then the team, place and session. */
+.entry-new {
+	display: grid;
+	gap: 2px;
+	width: 100%;
+	min-width: 0;
+}
+
+.entry-new__top {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-width: 0;
+	font-size: 11px;
+	font-weight: 600;
+	opacity: 0.9;
+}
+
+.entry-new__top > span:not(.entry-new__team) {
+	white-space: nowrap;
+}
+
+.entry-new__team {
+	flex: 0 1 auto;
+	min-width: 0;
+	margin-left: auto;
+	padding: 0 6px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: color-mix(in srgb, currentColor 16%, transparent);
+	font-size: 10.5px;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-new__title {
+	font-weight: 600;
+}
+
+.calendar__grid--week .entry-new__title {
+	font-size: 13.5px;
+}
+
+.entry-new__meta {
+	overflow: hidden;
+	font-size: 11px;
+	opacity: 0.8;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-new__session {
+	/* The drills' pictures, then the session's name and length under them:
+	   a week column is narrow. */
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 5px;
+	margin-top: 5px;
+	padding: 6px;
+	border-radius: 6px;
+	background: color-mix(in srgb, #000 18%, transparent);
+	cursor: pointer;
+}
+
+.entry-new__session:hover {
+	background: color-mix(in srgb, #000 28%, transparent);
+}
+
+.entry-new__thumbs {
+	display: flex;
+	gap: 3px;
+}
+
+.entry-new__thumb {
+	display: block;
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: 44px;
+	aspect-ratio: 3 / 2;
+	overflow: hidden;
+	border-radius: 3px;
+	background: color-mix(in srgb, #000 20%, transparent);
+}
+
+.entry-new__session-text {
+	display: grid;
+	min-width: 0;
+	font-size: 11.5px;
+	line-height: 1.25;
+}
+
+.entry-new__session-text b,
+.entry-new__session-text small {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-new__session-text small {
+	font-size: 10.5px;
+	opacity: 0.8;
+}
+
+.entry-new__line {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-width: 0;
+	margin-top: 3px;
+	font-size: 11.5px;
+	font-weight: 500;
+	opacity: 0.9;
+	cursor: pointer;
+}
+
+.entry-new__line span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-new__line:hover span {
+	text-decoration: underline;
+}
+
+.entry-new__line svg {
+	flex: none;
+	width: 13px;
+	height: 13px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.2;
+}
+
+.entry-new__line svg path {
+	fill: currentColor;
+	stroke: none;
+}
+
+/* The header's Sessions switch (item 1 and 2). */
+.calendar__sessions {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.calendar__sessions-switch {
+	position: relative;
+	width: 26px;
+	height: 15px;
+	border-radius: 999px;
+	background: var(--border-strong);
+	transition: background-color 0.15s ease;
+}
+
+.calendar__sessions-switch::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	background: var(--surface);
+	transition: transform 0.15s ease;
+}
+
+.calendar__sessions.is-on .calendar__sessions-switch {
+	background: var(--accent);
+}
+
+.calendar__sessions.is-on .calendar__sessions-switch::after {
+	transform: translateX(11px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.calendar__sessions-switch,
+	.calendar__sessions-switch::after {
+		transition: none;
+	}
+}
+
+/* Solid items (site design 2b): the item's color as its background, with the
+   text that reads on it. Practices that ran stay plain, with a ✓. */
+[data-design-look="solid"] .calendar__entry {
+	--entry-bg: var(--entry-kind);
+	--entry-ink: var(--entry-on, #ffffff);
+	--entry-strip: transparent;
+	border-radius: 6px;
+}
+
+[data-design-look="solid"] .calendar__entry--session:not([style*="--entry-kind"]) {
+	--entry-on: var(--on-accent);
+}
+
+[data-design-look="solid"] .calendar__entry--done {
+	--entry-bg: var(--raised);
+	--entry-ink: var(--text-muted);
+	--entry-strip: color-mix(in srgb, var(--entry-kind) 60%, var(--raised));
+}
+
+[data-design-look="solid"] .calendar__entry .entry-card__kind,
+[data-design-look="solid"] .calendar__entry .entry-card__session,
+[data-design-look="solid"] .calendar__entry .calendar__entry-meta,
+[data-design-look="solid"] .calendar__entry .calendar__more {
+	color: inherit;
+	opacity: 0.85;
+}

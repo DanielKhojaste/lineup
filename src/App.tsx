@@ -1,3 +1,4 @@
+import DesignSwitcher from "./preview/DesignSwitcher";
 import { ContextMenuProvider } from "./components/ui/ContextMenu";
 import ViewManager from "./router/ViewManager";
 import UpdateNotice from "./components/shell/UpdateNotice";
@@ -38,6 +39,8 @@ function App() {
 			<ContextMenuProvider>
 				<LibraryProvider>
 					<ViewManager />
+					{/* Preview branch: switch between designs to compare. */}
+					<DesignSwitcher />
 					<UpdateNotice />
 				</LibraryProvider>
 			</ContextMenuProvider>
