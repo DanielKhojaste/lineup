@@ -6555,6 +6555,11 @@ div.plan-outline__week {
 	box-shadow: inset 3px 0 0 color-mix(in srgb, var(--entry-kind) 70%, transparent);
 }
 
+/* Practices in the accent color, like on the calendar (not gray). */
+.show-all__entry--session {
+	--entry-kind: var(--accent);
+}
+
 .show-all__entry--match {
 	--entry-kind: #a66fe0;
 }
