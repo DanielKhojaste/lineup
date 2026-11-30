@@ -351,28 +351,21 @@ export default function ItemDialog({
 						onChange={(color) => set({ color })}
 					/>
 				</div>
-				{!entry.isNew && kind === "session" && (
-					<div className="field">
-						<span className="field__label">Status</span>
-						<div className="segmented" role="radiogroup" aria-label="Status">
-							{(past ? (["done", "cancelled"] as const) : (["planned", "done", "cancelled"] as const)).map((st) => (
-								<button
-									key={st}
-									type="button"
-									role="radio"
-									aria-checked={draft.status === st}
-									className={`segmented__item${draft.status === st ? " is-active" : ""}`}
-									onClick={() => set({ status: st })}
-								>
-									{st === "planned" ? "Planned" : st === "done" ? "Done" : "Canceled"}
-								</button>
-							))}
-						</div>
-					</div>
+				{/* No "Done" to pick (preview/calendar, 30 Nov): anything not canceled counts
+				    as done once its day has passed. */}
+				{!entry.isNew && (
+					<label className="check item-canceled">
+						<input
+							type="checkbox"
+							checked={draft.status === "cancelled"}
+							onChange={(e) => set({ status: e.target.checked ? "cancelled" : "planned" })}
+						/>
+						Canceled
+					</label>
 				)}
 				<label className="field">
 					<span className="field__label">
-						{kind === "match" && past ? "Result and notes" : kind === "session" && draft.status === "done" ? "How did it go?" : "Notes"}{" "}
+						{kind === "match" && past ? "Result and notes" : kind === "session" && past && draft.status !== "cancelled" ? "How did it go?" : "Notes"}{" "}
 						<span className="muted">(optional)</span>
 					</span>
 					<textarea

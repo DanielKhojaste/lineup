@@ -38,6 +38,7 @@ import {
 import { Plan } from "../model/plan";
 import { formatMinutes, Session, sessionBoardIds, sessionTitle, totalMinutes } from "../model/session";
 import { Board } from "../model/types";
+import { contrast } from "../theme/color";
 import BoardPreview from "../components/board/BoardPreview";
 import SessionPicker from "../components/session/SessionPicker";
 import { useLibrary } from "../state/LibraryContext";
@@ -231,6 +232,21 @@ function KindMark({ kind }: { kind: CalendarEntry["kind"] }) {
 
 const KIND_NAME: Record<CalendarEntry["kind"], string> = { session: "Practice", match: "Match", event: "Event" };
 
+/**
+ * Preview: the drills an item shows, in order: drill blocks whose board is
+ * still there, without warm-ups and cool-downs (team talks and other blocks
+ * that aren't drills never show).
+ */
+function trainingDrills(session: Session, getBoard: (id: string) => Board | undefined) {
+	return session.blocks.flatMap((block) => {
+		if (block.kind !== "drill") return [];
+		const board = getBoard(block.boardId);
+		if (!board) return [];
+		const part = (block.stage.trim() || board.notes.stage.trim()).toLowerCase();
+		return part === "warm-up" || part === "cool-down" ? [] : [{ block, board }];
+	});
+}
+
 /** Preview, the even month (B): an item as one line, its shape, time and name. */
 function EntryLine({
 	entry,
@@ -246,7 +262,10 @@ function EntryLine({
 }) {
 	const library = useLibrary();
 	const session = showSession ? library.getSession(entry.sessionId) : undefined;
-	const drills = session ? session.blocks.filter((b): b is Extract<typeof b, { kind: "drill" }> => b.kind === "drill") : [];
+	const trained = session ? trainingDrills(session, library.getBoard) : [];
+	const minutes = session ? totalMinutes(session) : 0;
+	const topics = session?.header.topics ?? [];
+	const named = entry.kind !== "session" || entry.label.trim() !== "";
 	return (
 		<span className="entry-line-wrap">
 			<span className="entry-line">
@@ -257,15 +276,26 @@ function EntryLine({
 				<span className="entry-line__title">{title}</span>
 			</span>
 			{session && (
+				// Month A: the session's name (or, when the item is named after it, its
+				// drills and length), and its first topic in full, with how many more.
 				<span className="entry-line__session">
-					{drills
-						.map((d) => ({ d, board: library.getBoard(d.boardId) }))
-						.filter((x) => x.board)
-						.slice(0, 2)
-						.map(({ d, board }) => (
-							<BoardPreview key={d.id} board={board!} className="entry-line__thumb" />
-						))}
-					<span className="entry-line__session-name">{session.meta.title}</span>
+					<span className="entry-line__session-name">
+						{named
+							? session.meta.title
+							: [trained.length ? `${trained.length} drill${trained.length === 1 ? "" : "s"}` : "", minutes ? formatMinutes(minutes) : ""]
+									.filter(Boolean)
+									.join(" · ")}
+					</span>
+					{topics.length > 0 && (
+						<span className="entry-line__topics">
+							{topics.slice(0, 1).map((topic) => (
+								<span key={topic} className="entry-line__topic">
+									{topic}
+								</span>
+							))}
+							{topics.length > 1 && <span className="entry-line__topic entry-line__topic--more">+{topics.length - 1}</span>}
+						</span>
+					)}
 				</span>
 			)}
 		</span>
@@ -275,6 +305,7 @@ function EntryLine({
 /** Preview, the even month: how tall an item is (px), with its session under it or not. */
 const LINE_HEIGHT = 21;
 const LINE_SESSION_HEIGHT = 44;
+const LINE_TOPICS_HEIGHT = 18;
 const MORE_HEIGHT = 20;
 
 /**
@@ -308,11 +339,12 @@ function EntryCardNew({
 	const meta = [team, entry.location].filter(Boolean).join(", ");
 	const drills = session ? session.blocks.filter((b): b is Extract<typeof b, { kind: "drill" }> => b.kind === "drill") : [];
 	const minutes = session ? totalMinutes(session) : 0;
-	// Only drills whose board is still there: no blank picture for a deleted one.
-	const shown = drills.flatMap((block) => {
-		const board = library.getBoard(block.boardId);
-		return board ? [{ block, board }] : [];
-	});
+	// The drills that train (no warm-ups or cool-downs), and only those still there.
+	const shown = session ? trainingDrills(session, library.getBoard) : [];
+	// The first drill's area: worked out once from where things are on it (no
+	// drawing or measuring), then the board is drawn as usual with that view.
+	const first = shown[0]?.board;
+	const zoom = useMemo(() => (first ? focusView(first, 16 / 10) : null), [first]);
 	// The item has a name of its own, so the session's name would be new information.
 	const named = entry.kind !== "session" || entry.label.trim() !== "";
 	return (
@@ -333,13 +365,13 @@ function EntryCardNew({
 					{[meta, showSessions && session && named ? session.meta.title : ""].filter(Boolean).join(" · ")}
 				</span>
 			)}
-			{variant === "switch" && showSessions && session && week && (
+			{variant === "switch" && showSessions && session && week && shown.length > 0 && (
 				// F: the first drill zoomed in on what's on it, then the first three by name.
 				<span className="entry-new__session">
-					{shown[0] && (
+					{first && zoom && (
 						<BoardPreview
-							board={shown[0].board}
-							view={focusView(shown[0].board, 16 / 10)}
+							board={first}
+							view={zoom}
 							className="entry-new__zoom"
 							decorative
 						/>
@@ -353,7 +385,6 @@ function EntryCardNew({
 							</span>
 						))}
 						{shown.length > 3 && <span className="entry-new__drills-more">+{shown.length - 3} more</span>}
-						{shown.length === 0 && <span className="entry-new__drills-more">No drills yet</span>}
 					</span>
 				</span>
 			)}
@@ -382,18 +413,13 @@ function EntryCardNew({
 	);
 }
 
-/** Preview, solid items: dark or light text, whichever reads on the item's color. */
+/** The kinds' own colors (as in the CSS), for matches and events without one. */
+const KIND_DEFAULT: Partial<Record<CalendarEntry["kind"], string>> = { match: "#a66fe0", event: "#4f8fd6" };
+
+/** Preview, solid items: white or near-black text, whichever reads better on the item's color. */
 function inkOn(color: string): string {
-	const m = /^#?([0-9a-f]{6})$/i.exec(color.trim());
-	if (!m) return "#ffffff";
-	const n = parseInt(m[1], 16);
-	const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
-		const c = v / 255;
-		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-	});
-	const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-	// White on anything darker than a mid tone; near-black on the lighter ones.
-	return lum > 0.4 ? "#16191c" : "#ffffff";
+	if (!/^#?[0-9a-f]{6}$/i.test(color.trim())) return "#ffffff";
+	return contrast("#ffffff", color) >= contrast("#16191c", color) ? "#ffffff" : "#16191c";
 }
 
 function weekTitle(first: Date, last: Date): string {
@@ -408,7 +434,10 @@ export default function Calendar() {
 	/** The color an item is drawn in, as a CSS custom property (none: its kind's default in CSS). */
 	const colorStyle = (e: CalendarEntry) => {
 		const c = entryColor(e, calendarColors);
-		return c ? ({ "--entry-kind": c, "--entry-on": inkOn(c) } as React.CSSProperties) : undefined;
+		if (c) return { "--entry-kind": c, "--entry-on": inkOn(c) } as React.CSSProperties;
+		// Matches and events without a color of their own: their kind's color.
+		const kind = KIND_DEFAULT[e.kind];
+		return kind ? ({ "--entry-on": inkOn(kind) } as React.CSSProperties) : undefined;
 	};
 	const navigate = useNavigate();
 	const { openMenu } = useContextMenu();
@@ -768,10 +797,11 @@ export default function Calendar() {
 							let list =
 								mode === "month" && !evenMonth && all.length > DAY_LIMIT ? all.slice(0, DAY_LIMIT - 1) : all;
 							if (evenMonth && dayRoom > 0) {
-								const height = (e: CalendarEntry) =>
-									itemVariant === "switch" && showSessions && library.getSession(e.sessionId)
-										? LINE_SESSION_HEIGHT
-										: LINE_HEIGHT;
+								const height = (e: CalendarEntry) => {
+									const s = itemVariant === "switch" && showSessions ? library.getSession(e.sessionId) : undefined;
+									if (!s) return LINE_HEIGHT;
+									return s.header.topics.length ? LINE_SESSION_HEIGHT + LINE_TOPICS_HEIGHT : LINE_SESSION_HEIGHT;
+								};
 								const total = all.reduce((sum, e) => sum + height(e), 0);
 								if (total > dayRoom) {
 									// What fits above the "+N more" line (at least one item).

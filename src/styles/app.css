@@ -7442,10 +7442,8 @@ div.plan-outline__week {
 	--entry-on: var(--on-accent);
 }
 
-/* Practices that ran stay solid too, a step back, with their ✓. */
-[data-design-look="solid"] .calendar__entry--done {
-	opacity: 0.8;
-}
+/* Practices that ran stay solid, with their ✓ (no fading: it would make the
+   text harder to read). */
 
 /* A brighter tint: more of the item's color behind it, the full color down
    its side and in its shape, and the theme's own text. */
@@ -7479,7 +7477,65 @@ div.plan-outline__week {
 [data-design-look="solid"] .calendar__entry .calendar__entry-meta,
 [data-design-look="solid"] .calendar__entry .calendar__more {
 	color: inherit;
-	opacity: 0.85;
+}
+
+/* On a solid color, every line of text in the item's own text color at full
+   strength (the smaller lines are smaller and lighter in weight instead), so it
+   reads on any color in any theme. */
+[data-design-look="solid"] .calendar__entry :is(
+	.entry-new__top,
+	.entry-new__meta,
+	.entry-new__length,
+	.entry-new__drill em,
+	.entry-new__drills-more,
+	.entry-new__session-text small,
+	.entry-new__line,
+	.entry-line__session,
+	.entry-line__topic,
+	.entry-card__kind,
+	.entry-card__session,
+	.calendar__entry-meta,
+	.calendar__more
+) {
+	opacity: 1;
+}
+
+/* Month A: under the line, the session's name and two of its topics. */
+.entry-line__session {
+	display: grid;
+	gap: 3px;
+	padding: 3px 5px 4px;
+}
+
+.entry-line__topics {
+	display: flex;
+	flex-wrap: nowrap;
+	overflow: hidden;
+	gap: 3px;
+	min-width: 0;
+}
+
+.entry-line__topic {
+	max-width: 100%;
+	padding: 0 6px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: color-mix(in srgb, #000 22%, transparent);
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1.6;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-line__topic {
+	flex: 0 1 auto;
+	min-width: 0;
+}
+
+.entry-line__topic--more {
+	flex: none;
+	background: color-mix(in srgb, #000 12%, transparent);
 }
 
 /* F in the week: the picture and the list sit right on the item. */
