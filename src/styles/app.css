@@ -7112,12 +7112,68 @@ div.plan-outline__week {
 	fill: none;
 }
 
+/* A practice: a filled cone on its base (the tool rail's cone, filled). */
 .kind-mark--cone {
 	width: 12px;
 	height: 12px;
-	fill: none;
-	stroke-width: 2.6;
+	stroke-width: 2.4;
 	stroke-linecap: round;
+}
+
+/* F: the first drill zoomed in, then the first three by name and minutes. */
+.entry-new__length {
+	margin-left: auto;
+	font-weight: 500;
+	opacity: 0.85;
+}
+
+.entry-new__zoom {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	border-radius: 5px;
+}
+
+.entry-new__drills {
+	display: grid;
+	gap: 4px;
+}
+
+.entry-new__drill {
+	display: grid;
+	grid-template-columns: 16px minmax(0, 1fr) auto;
+	gap: 6px;
+	align-items: center;
+	font-size: 11.5px;
+	line-height: 1.25;
+}
+
+.entry-new__drill b {
+	display: inline-grid;
+	place-items: center;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: color-mix(in srgb, currentColor 22%, transparent);
+	font-size: 10px;
+}
+
+.entry-new__drill span {
+	font-weight: 600;
+}
+
+.entry-new__drill em {
+	font-size: 11px;
+	font-style: normal;
+	opacity: 0.8;
+}
+
+.entry-new__drills-more {
+	padding-left: 22px;
+	font-size: 11px;
+	font-weight: 600;
+	opacity: 0.8;
 }
 
 /* B · the even month: every week the same height, filling the window; a full
@@ -7424,4 +7480,12 @@ div.plan-outline__week {
 [data-design-look="solid"] .calendar__entry .calendar__more {
 	color: inherit;
 	opacity: 0.85;
+}
+
+/* F in the week: the picture and the list sit right on the item. */
+.calendar__grid--week .entry-new__session {
+	gap: 7px;
+	margin-top: 7px;
+	padding: 0;
+	background: none;
 }

@@ -4,7 +4,7 @@ import TimeField from "../components/ui/TimeField";
 import { SURFACES } from "../components/board/Pitch";
 import React, { PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Icon, ICONS } from "../components/Icon";
+import { Icon } from "../components/Icon";
 import PlanToCalendarDialog from "../components/plan/PlanToCalendarDialog";
 import { ContextMenuEntry, useContextMenu } from "../components/ui/ContextMenu";
 import { ConfirmDialog, Modal } from "../components/ui/Dialog";
@@ -42,6 +42,7 @@ import BoardPreview from "../components/board/BoardPreview";
 import SessionPicker from "../components/session/SessionPicker";
 import { useLibrary } from "../state/LibraryContext";
 import { usePreviewChoice } from "../preview/designs";
+import { focusView } from "../model/focusView";
 
 
 const STATUS_LABEL: Record<EntryStatus, string> = {
@@ -213,7 +214,8 @@ function KindMark({ kind }: { kind: CalendarEntry["kind"] }) {
 	if (kind === "session")
 		return (
 			<svg className="kind-mark kind-mark--cone" viewBox="0 0 24 24" aria-hidden="true">
-				<path d={ICONS.cone} />
+				<path d="M12 4l6 15H6z" />
+				<path d="M4 19h16" />
 			</svg>
 		);
 	return (
@@ -256,14 +258,13 @@ function EntryLine({
 			</span>
 			{session && (
 				<span className="entry-line__session">
-					{drills.slice(0, 2).map((d) => {
-						const board = library.getBoard(d.boardId);
-						return board ? (
-							<BoardPreview key={d.id} board={board} className="entry-line__thumb" />
-						) : (
-							<span key={d.id} className="entry-line__thumb" />
-						);
-					})}
+					{drills
+						.map((d) => ({ d, board: library.getBoard(d.boardId) }))
+						.filter((x) => x.board)
+						.slice(0, 2)
+						.map(({ d, board }) => (
+							<BoardPreview key={d.id} board={board!} className="entry-line__thumb" />
+						))}
 					<span className="entry-line__session-name">{session.meta.title}</span>
 				</span>
 			)}
@@ -307,6 +308,11 @@ function EntryCardNew({
 	const meta = [team, entry.location].filter(Boolean).join(", ");
 	const drills = session ? session.blocks.filter((b): b is Extract<typeof b, { kind: "drill" }> => b.kind === "drill") : [];
 	const minutes = session ? totalMinutes(session) : 0;
+	// Only drills whose board is still there: no blank picture for a deleted one.
+	const shown = drills.flatMap((block) => {
+		const board = library.getBoard(block.boardId);
+		return board ? [{ block, board }] : [];
+	});
 	// The item has a name of its own, so the session's name would be new information.
 	const named = entry.kind !== "session" || entry.label.trim() !== "";
 	return (
@@ -317,23 +323,42 @@ function EntryCardNew({
 				{done && <Icon name="check" size={10} />}
 				<span>{top}</span>
 				{variant === "line" && week && team && <span className="entry-new__team">{team}</span>}
+				{variant === "switch" && week && showSessions && minutes > 0 && (
+					<span className="entry-new__length">{formatMinutes(minutes)}</span>
+				)}
 			</span>
 			<span className="calendar__entry-title entry-new__title">{title}</span>
-			{variant === "switch" && week && meta && <span className="entry-new__meta">{meta}</span>}
-			{variant === "switch" && showSessions && session && (
+			{variant === "switch" && week && (meta || (showSessions && session && named)) && (
+				<span className="entry-new__meta">
+					{[meta, showSessions && session && named ? session.meta.title : ""].filter(Boolean).join(" · ")}
+				</span>
+			)}
+			{variant === "switch" && showSessions && session && week && (
+				// F: the first drill zoomed in on what's on it, then the first three by name.
 				<span className="entry-new__session">
-					{drills.length > 0 && (
-						<span className="entry-new__thumbs">
-							{drills.slice(0, 3).map((d) => {
-								const board = library.getBoard(d.boardId);
-								return board ? (
-									<BoardPreview key={d.id} board={board} className="entry-new__thumb" />
-								) : (
-									<span key={d.id} className="entry-new__thumb" />
-								);
-							})}
-						</span>
+					{shown[0] && (
+						<BoardPreview
+							board={shown[0].board}
+							view={focusView(shown[0].board, 16 / 10)}
+							className="entry-new__zoom"
+							decorative
+						/>
 					)}
+					<span className="entry-new__drills">
+						{shown.slice(0, 3).map(({ block, board }, i) => (
+							<span key={block.id} className="entry-new__drill">
+								<b>{i + 1}</b>
+								<span>{board.meta.title || "Untitled board"}</span>
+								<em>{block.minutes}′</em>
+							</span>
+						))}
+						{shown.length > 3 && <span className="entry-new__drills-more">+{shown.length - 3} more</span>}
+						{shown.length === 0 && <span className="entry-new__drills-more">No drills yet</span>}
+					</span>
+				</span>
+			)}
+			{variant === "switch" && showSessions && session && !week && (
+				<span className="entry-new__session">
 					<span className="entry-new__session-text">
 						<b>{session.meta.title}</b>
 						<small>
