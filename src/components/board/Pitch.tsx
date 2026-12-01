@@ -128,7 +128,7 @@ function soccer({ L, W, lw, colors }: Draw) {
 					<rect x={0} y={cy - 20.15} width={16.5} height={40.3} />
 					<rect x={0} y={cy - 9.15} width={5.5} height={18.3} />
 					<path d={`M16.5 ${cy - dy}A9.15 9.15 0 0 1 16.5 ${cy + dy}`} />
-					<rect x={-2} y={cy - 3.66} width={2} height={7.32} />
+					<rect className="pitch__goal" x={-2} y={cy - 3.66} width={2} height={7.32} />
 					<circle
 						cx={11}
 						cy={cy}
@@ -160,7 +160,7 @@ function futsal({ L, W, lw, colors }: Draw) {
 				L,
 				<>
 					<path d={dShape(cy, 1.58, 6)} />
-					<rect x={-1} y={cy - 1.5} width={1} height={3} />
+					<rect className="pitch__goal" x={-1} y={cy - 1.5} width={1} height={3} />
 					<circle
 						cx={6}
 						cy={cy}
@@ -207,7 +207,7 @@ function handball({ L, W, lw, colors }: Draw) {
 					/>
 					<line x1={7} y1={cy - 0.5} x2={7} y2={cy + 0.5} />
 					<line x1={4} y1={cy - 0.075} x2={4} y2={cy + 0.075} />
-					<rect x={-1} y={cy - 1.5} width={1} height={3} />
+					<rect className="pitch__goal" x={-1} y={cy - 1.5} width={1} height={3} />
 				</>,
 			)}
 			<line x1={L / 2} y1={0} x2={L / 2} y2={W} />
@@ -309,7 +309,7 @@ function hockey({ L, W, lw, colors }: Draw) {
 						d={dShape(cy, 1.83, 19.63)}
 						strokeDasharray={`${lw * 4} ${lw * 4}`}
 					/>
-					<rect x={-1.2} y={cy - 1.83} width={1.2} height={3.66} />
+					<rect className="pitch__goal" x={-1.2} y={cy - 1.83} width={1.2} height={3.66} />
 					<circle
 						cx={6.475}
 						cy={cy}

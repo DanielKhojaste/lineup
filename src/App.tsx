@@ -1,4 +1,5 @@
 import { ContextMenuProvider } from "./components/ui/ContextMenu";
+import ThemeDrop from "./components/shell/ThemeDrop";
 import ViewManager from "./router/ViewManager";
 import { LibraryProvider } from "./state/LibraryContext";
 import { ThemeProvider } from "./theme/ThemeProvider";
@@ -38,6 +39,7 @@ function App() {
 				<LibraryProvider>
 					<ViewManager />
 				</LibraryProvider>
+				<ThemeDrop />
 			</ContextMenuProvider>
 		</ThemeProvider>
 	);
