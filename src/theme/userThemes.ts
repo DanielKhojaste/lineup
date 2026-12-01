@@ -164,6 +164,30 @@ export function addUserTheme(theme: Omit<ThemePreset, "preset">): ThemePreset {
 	return saved;
 }
 
+/**
+ * Add `.lineup-theme` files (their names and text) to your themes. Files that
+ * aren't themes are reported, not thrown.
+ */
+export function addThemeFiles(files: { name: string; text: string }[]): { added: ThemePreset[]; problems: string[] } {
+	const added: ThemePreset[] = [];
+	const problems: string[] = [];
+	for (const file of files) {
+		try {
+			added.push(addUserTheme(parseThemeFile(file.text)));
+		} catch (error) {
+			problems.push(`${file.name}: ${(error as Error).message}`);
+		}
+	}
+	return { added, problems };
+}
+
+/** What to say once theme files are added: "“Dusk” was added to your themes." */
+export function addedThemesMessage(added: ThemePreset[]): string {
+	return added.length === 1
+		? `“${added[0].name}” was added to your themes.`
+		: `${added.length} themes were added to your themes: ${added.map((t) => `“${t.name}”`).join(", ")}.`;
+}
+
 /** Give one of your themes a new name (made unique, like when saving). */
 export function renameUserTheme(id: string, name: string): ThemePreset | undefined {
 	const theme = current.find((t) => t.preset === id);

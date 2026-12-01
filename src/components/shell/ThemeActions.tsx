@@ -2,8 +2,8 @@ import { ReactNode, useState } from "react";
 import { exportThemeFile, pickThemeFiles } from "../../storage/files";
 import { ThemePreset } from "../../theme/themes";
 import {
-	addUserTheme,
-	parseThemeFile,
+	addedThemesMessage,
+	addThemeFiles,
 	removeUserTheme,
 	renameUserTheme,
 } from "../../theme/userThemes";
@@ -33,26 +33,9 @@ export default function ThemeActions({
 		try {
 			const files = await pickThemeFiles();
 			if (!files.length) return;
-			const problems: string[] = [];
-			const added: ThemePreset[] = [];
-			for (const file of files) {
-				try {
-					added.push(addUserTheme(parseThemeFile(file.text)));
-				} catch (error) {
-					problems.push(`${file.name}: ${(error as Error).message}`);
-				}
-			}
+			const { added, problems } = addThemeFiles(files);
 			if (added.length) onImported(added[added.length - 1]);
-			setNotice(
-				problems.length
-					? { text: problems.join(" "), error: true }
-					: {
-							text:
-								added.length === 1
-									? `Added "${added[0].name}" to your themes.`
-									: `Added ${added.length} themes to your themes.`,
-						},
-			);
+			setNotice(problems.length ? { text: problems.join(" "), error: true } : { text: addedThemesMessage(added) });
 		} catch (error) {
 			setNotice({ text: `Couldn't import: ${(error as Error).message}`, error: true });
 		}

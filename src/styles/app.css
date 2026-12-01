@@ -3298,6 +3298,13 @@ fieldset.field {
 	outline-offset: -1px;
 }
 
+/* Ink saver: the goals, darker than the lines and lightly filled, so they show on white. */
+.sheet--ink .pitch__goal {
+	fill: #e4e9e6;
+	stroke: #4d6b57;
+	stroke-opacity: 1;
+}
+
 .sheet__when {
 	margin-bottom: 3px;
 	color: var(--sheet-muted);
@@ -3435,6 +3442,11 @@ fieldset.field {
 .sheet__notes {
 	padding-top: 8px;
 	border-top: 1px solid #dfe4e9;
+}
+
+/* Session details: the outline's last row already ends in a line, so no second one above Notes. */
+.sheet__outline + .sheet__notes {
+	border-top: 0;
 }
 
 .sheet__lines span {

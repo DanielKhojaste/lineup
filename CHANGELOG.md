@@ -31,7 +31,8 @@ This project adheres to semantic versioning (0.x during early development).
 - Account: change your password (asks for the current one) and remove your account (asks for the password; the boards on this computer stay)
 - **Baseball**: a full field (home plate at the bottom, foul lines to the poles at 99 m, the fence 122 m out in center field) or the **infield** up close (the diamond, the mound, the infield dirt), a baseball with its seams, and baseball topics (Hitting, Pitching, Base running, Cutoffs and relays…). Its team letters are BS, and basketball's become BK
 - **Drag and drop** board and session files (`.lineup`, `.lineup-session`) onto the library to import them, like **Import…** (a dashed outline shows while dragging). Other files are listed as not Lineup files; a file dropped anywhere else no longer opens in the window
-- **Folder colors**: a folder's menu has **Color…** (the calendar's colors, or any color). Its icon takes the color in the library's sidebar and in the Attach window; renaming keeps it
+- **Folder colors**: a folder's menu has **Rename and color…**, one window for its name and its color (the calendar's colors, or any color). Its icon takes the color in the library's sidebar and in the Attach window; renaming keeps it
+- **Drop theme files** (`.lineup-theme`) anywhere on the app to add them to your themes. A window says which were added; the theme in use doesn't change
 - Calendar: **repeat** a new practice, match or event **every week** until a date (it says how many it'll make, like "8 practices, every Thursday until 7 Jan"). Removing one of them asks: **only this one**, **this and the following**, or **all in the series**. Editing one changes only that one
 - **Formation** is one of the parts of a session (with Warm-up, Activity, Small-sided game, Scrimmage and Cool-down), with its own color on printed timelines
 
@@ -48,6 +49,7 @@ This project adheres to semantic versioning (0.x during early development).
 - Session details: no line at the top of each drill's page or above its notes
 - Session preview: the key hints sit next to the buttons on the right; a long title ends in "…" with the same gap before them
 - A day's list of items says **TBD** for an item without a time
+- Calendar: removing an item asks "Remove “Morning session” from Thursday, November 19?" (the day, not "11 days ago"), and a long name ends in "…"
 - Examples say "e.g.," with a comma
 - The Barça–Real Madrid example's tag is "El Clásico"
 
@@ -58,6 +60,8 @@ This project adheres to semantic versioning (0.x during early development).
 - Accessibility (checked with axe on every screen, in dark and light themes): library cards are named by what they show; the calendar no longer claims to be a keyboard grid; every screen has a main area and a page heading for screen readers; headings in order; the sport button reads "Sport, Soccer"; the highlighted drill in the session preview and calendar item types are readable (4.5:1 contrast) in light themes
 - Exported session PDFs: a page no longer starts with a line across its top; it starts just below the line of the drill or row it begins with (printing still can, as the browser decides where printed pages break)
 - One focus ring at a time: a library card opened by keyboard shows only the card's outline (its button no longer adds a second ring); a card's ⋯ button shows its own. Checked by tabbing through every screen
+- Session details: no second line between the outline and Notes
+- Ink saver: the goals (soccer, futsal, handball, field hockey) are darker and lightly filled, so they show on white
 - Session summary: more room under the team line; the timeline cuts long block names with "…" (they were clipped mid-letter) and leaves out the name of a block too narrow for it
 - Desktop app: saving the same file twice at once (dragging through a custom folder color, say) failed with "couldn't rename … library.json.tmp … cannot find the file". Saves to one file now wait their turn, and only the newest is written
 - Windows installer and **Apps & features**: the publisher is Daniel Khojaste (it showed "lineup"), with a copyright and a description

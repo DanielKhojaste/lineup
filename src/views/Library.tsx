@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { isThemeFile } from "../components/shell/ThemeDrop";
 import { useNavigate } from "react-router-dom";
 import BoardPreview from "../components/board/BoardPreview";
 import { Icon } from "../components/Icon";
@@ -277,7 +278,6 @@ export default function Library() {
 	};
 	const [renaming, setRenaming] = useState<string | null>(null);
 	// The folder whose color is being picked.
-	const [coloring, setColoring] = useState<string | null>(null);
 	const [deletingFolder, setDeletingFolder] = useState<string | null>(null);
 	const [deletingBoard, setDeletingBoard] = useState<Board | null>(null);
 	const [renamingDoc, setRenamingDoc] = useState<{
@@ -533,8 +533,7 @@ export default function Library() {
 			},
 		},
 		"separator",
-		{ label: "Rename…", onSelect: () => setRenaming(name) },
-		{ label: "Color…", onSelect: () => setColoring(name) },
+		{ label: "Rename and color…", onSelect: () => setRenaming(name) },
 		{ label: "Delete folder…", danger: true, onSelect: () => setDeletingFolder(name) },
 	];
 
@@ -1006,15 +1005,16 @@ export default function Library() {
 				e.preventDefault();
 				dragDepth.current = 0;
 				setDropping(false);
-				const files = [...e.dataTransfer.files];
-				importFrom(() => droppedLibraryFiles(files));
+				// Themes are added wherever they're dropped (ThemeDrop); the rest comes in here.
+				const files = [...e.dataTransfer.files].filter((f) => !isThemeFile(f));
+				if (files.length) importFrom(() => droppedLibraryFiles(files));
 			}}
 		>
 			{dropping && (
 				<div className="library__drop" aria-hidden="true">
 					<Icon name="download" size={28} />
-					<span>Drop boards and sessions to import them</span>
-					<span className="muted small">.lineup and .lineup-session files</span>
+					<span>Drop boards, sessions, plans and themes to import them</span>
+					<span className="muted small">.lineup, .lineup-session, .lineup-plan and .lineup-theme files</span>
 				</div>
 			)}
 			<header className="topbar">
@@ -1571,48 +1571,22 @@ export default function Library() {
 					setNewFolderOpen(false);
 				}}
 			/>
-			{coloring !== null && (
-				<Modal open title={`Color of “${truncate(coloring, 40)}”`} onClose={() => setColoring(null)} className="dialog--confirm">
-					<div className="dialog__section">
-						<ColorSwatches
-							label="Folder color"
-							value={library.folderColors[coloring] ?? ""}
-							defaultColor=""
-							defaultLabel="No color"
-							onChange={(color) =>
-								run(() => library.setFolderColor(coloring, color), "Couldn't change the folder's color")
-							}
-						/>
-						<div className="dialog__actions">
-							<button type="button" className="button button--primary" data-autofocus="" onClick={() => setColoring(null)}>
-								Done
-							</button>
-						</div>
-					</div>
-				</Modal>
+			{renaming !== null && (
+				<FolderDialog
+					name={renaming}
+					color={library.folderColors[renaming] ?? ""}
+					taken={(name) => name !== renaming && folders.includes(name)}
+					onSave={(name, color) => {
+						const from = renaming;
+						run(async () => {
+							if (name !== from) await library.renameFolder(from, name);
+							if (color !== (library.folderColors[from] ?? "")) await library.setFolderColor(name, color);
+						}, "Couldn't change the folder");
+						if (name !== from && view.kind === "folder" && view.name === from) setView({ kind: "folder", name });
+					}}
+					onClose={() => setRenaming(null)}
+				/>
 			)}
-			<PromptDialog
-				open={renaming !== null}
-				title="Rename folder"
-				label="Folder name"
-				initialValue={renaming ?? ""}
-				confirmLabel="Rename"
-				validate={(name) =>
-					name !== renaming && folders.includes(name)
-						? "There's already a folder with that name."
-						: null
-				}
-				onSubmit={(name) => {
-					const from = renaming!;
-					run(
-						() => library.renameFolder(from, name),
-						"Couldn't rename the folder",
-					);
-					if (view.kind === "folder" && view.name === from)
-						setView({ kind: "folder", name });
-				}}
-				onClose={() => setRenaming(null)}
-			/>
 			<ConfirmDialog
 				open={deletingFolder !== null}
 				title="Delete folder"
@@ -1741,5 +1715,73 @@ export default function Library() {
 				onClose={() => setSettingsOpen(false)}
 			/>
 		</div>
+	);
+}
+
+/** A folder's name and color, in one window (its menu's "Rename and color…"). */
+function FolderDialog({
+	name,
+	color,
+	taken,
+	onSave,
+	onClose,
+}: {
+	name: string;
+	color: string;
+	/** Another folder already has this name. */
+	taken: (name: string) => boolean;
+	onSave: (name: string, color: string) => void;
+	onClose: () => void;
+}) {
+	const [value, setValue] = useState(name);
+	const [picked, setPicked] = useState(color);
+	const [error, setError] = useState<string | null>(null);
+	const submit = (e: FormEvent) => {
+		e.preventDefault();
+		const clean = value.trim();
+		const problem = !clean ? "Enter a name." : taken(clean) ? "There's already a folder with that name." : null;
+		if (problem) {
+			setError(problem);
+			return;
+		}
+		onSave(clean, picked);
+		onClose();
+	};
+	return (
+		<Modal open title="Rename and color" onClose={onClose}>
+			<form className="dialog__section" onSubmit={submit}>
+				<label className="field">
+					<span className="field__label">Folder name</span>
+					<input
+						className="field__input"
+						value={value}
+						maxLength={60}
+						data-autofocus
+						onChange={(e) => {
+							setValue(e.target.value);
+							setError(null);
+						}}
+						aria-invalid={!!error}
+					/>
+				</label>
+				{error && (
+					<p className="field__error" role="alert">
+						{error}
+					</p>
+				)}
+				<div className="field">
+					<span className="field__label">Color</span>
+					<ColorSwatches label="Folder color" value={picked} defaultColor="" defaultLabel="No color" onChange={setPicked} />
+				</div>
+				<div className="dialog__actions">
+					<button type="button" className="button" onClick={onClose}>
+						Cancel
+					</button>
+					<button type="submit" className="button button--primary">
+						Save
+					</button>
+				</div>
+			</form>
+		</Modal>
 	);
 }

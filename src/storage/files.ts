@@ -327,6 +327,8 @@ export async function droppedLibraryFiles(list: FileList | File[]): Promise<Libr
 	const files: { name: string; bytes: Uint8Array }[] = [];
 	const skipped: string[] = [];
 	for (const file of [...list]) {
+		// Theme files are added to your themes wherever they're dropped (ThemeDrop).
+		if (/\.lineup-theme$/i.test(file.name)) continue;
 		if (!/\.(lineup|lineup-session|lineup-plan)$/i.test(file.name)) skipped.push(file.name);
 		else files.push({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
 	}

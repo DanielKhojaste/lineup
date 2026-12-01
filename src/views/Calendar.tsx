@@ -38,6 +38,7 @@ import {
 import { Plan } from "../model/plan";
 import { formatMinutes, Session, sessionBoardIds, sessionTitle, totalMinutes } from "../model/session";
 import { Board } from "../model/types";
+import { truncate } from "../utils/text";
 import BoardPreview from "../components/board/BoardPreview";
 import SessionPicker from "../components/session/SessionPicker";
 import { useLibrary } from "../state/LibraryContext";
@@ -48,6 +49,11 @@ const STATUS_LABEL: Record<EntryStatus, string> = {
 	done: "Done",
 	cancelled: "Canceled",
 };
+
+/** "Thursday, November 19": a day in full, for messages about one item. */
+function dayInFull(iso: string): string {
+	return parseISODate(iso)?.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) ?? iso;
+}
 
 /**
  * Removing an item that repeats every week: just this one, this one and the
@@ -733,8 +739,8 @@ export default function Calendar() {
 			)}
 			{removing && seriesSize(removing) > 1 && (
 				<RemoveSeriesDialog
-					title={entryTitle(removing)}
-					day={parseISODate(removing.date)?.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) ?? removing.date}
+					title={truncate(entryTitle(removing), 40)}
+					day={dayInFull(removing.date)}
 					count={seriesSize(removing)}
 					following={library.calendar.filter((e) => e.seriesId === removing.seriesId && e.date >= removing.date).length}
 					onRemove={(scope) => {
@@ -747,7 +753,7 @@ export default function Calendar() {
 			<ConfirmDialog
 				open={removing !== null && seriesSize(removing) <= 1}
 				title="Remove from calendar"
-				message={`Take “${removing ? entryTitle(removing) : ""}” off ${removing ? describeDay(removing.date) : ""}?${removing?.kind === "session" ? " The session stays in your library." : ""}`}
+				message={`Remove “${removing ? truncate(entryTitle(removing), 40) : ""}” from ${removing ? dayInFull(removing.date) : ""}?${removing?.kind === "session" ? " The session stays in your library." : ""}`}
 				confirmLabel="Remove"
 				danger
 				onConfirm={() => removing && library.removeEntries([removing.id])}
