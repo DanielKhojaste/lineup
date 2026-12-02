@@ -6113,7 +6113,7 @@ div.plan-outline__week {
 }
 
 .calendar__entry--event {
-	--entry-kind: #4f8fd6;
+	--entry-kind: #75aeee;
 }
 
 /* Still to come: tinted with the item's color. Practices that ran stay plain, with a ✓. */
@@ -6141,7 +6141,7 @@ div.plan-outline__week {
 }
 
 .agenda__dot--event {
-	background: #4f8fd6;
+	background: #75aeee;
 }
 
 .agenda__dot--session {
@@ -6642,7 +6642,7 @@ div.plan-outline__week {
 }
 
 .show-all__entry--event {
-	--entry-kind: #4f8fd6;
+	--entry-kind: #75aeee;
 }
 
 .show-all__time {
@@ -6862,7 +6862,7 @@ div.plan-outline__week {
 }
 
 .agenda-next--event {
-	--next-kind: #4f8fd6;
+	--next-kind: #75aeee;
 }
 
 .agenda-next__head {
@@ -7152,7 +7152,8 @@ div.plan-outline__week {
 	stroke-linejoin: round;
 }
 
-.kind-mark__flag {
+/* A match: the pole, and the flag filled. */
+.kind-mark__pole {
 	fill: none;
 }
 
@@ -7199,7 +7200,8 @@ div.plan-outline__week {
 	width: 16px;
 	height: 16px;
 	border-radius: 50%;
-	background: color-mix(in srgb, currentColor 22%, transparent);
+	/* Away from the text's color, so the number stays readable. */
+	background: var(--entry-shade, rgb(0 0 0 / 0.2));
 	font-size: 10px;
 }
 
@@ -7257,7 +7259,7 @@ div.plan-outline__week {
 	min-width: 0;
 	padding: 2px 4px 2px 2px;
 	border-radius: 4px;
-	background: color-mix(in srgb, #000 18%, transparent);
+	background: var(--entry-shade, rgb(0 0 0 / 0.18));
 	font-size: 11px;
 	font-weight: 500;
 }
@@ -7361,7 +7363,7 @@ div.plan-outline__week {
 	margin-top: 5px;
 	padding: 6px;
 	border-radius: 6px;
-	background: color-mix(in srgb, #000 18%, transparent);
+	background: var(--entry-shade, rgb(0 0 0 / 0.18));
 }
 
 .entry-new__thumbs {
@@ -7476,7 +7478,7 @@ div.plan-outline__week {
 /* Solid items (site design 2b): the item's color as its background, with the
    text that reads on it. Practices that ran stay plain, with a ✓. */
 .calendar .calendar__entry {
-	--entry-bg: var(--entry-kind);
+	--entry-bg: var(--entry-fill, var(--entry-kind));
 	--entry-ink: var(--entry-on, #ffffff);
 	--entry-strip: transparent;
 	border-radius: 6px;
@@ -7537,7 +7539,8 @@ div.plan-outline__week {
 	padding: 0 6px;
 	overflow: hidden;
 	border-radius: 999px;
-	background: color-mix(in srgb, #000 22%, transparent);
+	/* Darker on an item with white text, lighter on one with dark text. */
+	background: var(--entry-shade, rgb(0 0 0 / 0.22));
 	font-size: 10px;
 	font-weight: 600;
 	line-height: 1.6;
@@ -7552,7 +7555,6 @@ div.plan-outline__week {
 
 .entry-line__topic--more {
 	flex: none;
-	background: color-mix(in srgb, #000 12%, transparent);
 }
 
 /* F in the week: the picture and the list sit right on the item. */

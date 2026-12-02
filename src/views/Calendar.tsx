@@ -4,7 +4,7 @@ import { SportIcon } from "../components/SportIcon";
 import { Menu } from "../components/ui/Menu";
 import TimeField from "../components/ui/TimeField";
 import { SURFACES } from "../components/board/Pitch";
-import React, { PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import React, { PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import PlanToCalendarDialog from "../components/plan/PlanToCalendarDialog";
@@ -40,8 +40,9 @@ import {
 import { Plan } from "../model/plan";
 import { formatMinutes, Session, sessionBoardIds, sessionTitle, totalMinutes } from "../model/session";
 import { Board } from "../model/types";
-import { contrast } from "../theme/color";
+import { contrast, mix } from "../theme/color";
 import { truncate } from "../utils/text";
+import { useTheme } from "../theme/ThemeProvider";
 import BoardPreview from "../components/board/BoardPreview";
 import SessionPicker from "../components/session/SessionPicker";
 import { useLibrary } from "../state/LibraryContext";
@@ -160,7 +161,10 @@ function KindMark({ kind }: { kind: CalendarEntry["kind"] }) {
 	return (
 		<svg className="kind-mark" viewBox="0 0 12 12" aria-hidden="true">
 			{kind === "match" ? (
-				<path className="kind-mark__flag" d="M3 11 V1.5 M3 2 H9.5 L8 4.25 L9.5 6.5 H3" />
+				<>
+					<path className="kind-mark__pole" d="M3 11 V1.5" />
+					<path d="M3 2 H9.5 L8 4.25 L9.5 6.5 H3 Z" />
+				</>
 			) : (
 				<circle cx="6" cy="6" r="4" />
 			)}
@@ -240,12 +244,6 @@ function EntryLine({
 	);
 }
 
-/** The month: how tall an item is (px), with its session under it or not. */
-const LINE_HEIGHT = 21;
-const LINE_SESSION_HEIGHT = 44;
-const LINE_TOPICS_HEIGHT = 18;
-const MORE_HEIGHT = 20;
-
 /**
  * A calendar item in the week: its kind's shape, the time (Home or Away for a
  * match), the name, then the team and place. With the header's Sessions switch
@@ -314,7 +312,22 @@ function EntryCardNew({
 }
 
 /** The kinds' own colors (as in the CSS), for matches and events without one. */
-const KIND_DEFAULT: Partial<Record<CalendarEntry["kind"], string>> = { match: "#a66fe0", event: "#4f8fd6" };
+const KIND_DEFAULT: Partial<Record<CalendarEntry["kind"], string>> = { match: "#a66fe0", event: "#75aeee" };
+
+/**
+ * An item's fill: its color, nudged lighter (under dark text) or darker (under
+ * white text) just enough for the text to read easily (7:1), so a mid-tone like
+ * a medium blue, or a theme's own color, stays readable in every theme.
+ */
+function readableFill(color: string, ink: string): string {
+	if (!/^#?[0-9a-f]{6}$/i.test(color.trim())) return color;
+	const toward = ink === "#ffffff" ? "#000000" : "#ffffff";
+	for (let amount = 0; amount <= 0.6; amount += 0.04) {
+		const fill = amount ? mix(color, toward, amount) : color;
+		if (contrast(ink, fill) >= 7) return fill;
+	}
+	return mix(color, toward, 0.6);
+}
 
 /** Solid items: white or near-black text, whichever reads better on the item's color. */
 function inkOn(color: string): string {
@@ -343,13 +356,22 @@ function weekTitle(first: Date, last: Date): string {
 export default function Calendar() {
 	const library = useLibrary();
 	const { calendarColors } = usePreferences();
+	const { theme } = useTheme();
 	/** The color an item is drawn in, as a CSS custom property (none: its kind's default in CSS). */
 	const colorStyle = (e: CalendarEntry) => {
 		const c = entryColor(e, calendarColors);
-		if (c) return { "--entry-kind": c, "--entry-on": inkOn(c) } as React.CSSProperties;
-		// Matches and events without a color of their own: their kind's color.
-		const kind = KIND_DEFAULT[e.kind];
-		return kind ? ({ "--entry-on": inkOn(kind) } as React.CSSProperties) : undefined;
+		// Without a color of their own: the kind's color (a practice: the theme's).
+		const shown = c || KIND_DEFAULT[e.kind] || (e.kind === "session" ? theme.accent : "");
+		if (!shown) return undefined;
+		const ink = inkOn(shown);
+		return {
+			...(c ? { "--entry-kind": c } : {}),
+			// The item's fill: its color, a little lighter or darker if the text needs it.
+			"--entry-fill": readableFill(shown, ink),
+			"--entry-on": ink,
+			// Boxes and bubbles inside an item: darker under white text, lighter under dark text.
+			"--entry-shade": ink === "#ffffff" ? "rgb(0 0 0 / 0.2)" : "rgb(255 255 255 / 0.3)",
+		} as React.CSSProperties;
 	};
 	const navigate = useNavigate();
 	const { openMenu } = useContextMenu();
@@ -405,20 +427,17 @@ export default function Calendar() {
 		e.seriesId ? library.calendar.filter((x) => x.seriesId === e.seriesId).length : 1;
 	// The month: every week the same height, filling the window.
 	const evenMonth = mode === "month";
-	// The even month's days are all the same height: how many pixels a day has
-	// for its items, measured, so a full day shows what fits and "+N more".
+	// The month's days are all the same height. A full day shows what fits and
+	// "+N more": every item is drawn, then each day is measured (before anything
+	// is painted) and cut to what fits, so it's right at any size, any interface
+	// size and with sessions shown or not. Measured again when the grid resizes.
 	const gridRef = useRef<HTMLDivElement>(null);
-	const [dayRoom, setDayRoom] = useState(0);
+	const [fits, setFits] = useState<Record<string, number> | null>(null);
+	const [gridSize, setGridSize] = useState(0);
 	useEffect(() => {
 		const grid = gridRef.current;
 		if (!grid || !evenMonth) return;
-		const measure = () => {
-			const day = grid.querySelector<HTMLElement>(".calendar__day");
-			const date = grid.querySelector<HTMLElement>(".calendar__date");
-			if (day) setDayRoom(day.clientHeight - (date?.offsetHeight ?? 22) - 14);
-		};
-		measure();
-		const observer = new ResizeObserver(measure);
+		const observer = new ResizeObserver(() => setGridSize((n) => n + 1));
 		observer.observe(grid);
 		return () => observer.disconnect();
 	}, [evenMonth]);
@@ -455,6 +474,31 @@ export default function Calendar() {
 			(team === "all" || e.team === team) &&
 			(sport === "all" || e.kind !== "session" || sportOf(e) === sport),
 	);
+	// Anything that changes what's drawn or the room for it: draw every item again, then measure.
+	useLayoutEffect(() => {
+		setFits(null);
+	}, [library.calendar, team, sport, focus, mode, showSessions, gridSize, library.sessions]);
+	useLayoutEffect(() => {
+		const grid = gridRef.current;
+		if (fits !== null || !grid || !evenMonth) return;
+		const next: Record<string, number> = {};
+		for (const day of grid.querySelectorAll<HTMLElement>(".calendar__day")) {
+			const items = [...day.querySelectorAll<HTMLElement>(":scope > .calendar__entry")];
+			if (!items.length) continue;
+			const style = getComputedStyle(day);
+			const rect = day.getBoundingClientRect();
+			// Positions on screen, sizes in CSS pixels: with the interface size as CSS zoom they differ.
+			const scale = day.offsetHeight ? rect.height / day.offsetHeight : 1;
+			const bottom = rect.top + (day.clientTop + day.clientHeight - parseFloat(style.paddingBottom || "0")) * scale;
+			if (items[items.length - 1].getBoundingClientRect().bottom <= bottom + 0.5) continue;
+			// Room for the "+N more" line (about one line of small text).
+			const room = bottom - parseFloat(style.fontSize || "14") * 1.7 * scale;
+			let n = 0;
+			while (n < items.length && items[n].getBoundingClientRect().bottom <= room + 0.5) n++;
+			next[day.dataset.date ?? ""] = Math.max(1, n);
+		}
+		setFits(next);
+	}, [fits, evenMonth]);
 	const byDay = useMemo(() => {
 		const map = new Map<string, CalendarEntry[]>();
 		for (const e of entries) map.set(e.date, [...(map.get(e.date) ?? []), e]);
@@ -730,22 +774,8 @@ export default function Calendar() {
 							const iso = toISODate(day);
 							const all = sortEntries(byDay.get(iso) ?? []);
 							// A busy day shows the first few and "+N more", which lists the whole day.
-							let list = all;
-							if (evenMonth && dayRoom > 0) {
-								const height = (e: CalendarEntry) => {
-									const s = showSessions ? library.getSession(e.sessionId) : undefined;
-									if (!s) return LINE_HEIGHT;
-									return s.header.topics.length ? LINE_SESSION_HEIGHT + LINE_TOPICS_HEIGHT : LINE_SESSION_HEIGHT;
-								};
-								const total = all.reduce((sum, e) => sum + height(e), 0);
-								if (total > dayRoom) {
-									// What fits above the "+N more" line (at least one item).
-									let used = MORE_HEIGHT;
-									let n = 0;
-									while (n < all.length && used + height(all[n]) <= dayRoom) used += height(all[n++]);
-									list = all.slice(0, Math.max(1, n));
-								}
-							}
+							const fit = evenMonth ? fits?.[iso] : undefined;
+							const list = fit !== undefined && fit < all.length ? all.slice(0, fit) : all;
 							const outside = mode === "month" && day.getMonth() !== month.month;
 							return (
 								<div

@@ -13,8 +13,9 @@ This project adheres to semantic versioning (0.x during early development).
 - **Sport icons** (filled, one color): in the library's list of sports, every team list (the Team box, Show all teams, a new team's sport), the calendar's **Team** and **Sport** filters (now lists with icons), the session's sport button, and on calendar items when there's more than one sport. Credits and licenses in `THIRD-PARTY-NOTICES.md`; field hockey is drawn for Lineup
 - The library's **Sports** list folds away with the arrow by its heading (remembered)
 - **Calendar, redesigned:**
-  - The month: every week the same height, filling the window; a full day shows what fits and **+N more**, which lists the whole day
-  - Items are **solid**, in their color, with white or near-black text, whichever reads better on that color (checked in every theme)
+  - The month: every week the same height, filling the window; a full day shows what fits and **+N more**, which lists the whole day. What fits is measured, so it's right at any window or interface size, with sessions shown or not
+  - Items are **solid**, in their color, with white or near-black text, whichever reads better. A color the text wouldn't read well on (a medium blue, some themes' own color) is filled a little lighter or darker, so every item's text has at least 7:1 contrast in every theme; bubbles and boxes inside an item go the other way from the text
+  - Events are a lighter blue; a match's flag is filled
   - A shape for each kind instead of the label: a filled cone for a practice, a flag for a match, a dot for an event
   - A **Sessions** switch in the header: in the month, a practice shows its session's name (or its drills and length) and its first topic; in the week, the first drill zoomed in on what's on it and the first three drills with their minutes (no warm-ups or cool-downs)
   - The item's window: clicking the attached session previews it; **Canceled** replaces the status (a practice that isn't canceled counts as done once its day has passed)
