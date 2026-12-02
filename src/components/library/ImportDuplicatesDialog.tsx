@@ -14,8 +14,8 @@ export interface Duplicate {
 export type DuplicateChoice = "mine" | "theirs" | "both";
 
 const CHOICES: { value: DuplicateChoice; label: string }[] = [
-	{ value: "mine", label: "Keep mine" },
-	{ value: "theirs", label: "Use the imported one" },
+	{ value: "mine", label: "Keep current" },
+	{ value: "theirs", label: "Replace" },
 	{ value: "both", label: "Keep both" },
 ];
 
@@ -48,7 +48,7 @@ export default function ImportDuplicatesDialog({
 	return (
 		<Modal
 			open
-			title={one ? "Already in your library" : `${items.length} boards are already in your library`}
+			title={one ? "Already in your library" : `${items.length} boards already in your library`}
 			onClose={() => onDone(null)}
 			className="dialog--duplicates"
 		>
@@ -61,13 +61,13 @@ export default function ImportDuplicatesDialog({
 			>
 				<p className="muted">
 					{one
-						? "You already have a board with this name and sport, and it's not the same. Which do you want to keep?"
-						: "You already have boards with these names and sports, and they're not the same. Pick which to keep."}
+						? "You already have a board with this name and sport. Which one do you wish to keep?"
+						: "You already have boards with these names and sports. Which ones do you wish to keep?"}
 				</p>
 
 				{!one && (
-					<div className="duplicates__all" role="group" aria-label="For all of them">
-						<span className="muted small">For all:</span>
+					<div className="duplicates__all" role="group" aria-label="Apply to all">
+						<span className="muted small">Apply to all:</span>
 						{CHOICES.map((c) => (
 							<button
 								key={c.value}
