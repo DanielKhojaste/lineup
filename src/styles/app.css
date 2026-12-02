@@ -6994,6 +6994,46 @@ div.plan-outline__week {
 	position: relative;
 }
 
+/* The Import window: a box to drop files on, with Browse inside it. */
+.import-dialog {
+	display: grid;
+	gap: 12px;
+}
+
+.import-drop {
+	box-sizing: border-box;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 28px 20px;
+	border: 2px dashed var(--border-strong, var(--border));
+	border-radius: 12px;
+	color: var(--text);
+	text-align: center;
+	transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.import-drop.is-over {
+	border-color: var(--accent);
+	background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.import-drop__title {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.import-drop .button {
+	margin-top: 6px;
+}
+
+.import-dialog__tip {
+	margin: 0;
+	text-align: center;
+}
+
 .library__drop {
 	position: absolute;
 	inset: 8px;

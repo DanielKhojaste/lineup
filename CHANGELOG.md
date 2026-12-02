@@ -33,6 +33,7 @@ This project adheres to semantic versioning (0.x during early development).
 - **Drag and drop** board and session files (`.lineup`, `.lineup-session`) onto the library to import them, like **Import…** (a dashed outline shows while dragging). Other files are listed as not Lineup files; a file dropped anywhere else no longer opens in the window
 - **Folder colors**: a folder's menu has **Rename and color…**, one window for its name and its color (the calendar's colors, or any color). Its icon takes the color in the library's sidebar and in the Attach window; renaming keeps it
 - **Drop theme files** (`.lineup-theme`) anywhere on the app to add them to your themes. A window says which were added; the theme in use doesn't change
+- **Import** opens a window: drop files on its box, or **Browse your computer…**, with a reminder that files can be dropped anywhere in the library
 - Calendar: **repeat** a new practice, match or event **every week** until a date (it says how many it'll make, like "8 practices, every Thursday until 7 Jan"). Removing one of them asks: **only this one**, **this and the following**, or **all in the series**. Editing one changes only that one
 - **Formation** is one of the parts of a session (with Warm-up, Activity, Small-sided game, Scrimmage and Cool-down), with its own color on printed timelines
 
@@ -54,6 +55,11 @@ This project adheres to semantic versioning (0.x during early development).
 - Calendar: removing an item asks "Remove “Morning session” from Thursday, November 19?" (the day, not "11 days ago"), and a long name ends in "…"
 - Examples say "e.g.," with a comma
 - The Barça–Real Madrid example's tag is "El Clásico"
+
+### Security
+
+- Files from other people can only add what they hold: a board, session or plan id that could name another file (like "../x") gets a new one; colors must be plain colors (#RGB, #RRGGBB), so a file can't make the app load anything; a theme's color names and its pair are checked the same way. Text in files is always shown as text, never run
+- Files over 25 MB aren't read, and a file that would unpack to more than 64 MB is refused (a "zip bomb" can't fill the memory); theme files over 256 KB aren't read. Tests cover each case
 
 ### Fixed
 

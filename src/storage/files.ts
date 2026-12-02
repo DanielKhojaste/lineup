@@ -3,6 +3,7 @@ import {
 	encodeBoardFile,
 	FILE_EXTENSION,
 	fileNameFor,
+	MAX_FILE_BYTES,
 	parseBoard,
 } from "../model/file";
 import { encodeSharedSession, parseSharedSession, SharedSession } from "../model/sessionFile";
@@ -282,6 +283,7 @@ export function exportPng(board: Board, png: Uint8Array, step?: number) {
  */
 export async function pickLibraryFiles(): Promise<LibraryFiles> {
 	const files: { name: string; bytes: Uint8Array }[] = [];
+	const tooBig: string[] = [];
 	const extensions = [FILE_EXTENSION, SESSION_EXTENSION, PLAN_EXTENSION];
 
 	if (isTauri()) {
@@ -313,29 +315,41 @@ export async function pickLibraryFiles(): Promise<LibraryFiles> {
 			input.click();
 		});
 		for (const file of picked)
-			files.push({
-				name: file.name,
-				bytes: new Uint8Array(await file.arrayBuffer()),
-			});
+			if (file.size > MAX_FILE_BYTES) tooBig.push(file.name);
+			else
+				files.push({
+					name: file.name,
+					bytes: new Uint8Array(await file.arrayBuffer()),
+				});
 	}
 
-	return readLibraryFiles(files);
+	const read = readLibraryFiles(files);
+	return { ...read, problems: [...read.problems, ...tooBig.map(tooBigProblem)] };
 }
+
+const tooBigProblem = (name: string) => `${name}: too big to be a Lineup file`;
 
 /** Files dropped on the app (from the computer): the board, session and plan files among them. */
 export async function droppedLibraryFiles(list: FileList | File[]): Promise<LibraryFiles> {
 	const files: { name: string; bytes: Uint8Array }[] = [];
 	const skipped: string[] = [];
+	const tooBig: string[] = [];
 	for (const file of [...list]) {
 		// Theme files are added to your themes wherever they're dropped (ThemeDrop).
 		if (/\.lineup-theme$/i.test(file.name)) continue;
 		if (!/\.(lineup|lineup-session|lineup-plan)$/i.test(file.name)) skipped.push(file.name);
+		// Too big to be ours: not even read into memory.
+		else if (file.size > MAX_FILE_BYTES) tooBig.push(file.name);
 		else files.push({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
 	}
 	const read = readLibraryFiles(files);
 	return {
 		...read,
-		problems: [...read.problems, ...skipped.map((n) => `${n}: not a Lineup board, session or plan`)],
+		problems: [
+			...read.problems,
+			...skipped.map((n) => `${n}: not a Lineup board, session or plan`),
+			...tooBig.map(tooBigProblem),
+		],
 	};
 }
 

@@ -759,8 +759,9 @@ export default function Library() {
 	const askAboutDuplicates = (items: Duplicate[]) =>
 		new Promise<DuplicateChoice[] | null>((resolve) => setDuplicates({ items, resolve }));
 
-	/** Import boards and sessions; a session's drills can come in the same batch. */
-	const importFiles = () => importFrom(pickLibraryFiles);
+	/** The Import window: a box to drop files on, or Browse. */
+	const [importing, setImporting] = useState(false);
+	const importFiles = () => setImporting(true);
 	/** Import from picked or dropped files. */
 	const importFrom = (read: () => Promise<Awaited<ReturnType<typeof pickLibraryFiles>>>) =>
 		run(async () => {
@@ -1587,6 +1588,19 @@ export default function Library() {
 					onClose={() => setRenaming(null)}
 				/>
 			)}
+			{importing && (
+				<ImportDialog
+					onBrowse={() => {
+						setImporting(false);
+						importFrom(pickLibraryFiles);
+					}}
+					onDropFiles={(files) => {
+						setImporting(false);
+						if (files.length) importFrom(() => droppedLibraryFiles(files));
+					}}
+					onClose={() => setImporting(false)}
+				/>
+			)}
 			<ConfirmDialog
 				open={deletingFolder !== null}
 				title="Delete folder"
@@ -1782,6 +1796,73 @@ function FolderDialog({
 					</button>
 				</div>
 			</form>
+		</Modal>
+	);
+}
+
+/**
+ * The Import window: a box to drop boards, sessions and themes on, a button to
+ * pick them from the computer, and a reminder that files can be dropped
+ * anywhere in the library.
+ */
+function ImportDialog({
+	onBrowse,
+	onDropFiles,
+	onClose,
+}: {
+	onBrowse: () => void;
+	/** The files dropped on the box, themes left out (they're added wherever they're dropped). */
+	onDropFiles: (files: File[]) => void;
+	onClose: () => void;
+}) {
+	const [over, setOver] = useState(false);
+	const depth = useRef(0);
+	return (
+		<Modal open title="Import" onClose={onClose}>
+			<div className="dialog__section import-dialog">
+				<div
+					className={`import-drop${over ? " is-over" : ""}`}
+					onDragEnter={(e) => {
+						if (!e.dataTransfer.types.includes("Files")) return;
+						e.preventDefault();
+						e.stopPropagation();
+						depth.current++;
+						setOver(true);
+					}}
+					onDragOver={(e) => {
+						if (!e.dataTransfer.types.includes("Files")) return;
+						e.preventDefault();
+						e.stopPropagation();
+						e.dataTransfer.dropEffect = "copy";
+					}}
+					onDragLeave={(e) => {
+						e.stopPropagation();
+						depth.current = Math.max(0, depth.current - 1);
+						if (!depth.current) setOver(false);
+					}}
+					onDrop={(e) => {
+						if (!e.dataTransfer.types.includes("Files")) return;
+						e.preventDefault();
+						// The library behind the window mustn't import them a second time.
+						e.stopPropagation();
+						depth.current = 0;
+						setOver(false);
+						onDropFiles([...e.dataTransfer.files].filter((f) => !isThemeFile(f)));
+					}}
+				>
+					<Icon name="download" size={28} />
+					<span className="import-drop__title">Drop files here</span>
+					<span className="muted small">
+						Boards, sessions, plans and themes
+						<br />
+						.lineup, .lineup-session, .lineup-plan and .lineup-theme files
+					</span>
+					<button type="button" className="button button--primary" data-autofocus onClick={onBrowse}>
+						Browse your computer…
+					</button>
+				</div>
+				<p className="muted small import-dialog__tip">You can also drop files anywhere in the library.</p>
+			</div>
 		</Modal>
 	);
 }

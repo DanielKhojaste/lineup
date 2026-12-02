@@ -53,5 +53,7 @@ export function libraryFileName(
 		: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}`;
 	const dated = `${base} (${stamp}).${extension}`;
 	if (stamp && free(dated)) return dated;
-	return `${base} (${stamp ? `${stamp}, ` : ""}${id.slice(0, 8)}).${extension}`;
+	// Only the id's plain characters, so a name can never point somewhere else.
+	const tag = id.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 8);
+	return `${base} (${stamp ? `${stamp}, ` : ""}${tag}).${extension}`;
 }

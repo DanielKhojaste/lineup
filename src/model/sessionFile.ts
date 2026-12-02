@@ -77,7 +77,8 @@ export function sameDrill(a: Board, b: Board): boolean {
 	const content = (board: Board) => {
 		// Read back the way a file is, so an edited board and a parsed one line up.
 		const x = parseBoard(serializeBoard(board));
-		return { ...x, meta: { title: x.meta.title, type: x.meta.type, tags: x.meta.tags } };
+		// (The id as it was: reading back would give a blank one a new id.)
+		return { ...x, id: board.id, meta: { title: x.meta.title, type: x.meta.type, tags: x.meta.tags } };
 	};
 	return stableJson(content(a)) === stableJson(content(b));
 }

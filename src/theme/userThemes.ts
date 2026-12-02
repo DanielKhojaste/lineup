@@ -164,6 +164,9 @@ export function addUserTheme(theme: Omit<ThemePreset, "preset">): ThemePreset {
 	return saved;
 }
 
+/** A theme file is a few KB: anything over this (256 KB) isn't one, and isn't read. */
+export const MAX_THEME_BYTES = 256 * 1024;
+
 /**
  * Add `.lineup-theme` files (their names and text) to your themes. Files that
  * aren't themes are reported, not thrown.
@@ -172,6 +175,10 @@ export function addThemeFiles(files: { name: string; text: string }[]): { added:
 	const added: ThemePreset[] = [];
 	const problems: string[] = [];
 	for (const file of files) {
+		if (file.text.length > MAX_THEME_BYTES) {
+			problems.push(`${file.name}: too big to be a Lineup theme`);
+			continue;
+		}
 		try {
 			added.push(addUserTheme(parseThemeFile(file.text)));
 		} catch (error) {

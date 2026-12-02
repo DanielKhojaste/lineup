@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { addedThemesMessage, addThemeFiles, THEME_EXTENSION } from "../../theme/userThemes";
+import { addedThemesMessage, addThemeFiles, MAX_THEME_BYTES, THEME_EXTENSION } from "../../theme/userThemes";
 import { Modal } from "../ui/Dialog";
 
 const THEME_FILE = new RegExp(`\\.${THEME_EXTENSION}$`, "i");
@@ -23,9 +23,14 @@ export default function ThemeDrop() {
 			if (!files.length) return;
 			e.preventDefault();
 			try {
-				const { added, problems } = addThemeFiles(
-					await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() }))),
+				// A huge file isn't read: it can't be a theme.
+				const big = files.filter((f) => f.size > MAX_THEME_BYTES).map((f) => `${f.name}: too big to be a Lineup theme`);
+				const read = await Promise.all(
+					files.filter((f) => f.size <= MAX_THEME_BYTES).map(async (f) => ({ name: f.name, text: await f.text() })),
 				);
+				const result = addThemeFiles(read);
+				const added = result.added;
+				const problems = [...result.problems, ...big];
 				const text = [added.length ? addedThemesMessage(added) : "", ...problems].filter(Boolean).join(" ");
 				setNotice({ text, error: problems.length > 0 });
 			} catch (error) {
