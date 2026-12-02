@@ -88,7 +88,11 @@ export function themeFromFile(raw: ThemeFile, id: string): ThemePreset | null {
 	if (raw.tokens && typeof raw.tokens === "object")
 		for (const [key, value] of Object.entries(raw.tokens))
 			// Only plain colors: a theme file can't slip anything else into the CSS.
-			if (typeof value === "string" && /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent)$/i.test(value.trim()))
+			if (
+				/^[a-z0-9-]{1,40}$/i.test(key) &&
+				typeof value === "string" &&
+				/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent)$/i.test(value.trim())
+			)
 				tokens[key] = value.trim();
 	return {
 		preset: id,
@@ -97,7 +101,7 @@ export function themeFromFile(raw: ThemeFile, id: string): ThemePreset | null {
 		accent: normalizeHex(raw.accent),
 		secondary: normalizeHex(raw.secondary),
 		...(Object.keys(tokens).length ? { tokens } : {}),
-		...(typeof raw.pair === "string" ? { pair: raw.pair } : {}),
+		...(typeof raw.pair === "string" && /^[a-z0-9-]{1,60}$/i.test(raw.pair) ? { pair: raw.pair } : {}),
 		...(raw.chips === "outline" ? { chips: "outline" as const } : {}),
 		...effectsFrom(raw),
 	};

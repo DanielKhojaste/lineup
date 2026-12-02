@@ -7,6 +7,7 @@
 import { newId } from "./board";
 import {
 	BoardFileError,
+	cleanId,
 	decodeDocumentText,
 	encodeDocument,
 	foldersFrom,
@@ -119,7 +120,7 @@ export function parsePlan(source: string): Plan {
 	const topics = Array.isArray(raw.topics)
 		? raw.topics.filter(isObject).map(
 				(t): PlanTopic => ({
-					id: isStr(t.id) ? t.id : newId(),
+					id: cleanId(t.id),
 					topics: weekTopics(t),
 					notes: text(t.notes),
 					sessionIds: Array.isArray(t.sessionIds)
@@ -131,7 +132,7 @@ export function parsePlan(source: string): Plan {
 
 	return {
 		...fresh,
-		id: isStr(raw.id) ? raw.id : fresh.id,
+		id: cleanId(raw.id, () => fresh.id),
 		meta: {
 			title:
 				isStr(meta.title) && meta.title.trim() ? meta.title : "Untitled plan",

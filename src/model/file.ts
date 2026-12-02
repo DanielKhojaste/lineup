@@ -1,4 +1,4 @@
-import { gunzipSync, gzipSync, strFromU8, strToU8 } from "fflate";
+import { Gunzip, gzipSync, strFromU8, strToU8 } from "fflate";
 import { createBoard, newId } from "./board";
 import { isSport } from "./sports";
 import {
@@ -46,6 +46,50 @@ export function encodeDocument(doc: unknown): Uint8Array {
 	return file;
 }
 
+/**
+ * The biggest file Lineup reads (25 MB), and the most JSON one may unpack to
+ * (64 MB). Real boards, sessions and plans are a few hundred KB at most; the
+ * limits stop a crafted file from filling the memory (a "zip bomb").
+ */
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+export const MAX_DOCUMENT_BYTES = 64 * 1024 * 1024;
+const TOO_BIG = "This file is too big to be a Lineup file.";
+
+/** Unpack gzip a little at a time, stopping as soon as it grows past the limit. */
+function gunzipWithLimit(data: Uint8Array): Uint8Array {
+	const parts: Uint8Array[] = [];
+	let total = 0;
+	const stream = new Gunzip((chunk) => {
+		total += chunk.length;
+		if (total > MAX_DOCUMENT_BYTES) throw new BoardFileError(TOO_BIG);
+		parts.push(chunk);
+	});
+	// Small pieces in: each can only unpack to so much before the check runs.
+	const PIECE = 16 * 1024;
+	if (data.length === 0) stream.push(data, true);
+	for (let i = 0; i < data.length; i += PIECE) stream.push(data.subarray(i, i + PIECE), i + PIECE >= data.length);
+	const out = new Uint8Array(total);
+	let at = 0;
+	for (const part of parts) {
+		out.set(part, at);
+		at += part.length;
+	}
+	return out;
+}
+
+/**
+ * An id from a file, if it's a plain one (letters, digits, - and _), or a new
+ * one. Ids end up in file names, so one like "../../x" must never get through.
+ */
+export function cleanId(value: unknown, fallback: () => string = newId): string {
+	return isStr(value) && /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : fallback();
+}
+
+/** A color from a file: "#RGB", "#RRGGBB" (or with alpha), or the fallback. */
+export function cleanColor<T extends string | undefined>(value: unknown, fallback: T): string | T {
+	return isStr(value) && /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value.trim()) ? value.trim() : fallback;
+}
+
 function isBoardFile(bytes: Uint8Array): boolean {
 	return MAGIC.every((b, i) => bytes[i] === b);
 }
@@ -55,6 +99,7 @@ function isBoardFile(bytes: Uint8Array): boolean {
  * JSON text, and still open.
  */
 export function decodeDocumentText(bytes: Uint8Array): string {
+	if (bytes.length > MAX_FILE_BYTES) throw new BoardFileError(TOO_BIG);
 	if (!isBoardFile(bytes)) return strFromU8(bytes);
 	if (bytes[MAGIC.length] > FILE_FORMAT) {
 		throw new BoardFileError(
@@ -62,8 +107,9 @@ export function decodeDocumentText(bytes: Uint8Array): string {
 		);
 	}
 	try {
-		return strFromU8(gunzipSync(bytes.subarray(MAGIC.length + 1)));
-	} catch {
+		return strFromU8(gunzipWithLimit(bytes.subarray(MAGIC.length + 1)));
+	} catch (error) {
+		if (error instanceof BoardFileError) throw error;
 		throw new BoardFileError("This file is damaged and can't be opened.");
 	}
 }
@@ -117,7 +163,7 @@ function cleanNode(raw: unknown): BoardNode | null {
 	if (!isNum(raw.x) || !isNum(raw.y)) return null;
 	const base = {
 		...raw,
-		id: isStr(raw.id) ? raw.id : newId(),
+		id: cleanId(raw.id),
 		x: clamp01(raw.x),
 		y: clamp01(raw.y),
 		// A marker's own size; normal (left out) when missing or 1.
@@ -136,22 +182,21 @@ function cleanNode(raw: unknown): BoardNode | null {
 				number: cleanShirtNumber(raw.number),
 				label: isStr(raw.label) ? raw.label : undefined,
 				name: isStr(raw.name) ? raw.name : undefined,
-				color: isStr(raw.color) ? raw.color : undefined,
-				stripes:
-					isStr(raw.color) && isStr(raw.stripes) ? raw.stripes : undefined,
+				color: cleanColor(raw.color, undefined),
+				stripes: cleanColor(raw.color, undefined) ? cleanColor(raw.stripes, undefined) : undefined,
 			} as BoardNode;
 		case "cone":
 		case "pole":
 			return {
 				...base,
 				kind: raw.kind,
-				color: isStr(raw.color) ? raw.color : "#FF8A00",
+				color: cleanColor(raw.color, "#FF8A00"),
 			} as BoardNode;
 		case "mannequin":
 			return {
 				...base,
 				kind: "mannequin",
-				color: isStr(raw.color) ? raw.color : "#F5D90A",
+				color: cleanColor(raw.color, "#F5D90A"),
 				rotation: isNum(raw.rotation) ? raw.rotation : 0,
 			} as BoardNode;
 		case "goal":
@@ -171,8 +216,8 @@ function cleanDrawing(raw: unknown): Drawing | null {
 		return null;
 	const base = {
 		...raw,
-		id: isStr(raw.id) ? raw.id : newId(),
-		color: isStr(raw.color) ? raw.color : "#FFFFFF",
+		id: cleanId(raw.id),
+		color: cleanColor(raw.color, "#FFFFFF"),
 	};
 	switch (raw.kind) {
 		case "line":
@@ -244,8 +289,8 @@ function cleanTeam(raw: unknown, fallback: TeamStyle): TeamStyle {
 	const team = isObject(raw) ? raw : {};
 	return {
 		name: isStr(team.name) ? team.name : fallback.name,
-		color: isStr(team.color) ? team.color : fallback.color,
-		...(isStr(team.stripes) ? { stripes: team.stripes } : {}),
+		color: cleanColor(team.color, fallback.color),
+		...(cleanColor(team.stripes, undefined) ? { stripes: cleanColor(team.stripes, undefined) } : {}),
 	};
 }
 
@@ -266,7 +311,7 @@ function cleanSteps(raw: unknown, nodeIds: Set<string>): Step[] {
 			};
 		}
 		return {
-			id: isStr(step.id) ? step.id : newId(),
+			id: cleanId(step.id),
 			duration:
 				isNum(step.duration) && step.duration > 0
 					? Math.min(step.duration, 60)
@@ -317,7 +362,7 @@ export function parseBoard(text: string): Board {
 	// Version 1 files (Lineup 0.5) have no animation; they open with no steps.
 	return {
 		...fresh,
-		id: isStr(raw.id) ? raw.id : fresh.id,
+		id: cleanId(raw.id, () => fresh.id),
 		meta: {
 			...fresh.meta,
 			title:

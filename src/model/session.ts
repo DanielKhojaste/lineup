@@ -7,6 +7,7 @@
 import { newId } from "./board";
 import {
 	BoardFileError,
+	cleanId,
 	decodeDocumentText,
 	encodeDocument,
 	isNum,
@@ -235,7 +236,7 @@ export function cleanTopics(values: unknown[]): string[] {
 function cleanBlock(raw: unknown): SessionBlock | null {
 	if (!isObject(raw)) return null;
 	const base = {
-		id: isStr(raw.id) ? raw.id : newId(),
+		id: cleanId(raw.id),
 		minutes: isNum(raw.minutes) ? cleanMinutes(raw.minutes) : 0,
 		notes: text(raw.notes),
 	};
@@ -283,7 +284,7 @@ export function parseSession(source: string): Session {
 
 	return {
 		...fresh,
-		id: isStr(raw.id) ? raw.id : fresh.id,
+		id: cleanId(raw.id, () => fresh.id),
 		meta: {
 			title: text(meta.title, 120),
 			tags: Array.isArray(meta.tags) ? meta.tags.filter(isStr) : [],
