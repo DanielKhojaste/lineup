@@ -10,6 +10,15 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Added
 
+- **Sport icons** (filled, one color): in the library's list of sports, every team list (the Team box, Show all teams, a new team's sport), the calendar's **Team** and **Sport** filters (now lists with icons), the session's sport button, and on calendar items when there's more than one sport. Credits and licenses in `THIRD-PARTY-NOTICES.md`; field hockey is drawn for Lineup
+- The library's **Sports** list folds away with the arrow by its heading (remembered)
+- **Calendar, redesigned:**
+  - The month: every week the same height, filling the window; a full day shows what fits and **+N more**, which lists the whole day
+  - Items are **solid**, in their color, with white or near-black text, whichever reads better on that color (checked in every theme)
+  - A shape for each kind instead of the label: a filled cone for a practice, a flag for a match, a dot for an event
+  - A **Sessions** switch in the header: in the month, a practice shows its session's name (or its drills and length) and its first topic; in the week, the first drill zoomed in on what's on it and the first three drills with their minutes (no warm-ups or cool-downs)
+  - The item's window: clicking the attached session previews it; **Canceled** replaces the status (a practice that isn't canceled counts as done once its day has passed)
+
 - American football: yard numbers (10 to 50 and back, with the arrows), from right-click › Yard numbers; they read from the nearer sideline however the field is shown
 - Half fields on their side: right-click the board › Field › "Half field, on its side" shows the half with its goal (or net) on the right and the sidelines top and bottom. Not for baseball, whose half field is the infield
 - Importing a board with the same name and sport as one you have: the very same board is skipped, and a different one asks first, with pictures of both: **Keep current**, **Replace** (sessions using yours follow the imported one), or **Keep both**. "Apply to all" sets every one at once; closing the window cancels the import
@@ -62,6 +71,8 @@ This project adheres to semantic versioning (0.x during early development).
 - Files over 25 MB aren't read, and a file that would unpack to more than 64 MB is refused (a "zip bomb" can't fill the memory); theme files over 256 KB aren't read. Tests cover each case
 
 ### Fixed
+
+- Adding a plan to the calendar (and every Team box): clicking the **Team** label no longer opens the list of teams; clicking the box does
 
 - Session preview: each drill is called by its part of the session ("Activity 1", "Warm-up 1"), like everywhere else, not by its category ("Attack 1", "Possession 1")
 - Calendar: in the window that lists a whole day ("+N more"), practices have their color (the accent, or their own) down the side, not gray

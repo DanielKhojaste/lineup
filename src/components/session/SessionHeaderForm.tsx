@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import TeamField from "../ui/TeamField";
+import { SportIcon } from "../SportIcon";
 import { SessionHeader, totalMinutes } from "../../model/session";
 import { SPORT_INFO } from "../../model/sports";
-import { SURFACES } from "../board/Pitch";
 import SportPickerDialog from "../library/SportPickerDialog";
 import { suggestedTopics } from "../../model/topics";
 import { useLibrary } from "../../state/LibraryContext";
@@ -285,11 +285,7 @@ export default function SessionHeaderForm() {
 						title="Change the session's sport"
 						onClick={() => setPickingSport(true)}
 					>
-						<span
-							className="sport-swatch"
-							style={{ background: SURFACES[header.sport].floor }}
-							aria-hidden="true"
-						/>
+						<SportIcon sport={header.sport} size={14} />
 						<span id="session-sport-name">{SPORT_INFO[header.sport].name}</span>
 						<Icon name="chevronDown" size={14} />
 					</button>

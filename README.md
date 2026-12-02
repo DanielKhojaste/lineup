@@ -190,6 +190,10 @@ npm test
 
 The version number lives in [`VERSION`](VERSION). To release, change it there and run `npm run version:sync`, which copies it into `package.json`, `package-lock.json`, `tauri.conf.json` and `Cargo.toml`.
 
+## Credits
+
+The sport icons come from Phosphor (MIT), MingCute and Material Design Icons (Apache 2.0) and Solar by 480 Design (CC BY 4.0); field hockey is Lineup's own. Details and license texts: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ## License
 
 Copyright (C) 2025-2026 Aref "Daniel" Khojaste

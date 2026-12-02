@@ -1,8 +1,10 @@
-import { isSport, SPORT_INFO, SPORTS } from "../model/sports";
+import { isSport, Sport, SPORT_INFO, SPORTS } from "../model/sports";
 import TeamField from "../components/ui/TeamField";
+import { SportIcon } from "../components/SportIcon";
+import { Menu } from "../components/ui/Menu";
 import TimeField from "../components/ui/TimeField";
 import { SURFACES } from "../components/board/Pitch";
-import React, { PointerEvent as ReactPointerEvent, useMemo, useState } from "react";
+import React, { PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import PlanToCalendarDialog from "../components/plan/PlanToCalendarDialog";
@@ -38,10 +40,12 @@ import {
 import { Plan } from "../model/plan";
 import { formatMinutes, Session, sessionBoardIds, sessionTitle, totalMinutes } from "../model/session";
 import { Board } from "../model/types";
+import { contrast } from "../theme/color";
 import { truncate } from "../utils/text";
 import BoardPreview from "../components/board/BoardPreview";
 import SessionPicker from "../components/session/SessionPicker";
 import { useLibrary } from "../state/LibraryContext";
+import { focusView } from "../model/focusView";
 
 
 const STATUS_LABEL: Record<EntryStatus, string> = {
@@ -143,71 +147,189 @@ const MODE_KEY = "lineup.calendarMode";
 
 
 /** "16 – 22 Nov 2026", or "30 Nov – 6 Dec 2026" across two months. */
-/**
- * In the week view there's room to show what a session is: its team and
- * minutes, its first three drills with their pictures, and its topics.
- */
-function WeekEntryDetails({ entry }: { entry: CalendarEntry }) {
-	const library = useLibrary();
-	const session = library.getSession(entry.sessionId);
-	if (!session) return null;
-	const drills = session.blocks.filter((b): b is Extract<typeof b, { kind: "drill" }> => b.kind === "drill");
-	const minutes = totalMinutes(session);
-	const meta = [entry.team || session.header.team, minutes ? formatMinutes(minutes) : "", entry.location].filter(Boolean).join(" · ");
+/** A shape for each kind, in place of the PRACTICE / MATCH / EVENT label. */
+function KindMark({ kind }: { kind: CalendarEntry["kind"] }) {
+	// A practice is the board's cone (the one in the tool rail).
+	if (kind === "session")
+		return (
+			<svg className="kind-mark kind-mark--cone" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M12 4l6 15H6z" />
+				<path d="M4 19h16" />
+			</svg>
+		);
 	return (
-		<>
-			{meta && <span className="calendar__entry-meta">{meta}</span>}
-			{drills.length > 0 && (
-				<span className="calendar__drills">
-					{drills.slice(0, 3).map((d) => {
-						const board = library.getBoard(d.boardId);
-						return (
-							<span key={d.id} className="calendar__drill">
-								{board ? (
-									<BoardPreview board={board} className="calendar__drill-thumb" />
-								) : (
-									<span className="calendar__drill-thumb" />
-								)}
-								<span className="calendar__drill-name">{board?.meta.title ?? "Deleted board"}</span>
-							</span>
-						);
-					})}
-					{drills.length > 3 && <span className="calendar__more">+{drills.length - 3} more</span>}
-				</span>
+		<svg className="kind-mark" viewBox="0 0 12 12" aria-hidden="true">
+			{kind === "match" ? (
+				<path className="kind-mark__flag" d="M3 11 V1.5 M3 2 H9.5 L8 4.25 L9.5 6.5 H3" />
+			) : (
+				<circle cx="6" cy="6" r="4" />
 			)}
-			{session.header.topics.length > 0 && (
-				<span className="calendar__topics">
-					{/* The first two topics added; the rest are in the session. */}
-					{session.header.topics.slice(0, 2).map((t) => (
-						<span key={t} className="calendar__topic">
-							{t}
-						</span>
-					))}
-				</span>
-			)}
-		</>
+		</svg>
 	);
 }
 
+const KIND_NAME: Record<CalendarEntry["kind"], string> = { session: "Practice", match: "Match", event: "Event" };
+
 /**
- * What's on a calendar item: a small PRACTICE / MATCH / EVENT label with the
- * time, and the name under it (a named practice also says which session).
+ * The drills an item shows, in order: drill blocks whose board is
+ * still there, without warm-ups and cool-downs (team talks and other blocks
+ * that aren't drills never show).
  */
-function EntryCard({ entry, title, done }: { entry: CalendarEntry; title: string; done: boolean }) {
+function trainingDrills(session: Session, getBoard: (id: string) => Board | undefined) {
+	return session.blocks.flatMap((block) => {
+		if (block.kind !== "drill") return [];
+		const board = getBoard(block.boardId);
+		if (!board) return [];
+		const part = (block.stage.trim() || board.notes.stage.trim()).toLowerCase();
+		return part === "warm-up" || part === "cool-down" ? [] : [{ block, board }];
+	});
+}
+
+/** The month: an item as one line, its shape, time and name (and its session under it with Sessions on). */
+function EntryLine({
+	entry,
+	title,
+	done,
+	showSession,
+}: {
+	entry: CalendarEntry;
+	title: string;
+	done: boolean;
+	/** The header's Sessions switch is on: the session under the line. */
+	showSession: boolean;
+}) {
 	const library = useLibrary();
-	const kind = entry.kind === "session" ? "Practice" : entry.kind === "match" ? "Match" : "Event";
-	const session =
-		entry.kind === "session" && entry.label.trim() ? library.getSession(entry.sessionId)?.meta.title : undefined;
+	const session = showSession ? library.getSession(entry.sessionId) : undefined;
+	const trained = session ? trainingDrills(session, library.getBoard) : [];
+	const minutes = session ? totalMinutes(session) : 0;
+	const topics = session?.header.topics ?? [];
+	const named = entry.kind !== "session" || entry.label.trim() !== "";
 	return (
-		<span className="entry-card entry-card--tag">
-			<span className="entry-card__kind">
+		<span className="entry-line-wrap">
+			<span className="entry-line">
+				<KindMark kind={entry.kind} />
+				<span className="visually-hidden">{KIND_NAME[entry.kind]}: </span>
 				{done && <Icon name="check" size={10} />}
-				{kind}
-				{entry.kind === "match" && <span> · {entry.away ? "Away" : "Home"}</span>}
-				{entry.time && <span className="mono"> · {showTime(entry.time, uses12Hours())}</span>}
+				{entry.time && <b className="entry-line__time">{showTime(entry.time, uses12Hours())}</b>}
+				<span className="entry-line__title">{title}</span>
 			</span>
-			<span className="calendar__entry-title">{title}</span>
-			{session && <span className="entry-card__session">{session}</span>}
+			{session && (
+				// Month A: the session's name (or, when the item is named after it, its
+				// drills and length), and its first topic in full, with how many more.
+				<span className="entry-line__session">
+					<span className="entry-line__session-name">
+						{named
+							? session.meta.title
+							: [trained.length ? `${trained.length} drill${trained.length === 1 ? "" : "s"}` : "", minutes ? formatMinutes(minutes) : ""]
+									.filter(Boolean)
+									.join(" · ")}
+					</span>
+					{topics.length > 0 && (
+						<span className="entry-line__topics">
+							{topics.slice(0, 1).map((topic) => (
+								<span key={topic} className="entry-line__topic">
+									{topic}
+								</span>
+							))}
+							{topics.length > 1 && <span className="entry-line__topic entry-line__topic--more">+{topics.length - 1}</span>}
+						</span>
+					)}
+				</span>
+			)}
+		</span>
+	);
+}
+
+/** The month: how tall an item is (px), with its session under it or not. */
+const LINE_HEIGHT = 21;
+const LINE_SESSION_HEIGHT = 44;
+const LINE_TOPICS_HEIGHT = 18;
+const MORE_HEIGHT = 20;
+
+/**
+ * A calendar item in the week: its kind's shape, the time (Home or Away for a
+ * match), the name, then the team and place. With the header's Sessions switch
+ * on, a practice also shows its session: the first drill zoomed in on what's on
+ * it, and the first three drills by name and minutes (no warm-ups or
+ * cool-downs). Clicking it does what clicking the item does.
+ */
+function EntryCardNew({
+	entry,
+	title,
+	done,
+	showSessions,
+}: {
+	entry: CalendarEntry;
+	title: string;
+	done: boolean;
+	showSessions: boolean;
+}) {
+	const library = useLibrary();
+	const session = library.getSession(entry.sessionId);
+	const time = entry.time ? showTime(entry.time, uses12Hours()) : "TBD";
+	const top = [time, entry.kind === "match" ? (entry.away ? "Away" : "Home") : ""].filter(Boolean).join(" · ");
+	const team = entry.team || session?.header.team || "";
+	const meta = [team, entry.location].filter(Boolean).join(", ");
+	const minutes = session ? totalMinutes(session) : 0;
+	// The drills that train (no warm-ups or cool-downs), and only those still there.
+	const shown = session ? trainingDrills(session, library.getBoard) : [];
+	// The first drill's area: worked out once from where things are on it (no
+	// drawing or measuring), then the board is drawn as usual with that view.
+	const first = shown[0]?.board;
+	const zoom = useMemo(() => (first ? focusView(first, 16 / 10) : null), [first]);
+	// The item has a name of its own, so the session's name would be new information.
+	const named = entry.kind !== "session" || entry.label.trim() !== "";
+	return (
+		<span className="entry-new">
+			<span className="entry-new__top">
+				<KindMark kind={entry.kind} />
+				<span className="visually-hidden">{KIND_NAME[entry.kind]}: </span>
+				{done && <Icon name="check" size={10} />}
+				<span>{top}</span>
+				{showSessions && minutes > 0 && <span className="entry-new__length">{formatMinutes(minutes)}</span>}
+			</span>
+			<span className="calendar__entry-title entry-new__title">{title}</span>
+			{(meta || (showSessions && session && named)) && (
+				<span className="entry-new__meta">
+					{[meta, showSessions && session && named ? session.meta.title : ""].filter(Boolean).join(" · ")}
+				</span>
+			)}
+			{showSessions && session && shown.length > 0 && (
+				<span className="entry-new__session">
+					{first && zoom && <BoardPreview board={first} view={zoom} className="entry-new__zoom" decorative />}
+					<span className="entry-new__drills">
+						{shown.slice(0, 3).map(({ block, board }, i) => (
+							<span key={block.id} className="entry-new__drill">
+								<b>{i + 1}</b>
+								<span>{board.meta.title || "Untitled board"}</span>
+								<em>{block.minutes}′</em>
+							</span>
+						))}
+						{shown.length > 3 && <span className="entry-new__drills-more">+{shown.length - 3} more</span>}
+					</span>
+				</span>
+			)}
+		</span>
+	);
+}
+
+/** The kinds' own colors (as in the CSS), for matches and events without one. */
+const KIND_DEFAULT: Partial<Record<CalendarEntry["kind"], string>> = { match: "#a66fe0", event: "#4f8fd6" };
+
+/** Solid items: white or near-black text, whichever reads better on the item's color. */
+function inkOn(color: string): string {
+	if (!/^#?[0-9a-f]{6}$/i.test(color.trim())) return "#ffffff";
+	return contrast("#ffffff", color) >= contrast("#16191c", color) ? "#ffffff" : "#16191c";
+}
+
+/** A team's sports as icons (most teams play one). */
+function TeamSportIcons({ sports }: { sports: Sport[] }) {
+	if (!sports.length) return null;
+	return (
+		<span className="team-sports" title={sports.map((s) => SPORT_INFO[s].name).join(", ")}>
+			{sports.map((s) => (
+				<SportIcon key={s} sport={s} size={14} />
+			))}
 		</span>
 	);
 }
@@ -224,7 +346,10 @@ export default function Calendar() {
 	/** The color an item is drawn in, as a CSS custom property (none: its kind's default in CSS). */
 	const colorStyle = (e: CalendarEntry) => {
 		const c = entryColor(e, calendarColors);
-		return c ? ({ "--entry-kind": c } as React.CSSProperties) : undefined;
+		if (c) return { "--entry-kind": c, "--entry-on": inkOn(c) } as React.CSSProperties;
+		// Matches and events without a color of their own: their kind's color.
+		const kind = KIND_DEFAULT[e.kind];
+		return kind ? ({ "--entry-on": inkOn(kind) } as React.CSSProperties) : undefined;
 	};
 	const navigate = useNavigate();
 	const { openMenu } = useContextMenu();
@@ -278,14 +403,52 @@ export default function Calendar() {
 	// How many items are in an item's weekly series (1 for a one-off).
 	const seriesSize = (e: CalendarEntry) =>
 		e.seriesId ? library.calendar.filter((x) => x.seriesId === e.seriesId).length : 1;
-	// How many items a day shows in the month view before "+N more".
-	const DAY_LIMIT = 4;
+	// The month: every week the same height, filling the window.
+	const evenMonth = mode === "month";
+	// The even month's days are all the same height: how many pixels a day has
+	// for its items, measured, so a full day shows what fits and "+N more".
+	const gridRef = useRef<HTMLDivElement>(null);
+	const [dayRoom, setDayRoom] = useState(0);
+	useEffect(() => {
+		const grid = gridRef.current;
+		if (!grid || !evenMonth) return;
+		const measure = () => {
+			const day = grid.querySelector<HTMLElement>(".calendar__day");
+			const date = grid.querySelector<HTMLElement>(".calendar__date");
+			if (day) setDayRoom(day.clientHeight - (date?.offsetHeight ?? 22) - 14);
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(grid);
+		return () => observer.disconnect();
+	}, [evenMonth]);
+	const [showSessions, setShowSessionsState] = useState(() => {
+		try {
+			return localStorage.getItem("lineup.calendarSessions") !== "0";
+		} catch {
+			return true;
+		}
+	});
+	const setShowSessions = (on: boolean) => {
+		setShowSessionsState(on);
+		try {
+			localStorage.setItem("lineup.calendarSessions", on ? "1" : "0");
+		} catch {
+			// Only while the app is open.
+		}
+	};
 	const [showDay, setShowDay] = useState<string | null>(null);
 	// Several sports on one calendar: each session shows its sport's color,
 	// and the sports can be shown one at a time.
 	const sportOf = (e: CalendarEntry) => library.getSession(e.sessionId)?.header.sport;
 	const sports = SPORTS.filter((sp) => library.calendar.some((e) => sportOf(e) === sp));
 	const [sport, setSport] = useState<string>("all");
+	/** The sports a team plays: as saved with the team, else those of its practices here. */
+	const teamSports = (name: string): Sport[] => {
+		const saved = library.teamSports[name];
+		if (saved?.length) return saved;
+		return SPORTS.filter((sp) => library.calendar.some((e) => e.team === name && sportOf(e) === sp));
+	};
 	// Matches and events have no sport: they stay whatever sport is shown.
 	const entries = library.calendar.filter(
 		(e) =>
@@ -440,38 +603,62 @@ export default function Calendar() {
 				<h1 className="calendar-view__title">Calendar</h1>
 				<span className="topbar__spacer" />
 				{teams.length > 0 && (
-					<label className="sort">
+					<div className="sort">
 						<span className="muted">Team</span>
-						<select
-							className="field__input"
-							value={team}
-							onChange={(e) => (e.target.value === "__show-all" ? setShowAllTeams(true) : setTeam(e.target.value))}
-						>
-							<option value="all">All teams</option>
-							{(teams.length > TEAM_LIMIT
-								? [...new Set([...topTeams, ...(team !== "all" ? [team] : [])])]
-								: teams
-							).map((t) => (
-								<option key={t} value={t}>
-									{t}
-								</option>
-							))}
-							{teams.length > TEAM_LIMIT && <option value="__show-all">Show all {teams.length} teams…</option>}
-						</select>
-					</label>
+						<Menu
+							label="Show one team"
+							buttonClassName="field__input select-button"
+							align="end"
+							button={
+								<>
+									{team !== "all" && <TeamSportIcons sports={teamSports(team)} />}
+									<span className="select-button__text">{team === "all" ? "All teams" : team}</span>
+									<Icon name="chevronDown" size={14} />
+								</>
+							}
+							items={[
+								{ label: "All teams", current: team === "all", onSelect: () => setTeam("all") },
+								...(teams.length > TEAM_LIMIT
+									? [...new Set([...topTeams, ...(team !== "all" ? [team] : [])])]
+									: teams
+								).map((t) => ({
+									label: t,
+									current: t === team,
+									icon: <TeamSportIcons sports={teamSports(t)} />,
+									onSelect: () => setTeam(t),
+								})),
+								...(teams.length > TEAM_LIMIT
+									? [{ label: `Show all ${teams.length} teams…`, onSelect: () => setShowAllTeams(true) }]
+									: []),
+							]}
+						/>
+					</div>
 				)}
 				{sports.length > 1 && (
-					<label className="sort">
+					<div className="sort">
 						<span className="muted">Sport</span>
-						<select className="field__input" value={sport} onChange={(e) => setSport(e.target.value)}>
-							<option value="all">All sports</option>
-							{sports.map((sp) => (
-								<option key={sp} value={sp}>
-									{SPORT_INFO[sp].name}
-								</option>
-							))}
-						</select>
-					</label>
+						<Menu
+							label="Show one sport"
+							buttonClassName="field__input select-button"
+							align="end"
+							button={
+								<>
+									{isSport(sport) && <SportIcon sport={sport} size={14} />}
+									<span className="select-button__text">{isSport(sport) ? SPORT_INFO[sport].name : "All sports"}</span>
+									<Icon name="chevronDown" size={14} />
+								</>
+							}
+							items={[
+								{ label: "All sports", current: sport === "all", onSelect: () => setSport("all") },
+								...sports.map((sp) => ({
+									label: SPORT_INFO[sp].name,
+									current: sp === sport,
+									icon: <SportIcon sport={sp} size={14} />,
+									onSelect: () => setSport(sp),
+								})),
+							]}
+						/>
+					</div>
 				)}
 				<button type="button" className="button" onClick={() => setPickPlan(true)}>
 					<Icon name="plan" size={16} />
@@ -508,6 +695,16 @@ export default function Calendar() {
 							Today
 						</button>
 						<span className="topbar__spacer" />
+						<button
+							type="button"
+							className={`button button--small calendar__sessions${showSessions ? " is-on" : ""}`}
+							aria-pressed={showSessions}
+							title={showSessions ? "Hide each practice's session" : "Show each practice's session"}
+							onClick={() => setShowSessions(!showSessions)}
+						>
+							Sessions
+							<span className="calendar__sessions-switch" aria-hidden="true" />
+						</button>
 						<div className="segmented" role="radiogroup" aria-label="Show">
 							{(["month", "week"] as const).map((m) => (
 								<button
@@ -523,7 +720,7 @@ export default function Calendar() {
 							))}
 						</div>
 					</div>
-					<div className={`calendar__grid calendar__grid--${mode}`} role="group" aria-label={title}>
+					<div ref={gridRef} className={`calendar__grid calendar__grid--${mode}`} role="group" aria-label={title}>
 						{WEEKDAYS.map((d) => (
 							<div key={d} className="calendar__weekday">
 								{d}
@@ -533,8 +730,22 @@ export default function Calendar() {
 							const iso = toISODate(day);
 							const all = sortEntries(byDay.get(iso) ?? []);
 							// A busy day shows the first few and "+N more", which lists the whole day.
-							const list =
-								mode === "month" && all.length > DAY_LIMIT ? all.slice(0, DAY_LIMIT - 1) : all;
+							let list = all;
+							if (evenMonth && dayRoom > 0) {
+								const height = (e: CalendarEntry) => {
+									const s = showSessions ? library.getSession(e.sessionId) : undefined;
+									if (!s) return LINE_HEIGHT;
+									return s.header.topics.length ? LINE_SESSION_HEIGHT + LINE_TOPICS_HEIGHT : LINE_SESSION_HEIGHT;
+								};
+								const total = all.reduce((sum, e) => sum + height(e), 0);
+								if (total > dayRoom) {
+									// What fits above the "+N more" line (at least one item).
+									let used = MORE_HEIGHT;
+									let n = 0;
+									while (n < all.length && used + height(all[n]) <= dayRoom) used += height(all[n++]);
+									list = all.slice(0, Math.max(1, n));
+								}
+							}
 							const outside = mode === "month" && day.getMonth() !== month.month;
 							return (
 								<div
@@ -600,29 +811,23 @@ export default function Calendar() {
 											onContextMenu={(ev) => openMenu(ev, entryMenu(e))}
 										>
 											{sports.length > 1 && sportOf(e) && (
-												<span
-													className="sport-swatch"
-													style={{ background: SURFACES[sportOf(e)!].floor }}
-													title={SPORT_INFO[sportOf(e)!].name}
+												<SportIcon sport={sportOf(e)!} size={11} title className="calendar__entry-sport" />
+											)}
+											{evenMonth ? (
+												<EntryLine
+													entry={e}
+													title={entryTitle(e)}
+													done={e.kind === "session" && statusOf(e, today) === "done"}
+													showSession={showSessions}
+												/>
+											) : (
+												<EntryCardNew
+													entry={e}
+													title={entryTitle(e)}
+													done={e.kind === "session" && statusOf(e, today) === "done"}
+													showSessions={showSessions}
 												/>
 											)}
-											<EntryCard entry={e} title={entryTitle(e)} done={e.kind === "session" && statusOf(e, today) === "done"} />
-											{mode === "week" &&
-												(e.kind === "session" && library.getSession(e.sessionId) ? (
-													<WeekEntryDetails entry={e} />
-												) : (
-													<span className="calendar__entry-meta">
-														{[
-															e.kind === "match" ? (e.away ? "Away" : "Home") : "",
-															e.kind === "match" && library.getBoard(e.boardId) ? "Formation" : "",
-															e.kind !== "session" && library.getSession(e.sessionId) ? library.getSession(e.sessionId)!.meta.title : "",
-															e.team,
-															e.location,
-														]
-															.filter(Boolean)
-															.join(" · ")}
-													</span>
-												))}
 										</button>
 									))}
 									{list.length < all.length && (
@@ -711,7 +916,10 @@ export default function Calendar() {
 					itemKey={(t) => t}
 					itemText={(t) => (t === "all" ? "All teams" : t)}
 					renderItem={(t) => (
-						<span className={`show-all__text${t === team ? " is-current" : ""}`}>{t === "all" ? "All teams" : t}</span>
+						<span className={`show-all__team${t === team ? " is-current" : ""}`}>
+							{t !== "all" && <TeamSportIcons sports={teamSports(t)} />}
+							<span className="show-all__text">{t === "all" ? "All teams" : t}</span>
+						</span>
 					)}
 					searchPlaceholder="Search teams"
 					onPick={(t) => {

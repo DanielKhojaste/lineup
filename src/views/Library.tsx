@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { isThemeFile } from "../components/shell/ThemeDrop";
+import { SportIcon } from "../components/SportIcon";
 import { useNavigate } from "react-router-dom";
 import BoardPreview from "../components/board/BoardPreview";
 import { Icon } from "../components/Icon";
@@ -759,6 +760,23 @@ export default function Library() {
 	const askAboutDuplicates = (items: Duplicate[]) =>
 		new Promise<DuplicateChoice[] | null>((resolve) => setDuplicates({ items, resolve }));
 
+	// The sidebar's sports list can be folded away (remembered).
+	const [sportsFolded, setSportsFoldedState] = useState(() => {
+		try {
+			return localStorage.getItem("lineup.sportsFolded") === "1";
+		} catch {
+			return false;
+		}
+	});
+	const setSportsFolded = (folded: boolean) => {
+		setSportsFoldedState(folded);
+		try {
+			localStorage.setItem("lineup.sportsFolded", folded ? "1" : "0");
+		} catch {
+			// Not kept; it still folds for now.
+		}
+	};
+
 	/** The Import window: a box to drop files on, or Browse. */
 	const [importing, setImporting] = useState(false);
 	const importFiles = () => setImporting(true);
@@ -1121,8 +1139,18 @@ export default function Library() {
 						<div className="nav-group">
 							<div className="nav-group__head">
 								<span>Sports</span>
+								<button
+									type="button"
+									className="icon-button icon-button--small"
+									aria-expanded={!sportsFolded}
+									aria-label={sportsFolded ? "Show the sports" : "Hide the sports"}
+									title={sportsFolded ? "Show the sports" : "Hide the sports"}
+									onClick={() => setSportsFolded(!sportsFolded)}
+								>
+									<Icon name={sportsFolded ? "chevronRight" : "chevronDown"} size={16} />
+								</button>
 							</div>
-							{sportsInLibrary.map((sport) => (
+							{!sportsFolded && sportsInLibrary.map((sport) => (
 								<button
 									key={sport}
 									type="button"
@@ -1138,11 +1166,7 @@ export default function Library() {
 									}
 									onClick={() => setView({ kind: "sport", sport })}
 								>
-									<span
-										className="sport-swatch"
-										style={{ background: SURFACES[sport].floor }}
-										aria-hidden="true"
-									/>
+									<SportIcon sport={sport} size={16} className="nav-item__icon" />
 									<span className="nav-item__label">
 										{SPORT_INFO[sport].name}
 									</span>

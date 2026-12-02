@@ -5,6 +5,10 @@ export interface MenuItem {
 	onSelect: () => void;
 	danger?: boolean;
 	disabled?: boolean;
+	/** Shown before the label (a sport's icon, say). */
+	icon?: ReactNode;
+	/** For a menu that picks one of several: this one is picked. */
+	current?: boolean;
 }
 
 /** A small title over a group of items. */
@@ -107,7 +111,8 @@ export function Menu({
 								role="menuitem"
 								className={`menu__item${
 									item.danger ? " menu__item--danger" : ""
-								}`}
+								}${item.icon ? " menu__item--icon" : ""}${item.current ? " is-current" : ""}`}
+								aria-current={item.current || undefined}
 								disabled={item.disabled}
 								onClick={(e) => {
 									e.stopPropagation();
@@ -115,6 +120,7 @@ export function Menu({
 									item.onSelect();
 								}}
 							>
+								{item.icon && <span className="menu__icon">{item.icon}</span>}
 								{item.label}
 							</button>
 						),

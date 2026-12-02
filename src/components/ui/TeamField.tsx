@@ -3,6 +3,7 @@ import { Sport, SPORT_INFO, SPORTS } from "../../model/sports";
 import { useLibrary } from "../../state/LibraryContext";
 import { useGestureHandlers } from "./fields";
 import ShowAllDialog from "./ShowAllDialog";
+import { SportIcon } from "../SportIcon";
 
 /**
  * A sport's mark until there are icons: its first letter ("S" soccer, "B"
@@ -21,17 +22,12 @@ export function sportLetters(sport: Sport): string {
 	return (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase();
 }
 
-const SPORT_LETTERS = Object.fromEntries(SPORTS.map((s) => [s, sportLetters(s)])) as Record<Sport, string>;
-
-/**
- * The mark beside a team for its sport: two letters for now ("SO", "BA"),
- * the sport's own icon later. Nothing when the sport isn't known.
- */
+/** The mark beside a team for its sport: the sport's icon. Nothing when the sport isn't known. */
 export function TeamSportMark({ sport }: { sport?: Sport }) {
 	if (!sport) return null;
 	return (
-		<span className="team-mark team-mark--letters" title={SPORT_INFO[sport].name}>
-			{SPORT_LETTERS[sport]}
+		<span className="team-mark" title={SPORT_INFO[sport].name}>
+			<SportIcon sport={sport} size={14} title />
 		</span>
 	);
 }
@@ -137,7 +133,12 @@ export default function TeamField({
 
 	return (
 		<div className={`field team-field ${className}`}>
-			<label htmlFor={id} className={hideLabel ? "visually-hidden" : "field__label"}>
+			<label
+				htmlFor={id}
+				className={hideLabel ? "visually-hidden" : "field__label"}
+				// Clicking the label doesn't open the list: only clicking (or tabbing to) the box does.
+				onClick={(e) => e.preventDefault()}
+			>
 				{label}
 			</label>
 			<input

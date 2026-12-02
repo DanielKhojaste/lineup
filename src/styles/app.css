@@ -1654,6 +1654,71 @@ button.save-status--error:hover {
 	color: var(--danger);
 }
 
+/* An item with an icon before its label (a sport, a team's sports). */
+.menu__item--icon {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.menu__icon {
+	display: inline-flex;
+	color: var(--text-muted);
+}
+
+.menu__item.is-current {
+	color: var(--accent-text);
+	font-weight: 600;
+}
+
+.menu__item.is-current .menu__icon {
+	color: inherit;
+}
+
+/* A button that opens a list to pick from, looking like a text box. */
+.select-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 140px;
+	cursor: pointer;
+	text-align: left;
+}
+
+.select-button__text {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.select-button > svg:last-child {
+	color: var(--text-muted);
+}
+
+/* A practice's sport, when the calendar has more than one. */
+.calendar__entry-sport {
+	flex-shrink: 0;
+	margin-right: 4px;
+	vertical-align: -1px;
+}
+
+.team-sports {
+	display: inline-flex;
+	gap: 3px;
+	flex-shrink: 0;
+	color: var(--text-muted);
+}
+
+.team-mark {
+	color: var(--text-muted);
+}
+
+.nav-item.is-active .nav-item__icon {
+	color: var(--accent-text);
+}
+
 .menu__heading {
 	padding: 8px 10px 3px;
 	color: var(--text-muted);
@@ -5520,6 +5585,28 @@ option:disabled {
 	background: var(--sunken);
 }
 
+/* The attached session itself: click it to preview it. */
+.picked-session__open {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	margin: -4px;
+	padding: 4px;
+	border: 0;
+	border-radius: calc(var(--radius) - 2px);
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.picked-session__open:hover {
+	background: var(--hover);
+}
+
 .picked-session__strip {
 	display: flex;
 	gap: 3px;
@@ -7050,4 +7137,428 @@ div.plan-outline__week {
 	font-size: 15px;
 	font-weight: 600;
 	pointer-events: none;
+}
+
+/* -------------- Calendar: the even month, solid items, sessions in items -------------- */
+
+/* A shape for each kind (practice, match, event) instead of the label. */
+.kind-mark {
+	flex: none;
+	width: 10px;
+	height: 10px;
+	fill: currentColor;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linejoin: round;
+}
+
+.kind-mark__flag {
+	fill: none;
+}
+
+/* A practice: a filled cone on its base (the tool rail's cone, filled). */
+.kind-mark--cone {
+	width: 12px;
+	height: 12px;
+	stroke-width: 2.4;
+	stroke-linecap: round;
+}
+
+/* F: the first drill zoomed in, then the first three by name and minutes. */
+.entry-new__length {
+	margin-left: auto;
+	font-weight: 500;
+	opacity: 0.85;
+}
+
+.entry-new__zoom {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	border-radius: 5px;
+}
+
+.entry-new__drills {
+	display: grid;
+	gap: 4px;
+}
+
+.entry-new__drill {
+	display: grid;
+	grid-template-columns: 16px minmax(0, 1fr) auto;
+	gap: 6px;
+	align-items: center;
+	font-size: 11.5px;
+	line-height: 1.25;
+}
+
+.entry-new__drill b {
+	display: inline-grid;
+	place-items: center;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: color-mix(in srgb, currentColor 22%, transparent);
+	font-size: 10px;
+}
+
+.entry-new__drill span {
+	font-weight: 600;
+}
+
+.entry-new__drill em {
+	font-size: 11px;
+	font-style: normal;
+	opacity: 0.8;
+}
+
+.entry-new__drills-more {
+	padding-left: 22px;
+	font-size: 11px;
+	font-weight: 600;
+	opacity: 0.8;
+}
+
+/* B · the even month: every week the same height, filling the window; a full
+   day shows what fits, then "+N more", which lists the whole day. */
+.calendar .calendar__grid--month {
+	grid-auto-rows: minmax(64px, 1fr);
+	min-height: 0;
+}
+
+.calendar .calendar__grid--month .calendar__day {
+	min-height: 0;
+	gap: 2px;
+	overflow: hidden;
+}
+
+.calendar .calendar__grid--month .calendar__day-more {
+	flex: none;
+}
+
+.calendar .calendar__grid--month .calendar__entry {
+	flex: none;
+	padding: 2px 6px;
+}
+
+/* A line, and with the Sessions switch on, its session under it. */
+.entry-line-wrap {
+	display: grid;
+	gap: 3px;
+	flex: 1;
+	min-width: 0;
+}
+
+.entry-line__session {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	padding: 2px 4px 2px 2px;
+	border-radius: 4px;
+	background: color-mix(in srgb, #000 18%, transparent);
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.entry-line__thumb {
+	display: block;
+	flex: none;
+	width: 24px;
+	height: 16px;
+	overflow: hidden;
+	border-radius: 2px;
+	background: color-mix(in srgb, #000 20%, transparent);
+}
+
+.entry-line__session-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-line {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
+}
+
+.entry-line__time {
+	flex: none;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.entry-line__title {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Items 1 to 3: time and name, then the team, place and session. */
+.entry-new {
+	display: grid;
+	gap: 2px;
+	width: 100%;
+	min-width: 0;
+}
+
+.entry-new__top {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-width: 0;
+	font-size: 11px;
+	font-weight: 600;
+	opacity: 0.9;
+}
+
+.entry-new__top > span:not(.entry-new__team) {
+	white-space: nowrap;
+}
+
+.entry-new__team {
+	flex: 0 1 auto;
+	min-width: 0;
+	margin-left: auto;
+	padding: 0 6px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: color-mix(in srgb, currentColor 16%, transparent);
+	font-size: 10.5px;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-new__title {
+	font-weight: 600;
+}
+
+.calendar__grid--week .entry-new__title {
+	font-size: 13.5px;
+}
+
+.entry-new__meta {
+	overflow: hidden;
+	font-size: 11px;
+	opacity: 0.8;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-new__session {
+	/* The drills' pictures, then the session's name and length under them:
+	   a week column is narrow. */
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 5px;
+	margin-top: 5px;
+	padding: 6px;
+	border-radius: 6px;
+	background: color-mix(in srgb, #000 18%, transparent);
+}
+
+.entry-new__thumbs {
+	display: flex;
+	gap: 3px;
+}
+
+.entry-new__thumb {
+	display: block;
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: 44px;
+	aspect-ratio: 3 / 2;
+	overflow: hidden;
+	border-radius: 3px;
+	background: color-mix(in srgb, #000 20%, transparent);
+}
+
+.entry-new__session-text {
+	display: grid;
+	min-width: 0;
+	font-size: 11.5px;
+	line-height: 1.25;
+}
+
+.entry-new__session-text b,
+.entry-new__session-text small {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-new__session-text small {
+	font-size: 10.5px;
+	opacity: 0.8;
+}
+
+.entry-new__line {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-width: 0;
+	margin-top: 3px;
+	font-size: 11.5px;
+	font-weight: 500;
+	opacity: 0.9;
+}
+
+.entry-new__line span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-new__line svg {
+	flex: none;
+	width: 13px;
+	height: 13px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.2;
+}
+
+.entry-new__line svg path {
+	fill: currentColor;
+	stroke: none;
+}
+
+/* The header's Sessions switch (item 1 and 2). */
+.calendar__sessions {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.calendar__sessions-switch {
+	position: relative;
+	width: 26px;
+	height: 15px;
+	border-radius: 999px;
+	background: var(--border-strong);
+	transition: background-color 0.15s ease;
+}
+
+.calendar__sessions-switch::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	background: var(--surface);
+	transition: transform 0.15s ease;
+}
+
+.calendar__sessions.is-on .calendar__sessions-switch {
+	background: var(--accent);
+}
+
+.calendar__sessions.is-on .calendar__sessions-switch::after {
+	transform: translateX(11px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.calendar__sessions-switch,
+	.calendar__sessions-switch::after {
+		transition: none;
+	}
+}
+
+/* Solid items (site design 2b): the item's color as its background, with the
+   text that reads on it. Practices that ran stay plain, with a ✓. */
+.calendar .calendar__entry {
+	--entry-bg: var(--entry-kind);
+	--entry-ink: var(--entry-on, #ffffff);
+	--entry-strip: transparent;
+	border-radius: 6px;
+}
+
+.calendar .calendar__entry--session:not([style*="--entry-kind"]) {
+	--entry-on: var(--on-accent);
+}
+
+/* Practices that ran stay solid, with their ✓ (no fading: it would make the
+   text harder to read). */
+
+.calendar .calendar__entry .entry-card__kind,
+.calendar .calendar__entry .entry-card__session,
+.calendar .calendar__entry .calendar__entry-meta,
+.calendar .calendar__entry .calendar__more {
+	color: inherit;
+}
+
+/* On a solid color, every line of text in the item's own text color at full
+   strength (the smaller lines are smaller and lighter in weight instead), so it
+   reads on any color in any theme. */
+.calendar .calendar__entry :is(
+	.entry-new__top,
+	.entry-new__meta,
+	.entry-new__length,
+	.entry-new__drill em,
+	.entry-new__drills-more,
+	.entry-new__session-text small,
+	.entry-new__line,
+	.entry-line__session,
+	.entry-line__topic,
+	.entry-card__kind,
+	.entry-card__session,
+	.calendar__entry-meta,
+	.calendar__more
+) {
+	opacity: 1;
+}
+
+/* Month A: under the line, the session's name and two of its topics. */
+.entry-line__session {
+	display: grid;
+	gap: 3px;
+	padding: 3px 5px 4px;
+}
+
+.entry-line__topics {
+	display: flex;
+	flex-wrap: nowrap;
+	overflow: hidden;
+	gap: 3px;
+	min-width: 0;
+}
+
+.entry-line__topic {
+	max-width: 100%;
+	padding: 0 6px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: color-mix(in srgb, #000 22%, transparent);
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1.6;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.entry-line__topic {
+	flex: 0 1 auto;
+	min-width: 0;
+}
+
+.entry-line__topic--more {
+	flex: none;
+	background: color-mix(in srgb, #000 12%, transparent);
+}
+
+/* F in the week: the picture and the list sit right on the item. */
+.calendar__grid--week .entry-new__session {
+	gap: 7px;
+	margin-top: 7px;
+	padding: 0;
+	background: none;
 }
