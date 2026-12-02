@@ -1700,8 +1700,6 @@ button.save-status--error:hover {
 /* A practice's sport, when the calendar has more than one. */
 .calendar__entry-sport {
 	flex-shrink: 0;
-	margin-right: 4px;
-	vertical-align: -1px;
 }
 
 .team-sports {
@@ -6125,10 +6123,13 @@ div.plan-outline__week {
 }
 
 /* Past matches and events step back a little, like sessions that ran. */
-.calendar__entry--match[data-past],
-.calendar__entry--event[data-past],
-.calendar__entry--canceled {
-	opacity: 0.75;
+/* Past matches and events keep their color (fading them made the text hard
+   to read); a canceled item is crossed out instead. */
+.calendar__entry--canceled .entry-line__title,
+.calendar__entry--canceled .entry-new__title,
+.calendar__entry--cancelled .entry-line__title,
+.calendar__entry--cancelled .entry-new__title {
+	text-decoration: line-through;
 }
 
 .calendar__kind {

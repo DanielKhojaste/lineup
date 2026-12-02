@@ -40,7 +40,7 @@ import {
 import { Plan } from "../model/plan";
 import { formatMinutes, Session, sessionBoardIds, sessionTitle, totalMinutes } from "../model/session";
 import { Board } from "../model/types";
-import { contrast, mix } from "../theme/color";
+import { contrast } from "../theme/color";
 import { truncate } from "../utils/text";
 import { useTheme } from "../theme/ThemeProvider";
 import BoardPreview from "../components/board/BoardPreview";
@@ -195,12 +195,15 @@ function EntryLine({
 	title,
 	done,
 	showSession,
+	sport,
 }: {
 	entry: CalendarEntry;
 	title: string;
 	done: boolean;
 	/** The header's Sessions switch is on: the session under the line. */
 	showSession: boolean;
+	/** The practice's sport, when the calendar has more than one (next to its shape). */
+	sport?: Sport;
 }) {
 	const library = useLibrary();
 	const session = showSession ? library.getSession(entry.sessionId) : undefined;
@@ -212,6 +215,7 @@ function EntryLine({
 		<span className="entry-line-wrap">
 			<span className="entry-line">
 				<KindMark kind={entry.kind} />
+				{sport && <SportIcon sport={sport} size={11} title className="calendar__entry-sport" />}
 				<span className="visually-hidden">{KIND_NAME[entry.kind]}: </span>
 				{done && <Icon name="check" size={10} />}
 				{entry.time && <b className="entry-line__time">{showTime(entry.time, uses12Hours())}</b>}
@@ -256,11 +260,14 @@ function EntryCardNew({
 	title,
 	done,
 	showSessions,
+	sport,
 }: {
 	entry: CalendarEntry;
 	title: string;
 	done: boolean;
 	showSessions: boolean;
+	/** The practice's sport, when the calendar has more than one. */
+	sport?: Sport;
 }) {
 	const library = useLibrary();
 	const session = library.getSession(entry.sessionId);
@@ -281,6 +288,7 @@ function EntryCardNew({
 		<span className="entry-new">
 			<span className="entry-new__top">
 				<KindMark kind={entry.kind} />
+				{sport && <SportIcon sport={sport} size={11} title className="calendar__entry-sport" />}
 				<span className="visually-hidden">{KIND_NAME[entry.kind]}: </span>
 				{done && <Icon name="check" size={10} />}
 				<span>{top}</span>
@@ -321,12 +329,40 @@ const KIND_DEFAULT: Partial<Record<CalendarEntry["kind"], string>> = { match: "#
  */
 function readableFill(color: string, ink: string): string {
 	if (!/^#?[0-9a-f]{6}$/i.test(color.trim())) return color;
-	const toward = ink === "#ffffff" ? "#000000" : "#ffffff";
-	for (let amount = 0; amount <= 0.6; amount += 0.04) {
-		const fill = amount ? mix(color, toward, amount) : color;
+	if (contrast(ink, color) >= 7) return color;
+	// Only the lightness moves (hue and saturation stay), so the color stays vivid.
+	const [h, s, l] = toHsl(color);
+	const step = ink === "#ffffff" ? -0.02 : 0.02;
+	for (let next = l + step; next > 0.05 && next < 0.95; next += step) {
+		const fill = fromHsl(h, Math.min(1, s * 1.05), next);
 		if (contrast(ink, fill) >= 7) return fill;
 	}
-	return mix(color, toward, 0.6);
+	return ink === "#ffffff" ? "#16191c" : "#ffffff";
+}
+
+function toHsl(hex: string): [number, number, number] {
+	const v = hex.replace("#", "");
+	const [r, g, b] = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255);
+	const max = Math.max(r, g, b);
+	const min = Math.min(r, g, b);
+	const l = (max + min) / 2;
+	if (max === min) return [0, 0, l];
+	const d = max - min;
+	const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+	const h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) / 6 : max === g ? ((b - r) / d + 2) / 6 : ((r - g) / d + 4) / 6;
+	return [h, s, l];
+}
+
+function fromHsl(h: number, s: number, l: number): string {
+	const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+	const p = 2 * l - q;
+	const channel = (t: number) => {
+		if (t < 0) t += 1;
+		if (t > 1) t -= 1;
+		const c = t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p;
+		return Math.round(c * 255).toString(16).padStart(2, "0");
+	};
+	return `#${channel(h + 1 / 3)}${channel(h)}${channel(h - 1 / 3)}`;
 }
 
 /** Solid items: white or near-black text, whichever reads better on the item's color. */
@@ -840,15 +876,13 @@ export default function Calendar() {
 											}}
 											onContextMenu={(ev) => openMenu(ev, entryMenu(e))}
 										>
-											{sports.length > 1 && sportOf(e) && (
-												<SportIcon sport={sportOf(e)!} size={11} title className="calendar__entry-sport" />
-											)}
 											{evenMonth ? (
 												<EntryLine
 													entry={e}
 													title={entryTitle(e)}
 													done={e.kind === "session" && statusOf(e, today) === "done"}
 													showSession={showSessions}
+													sport={sports.length > 1 ? sportOf(e) : undefined}
 												/>
 											) : (
 												<EntryCardNew
@@ -856,6 +890,7 @@ export default function Calendar() {
 													title={entryTitle(e)}
 													done={e.kind === "session" && statusOf(e, today) === "done"}
 													showSessions={showSessions}
+													sport={sports.length > 1 ? sportOf(e) : undefined}
 												/>
 											)}
 										</button>

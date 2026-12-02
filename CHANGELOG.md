@@ -15,7 +15,8 @@ This project adheres to semantic versioning (0.x during early development).
 - **Calendar, redesigned:**
   - The month: every week the same height, filling the window; a full day shows what fits and **+N more**, which lists the whole day. What fits is measured, so it's right at any window or interface size, with sessions shown or not
   - Items are **solid**, in their color, with white or near-black text, whichever reads better. A color the text wouldn't read well on (a medium blue, some themes' own color) is filled a little lighter or darker, so every item's text has at least 7:1 contrast in every theme; bubbles and boxes inside an item go the other way from the text
-  - Events are a lighter blue; a match's flag is filled
+  - Events are a lighter blue; a match's flag is filled. A color is only ever made lighter or darker (its hue and strength stay), and past matches and events aren't faded any more, so they stay as bright as the rest; a canceled item is crossed out
+  - With more than one sport on the calendar, a practice's sport icon sits right next to its shape
   - A shape for each kind instead of the label: a filled cone for a practice, a flag for a match, a dot for an event
   - A **Sessions** switch in the header: in the month, a practice shows its session's name (or its drills and length) and its first topic; in the week, the first drill zoomed in on what's on it and the first three drills with their minutes (no warm-ups or cool-downs)
   - The item's window: clicking the attached session previews it; **Canceled** replaces the status (a practice that isn't canceled counts as done once its day has passed)
