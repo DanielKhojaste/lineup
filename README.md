@@ -114,26 +114,9 @@ How to use everything below: the **[user guide](docs/user-guide.md)**.
 - **Interface size** from 90% to 150% (Ctrl+= and Ctrl+-)
 - Keyboard shortcuts for everything (listed in Settings)
 
-### Example boards
+### Examples
 
-The [`examples`](examples) folder has boards and sessions you can import from the library's **Import** button:
-
-- [`barca-real-madrid-2023.lineup`](examples/barca-real-madrid-2023.lineup): Barça 5–0 Real Madrid, Liga F, 19 November 2023, with both starting XIs
-- [`rondo-4v2.lineup`](examples/rondo-4v2.lineup): a rondo with a transition gate
-- [`third-man-run.lineup`](examples/third-man-run.lineup): an animated third-man run down the right
-- [`playing-through-the-thirds.lineup-session`](examples/playing-through-the-thirds.lineup-session): a 75-minute U14 session with the rondo and the third-man run inside
-- [`basketball-fast-break-basics.lineup-session`](examples/basketball-fast-break-basics.lineup-session): a basketball session ([three-man weave](examples/basketball-three-man-weave.lineup), then a [2-on-1 fast break](examples/basketball-2-on-1-fast-break.lineup)), with its drills inside
-- [`volleyball-serve-receive.lineup-session`](examples/volleyball-serve-receive.lineup-session): a volleyball session ([pepper in pairs](examples/volleyball-pepper-in-pairs.lineup), then [serve receive to the setter](examples/volleyball-serve-receive.lineup)), with its drills inside
-- [`soccer-overlapping-full-back.lineup`](examples/soccer-overlapping-full-back.lineup): soccer: the right-back overlaps the winger and crosses for the striker (animated)
-- [`soccer-build-up-split-center-backs.lineup`](examples/soccer-build-up-split-center-backs.lineup): soccer: playing out from a goal kick with the center-backs split (animated)
-- [`futsal-pass-and-follow.lineup`](examples/futsal-pass-and-follow.lineup): futsal: pass and follow in a 3-1 rotation (animated)
-- [`basketball-pick-and-roll.lineup`](examples/basketball-pick-and-roll.lineup): basketball: pick and roll, the screener rolling to the basket (animated)
-- [`handball-crossing-in-the-back-court.lineup`](examples/handball-crossing-in-the-back-court.lineup): handball: center back and left back cross, then a 9 m shot (animated)
-- [`icehockey-breakout-up-the-boards.lineup`](examples/icehockey-breakout-up-the-boards.lineup): ice hockey: a breakout up the boards to the swinging center (animated)
-- [`fieldhockey-give-and-go.lineup`](examples/fieldhockey-give-and-go.lineup): field hockey: a give-and-go into the circle (animated)
-- [`baseball-ground-ball-to-short.lineup`](examples/baseball-ground-ball-to-short.lineup): baseball: ground ball to short, throw to first against the runner (animated)
-- [`americanfootball-slant-flat.lineup`](examples/americanfootball-slant-flat.lineup): American football: the slant-flat combination against a cornerback (animated)
-- [`rugby-2v1-draw-and-pass.lineup`](examples/rugby-2v1-draw-and-pass.lineup): rugby: 2 v 1, draw the defender and pass (animated)
+The [`examples`](examples) folder has a board, play or session for every sport, ready to import from the library's **Import** button.
 
 ## Roadmap
 

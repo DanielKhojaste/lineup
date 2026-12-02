@@ -50,7 +50,7 @@ This project adheres to semantic versioning (0.x during early development).
 
 ### Changed
 
-- README: up to date for this release (plans, the calendar, sharing, ten sports, a download section and the roadmap), with new screenshots and two new ones, of a plan and the calendar
+- README: up to date for this release (plans, the calendar, sharing, ten sports, a download section and the roadmap), with new screenshots and two new ones, of a plan and the calendar; the examples are a link to the folder
 - The "Playing through the thirds" example says "bibs in two colors"
 - Export PNG image, on a board with steps: the picture is the step on screen (the menu says which), and the file name has the step number
 - Filter chips only for what's there: a sport with nothing on the page, or a kind of board a practice's sport has none of, gets no chip, and a row with only one choice isn't shown (library, Add from library, the calendar's Attach windows)
